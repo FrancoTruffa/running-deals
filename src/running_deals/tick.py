@@ -32,6 +32,7 @@ class TickResult:
     results: list[RunResult] = field(default_factory=list)
     heartbeat: str | None = None
     event: str | None = None
+    debug_files: int = 0  # crudos guardados en data/debug/ por fallas de parseo
 
     @property
     def did_something(self) -> bool:
@@ -55,6 +56,7 @@ class TickResult:
                 for r in self.results
             },
             "heartbeat": self.heartbeat,
+            "debug_files": self.debug_files,
         }
 
 
@@ -86,6 +88,7 @@ async def run_tick(
     for due in result.due:
         log.info("tienda vencida", store=due.store, reason=due.reason)
         result.results.append(await runner.run_store(due.store))
+    result.debug_files = len(runner.raw.debug_saved)
     if heartbeat is not None:
         result.heartbeat = heartbeat(now, force_heartbeat)
     return result

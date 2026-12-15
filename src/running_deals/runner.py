@@ -212,6 +212,7 @@ class Runner:
         except Exception as e:  # noqa: BLE001 - aislar la tienda; queda registrado en runs
             result.status, result.error = RunStatus.ERROR, f"{type(e).__name__}: {e}"
             log.exception("error en tienda", store=store)
+            self.raw.keep_for_debug(store, result.error)
         finally:
             result.n_requests = transport.requests_made
             self.storage.finish_run(
@@ -249,6 +250,7 @@ class Runner:
             except CollectorError as e:
                 errors.append(f"{model.name}: {e}")
                 log.error("discover falló", store=collector.store, model=model.name, error=str(e))
+                self.raw.keep_for_debug(collector.store, f"discover {model.name}: {e}")
 
         ids: dict[str, int] = {}
         for pid, listing in found.items():
@@ -267,6 +269,7 @@ class Runner:
                     snaps = await collector.snapshot(listing)
                 except CollectorError as e:
                     errors.append(f"{listing.style_code}: {e}")
+                    self.raw.keep_for_debug(collector.store, f"snapshot {listing.style_code}: {e}")
                     continue
                 w = self.storage.insert_snapshots(ids[pid], result.run_id, snaps, self.clock())
                 result.n_snapshots += w.inserted

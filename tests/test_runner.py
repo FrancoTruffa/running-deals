@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import gzip
+import hashlib
 import re
 import sqlite3
 from pathlib import Path
@@ -108,8 +109,11 @@ def test_run_once_end_to_end(
 
     # bronze: payloads crudos y raw_ref en los snapshots
     ref = storage.conn.execute("SELECT raw_ref FROM price_snapshots LIMIT 1").fetchone()[0]
-    assert ref.startswith("nike/2026-12-15/") or ref.startswith("newsport/2026-12-15/")
-    assert gzip.decompress((tmp_path / "raw" / ref).read_bytes()).startswith(b"[")
+    m = re.fullmatch(r"file:((?:nike|newsport)/2026-12-15/[^#]+)#sha256:([0-9a-f]{16})", ref)
+    assert m, ref
+    body = gzip.decompress((tmp_path / "raw" / m.group(1)).read_bytes())
+    assert body.startswith(b"[")
+    assert hashlib.sha256(body).hexdigest()[:16] == m.group(2)
 
     # runs registradas
     runs = storage.last_runs()
@@ -576,3 +580,42 @@ def test_github_actions_never_runs_nike(
     with pytest.raises(ValueError, match="no corre en cloud"):
         r.runnable_stores("nike", where="cloud")
     assert "nike" not in r.runnable_stores(where="cloud")
+
+
+# ---------------- bronze en la nube y debug ----------------
+
+
+def test_raw_ref_in_github_actions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("GITHUB_RUN_ID", "987")
+    ref = RawStore(tmp_path / "raw").save("dexter", 5, 1, "buscar evo sl", "<html>", TS)
+    assert re.fullmatch(
+        r"gha:987/dexter/2026-12-15/run000005_001_buscar_evo_sl\.html\.gz"
+        r"#sha256:[0-9a-f]{16}",
+        ref,
+    ), ref
+
+
+def test_parse_failure_keeps_raw_for_debug(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    """Una búsqueda que devuelve JSON con forma inesperada: el crudo va a data/debug/."""
+    routes = vtex_routes("newsport", NEWSPORT_TERMS)
+
+    def broken(path: str) -> RawResponse:
+        if "ft=alphafly" in path:
+            return RawResponse(200, "application/json", '{"inesperado": true}')
+        return routes(path)
+
+    r = _runner(tmp_path, storage, tracked, stores, sizes, {"newsport": FakeTransport(broken)})
+    (res,) = asyncio.run(r.run_all("newsport"))
+    assert res.status is RunStatus.PARTIAL
+    (saved,) = r.raw.debug_saved
+    assert saved.is_relative_to(tmp_path / "debug")
+    assert b"inesperado" in gzip.decompress(saved.read_bytes())
+    reason = saved.with_name(saved.name + ".error.txt").read_text()
+    assert reason.startswith("discover Nike Alphafly 3")
