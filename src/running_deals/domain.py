@@ -1,0 +1,96 @@
+"""Tipos del dominio: listings, snapshots, corridas. Sin lógica de negocio."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+from typing import Any
+
+
+class SizeSystem(StrEnum):
+    AR = "AR"
+    US = "US"
+    UK = "UK"
+    EU = "EU"
+    CM = "CM"
+
+
+class RunStatus(StrEnum):
+    OK = "ok"
+    PARTIAL = "partial"
+    BLOCKED = "blocked"
+    ERROR = "error"
+
+
+class StoreKind(StrEnum):
+    OFFICIAL_BRAND = "official_brand"
+    RESELLER = "reseller"
+    MARKETPLACE_OFFICIAL_STORE = "marketplace_official_store"
+
+
+class ListingStatus(StrEnum):
+    MAPPED = "mapped"
+    UNMAPPED = "unmapped"
+
+
+@dataclass(frozen=True)
+class SizeInfo:
+    size_raw: str
+    size_system: SizeSystem
+    size_us: Decimal | None  # talle US de hombre; None si no hay certeza
+
+
+@dataclass(frozen=True)
+class Listing:
+    store: str
+    store_product_id: str
+    url: str
+    title: str
+    style_code: str | None
+    brand: str | None
+    model_name: str | None  # modelo trackeado si el código está mapeado
+    status: ListingStatus
+    suggested_model: str | None = None  # para unmapped: modelo cuya búsqueda lo trajo
+
+
+@dataclass(frozen=True)
+class PriceSnapshot:
+    store: str
+    store_product_id: str
+    ts: datetime  # UTC
+    size: SizeInfo
+    list_price: int  # centavos ARS
+    sale_price: int  # centavos ARS
+    currency: str
+    in_stock: bool
+    stock_qty: int | None
+    seller_id: str | None
+    promo_tags: dict[str, Any] = field(default_factory=dict)
+    raw_ref: str | None = None
+
+
+@dataclass
+class CollectorReport:
+    """Novedades de una corrida para mostrar al usuario (no son errores)."""
+
+    unmapped: list[Listing] = field(default_factory=list)
+    seller_conflicts: list[str] = field(default_factory=list)
+    skipped: list[str] = field(default_factory=list)
+    notes: list[str] = field(default_factory=list)
+
+    def merge(self, other: CollectorReport) -> None:
+        self.unmapped.extend(other.unmapped)
+        self.seller_conflicts.extend(other.seller_conflicts)
+        self.skipped.extend(other.skipped)
+        self.notes.extend(other.notes)
+
+
+def fmt_size(value: Decimal | None) -> str | None:
+    """Formato canónico de talle: '10', '10.5'."""
+    if value is None:
+        return None
+    if value == value.to_integral_value():
+        return str(int(value))
+    return f"{value.normalize():f}"

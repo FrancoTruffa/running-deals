@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from running-deals!")
+"""running-deals: detector de ofertas reales de zapatillas de running (AR)."""

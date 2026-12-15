@@ -1,0 +1,180 @@
+"""Carga y validación de la configuración YAML (pydantic v2)."""
+
+from __future__ import annotations
+
+from decimal import Decimal
+from pathlib import Path
+from typing import Literal
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from running_deals.codes import normalize_code
+from running_deals.domain import SizeSystem, StoreKind
+
+ROOT = Path(__file__).resolve().parents[2]
+CONFIG_DIR = ROOT / "config"
+DATA_DIR = ROOT / "data"
+
+Brand = Literal["nike", "adidas"]
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+# ---------------- tracked.yaml ----------------
+
+
+class ReferenceFit(_Strict):
+    brand: Brand
+    model: str
+    labels: dict[str, str]
+
+
+class BrandTarget(_Strict):
+    us: list[str] = Field(default_factory=list)
+
+
+class UserConfig(_Strict):
+    reference_fit: ReferenceFit
+    target_sizes: dict[Brand, BrandTarget]
+    nike_confirmed: bool = False
+    extra_half_sizes: bool = False
+
+    def sizes_for(self, brand: str, *, include_unconfirmed: bool = False) -> set[Decimal]:
+        """Talles US objetivo de una marca. Los de Nike solo si están confirmados."""
+        if brand == "nike" and not (self.nike_confirmed or include_unconfirmed):
+            return set()
+        target = self.target_sizes.get(brand)  # type: ignore[call-overload]
+        base = {Decimal(s) for s in target.us} if target else set()
+        if self.extra_half_sizes:
+            half = Decimal("0.5")
+            base |= {s + half for s in base} | {s - half for s in base}
+        return base
+
+
+class TrackedModel(_Strict):
+    name: str
+    brand: Brand
+    search_terms: list[str]
+    style_codes: list[str] = Field(default_factory=list)
+    include_variants: list[str] = Field(default_factory=list)
+    exclude_terms: list[str] = Field(default_factory=list)
+    successor_of: str | None = None
+
+    @field_validator("style_codes")
+    @classmethod
+    def _canonical_codes(cls, v: list[str]) -> list[str]:
+        out = []
+        for raw in v:
+            code = normalize_code(raw)
+            if code is None:
+                raise ValueError(f"código con formato desconocido: {raw!r}")
+            out.append(code)
+        return out
+
+
+class TrackedConfig(_Strict):
+    user: UserConfig
+    models: list[TrackedModel]
+
+    def model_by_code(self) -> dict[str, TrackedModel]:
+        index: dict[str, TrackedModel] = {}
+        for m in self.models:
+            for code in m.style_codes:
+                if code in index:
+                    raise ValueError(f"{code} está en dos modelos: {index[code].name} y {m.name}")
+                index[code] = m
+        return index
+
+    def model_named(self, name: str) -> TrackedModel:
+        for m in self.models:
+            if m.name.lower() == name.lower():
+                return m
+        raise KeyError(f"modelo no encontrado: {name!r}")
+
+
+# ---------------- stores.yaml ----------------
+
+
+class VtexOptions(_Strict):
+    size_field: str
+    size_system: SizeSystem
+    refid_size_heuristic: bool = False
+
+
+class StoreConfig(_Strict):
+    name: str
+    platform: Literal["vtex", "sfcc", "manual"]
+    kind: StoreKind
+    base_url: str
+    transport: Literal["httpx", "playwright", "none"]
+    brands: list[Brand]
+    headless: bool = True
+    enabled: bool = True
+    vtex: VtexOptions | None = None
+
+
+class StoreDefaults(_Strict):
+    min_interval_s: float = 4.0
+    jitter_s: float = 3.0
+    timeout_s: float = 30.0
+    max_retries: int = 2
+    max_pages: int = 3
+
+
+class StoresConfig(_Strict):
+    defaults: StoreDefaults
+    stores: dict[str, StoreConfig]
+
+
+# ---------------- size_charts.yaml ----------------
+
+
+class ChartRow(_Strict):
+    us: str
+    ar: list[str] = Field(default_factory=list)
+    uk: str | None = None
+    eu: str | None = None
+    foot_length_cm: str | None = None
+
+
+class SizeChart(_Strict):
+    brand: Brand
+    official: bool
+    source: str
+    retrieved: str
+    note: str = ""
+    rows: list[ChartRow]
+
+
+class HeuristicFlag(_Strict):
+    enabled: bool
+    validated_against: str | None = None
+    reason: str | None = None
+
+
+class SizeChartsConfig(_Strict):
+    charts: dict[str, SizeChart]
+    newsport_refid_heuristic: dict[Brand, HeuristicFlag]
+
+
+# ---------------- carga ----------------
+
+
+def _load_yaml(path: Path) -> object:
+    with path.open(encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def load_tracked(path: Path | None = None) -> TrackedConfig:
+    return TrackedConfig.model_validate(_load_yaml(path or CONFIG_DIR / "tracked.yaml"))
+
+
+def load_stores(path: Path | None = None) -> StoresConfig:
+    return StoresConfig.model_validate(_load_yaml(path or CONFIG_DIR / "stores.yaml"))
+
+
+def load_size_charts(path: Path | None = None) -> SizeChartsConfig:
+    return SizeChartsConfig.model_validate(_load_yaml(path or CONFIG_DIR / "size_charts.yaml"))

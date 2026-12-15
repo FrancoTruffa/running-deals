@@ -1,0 +1,42 @@
+# Tiendas. Ver docs/discovery.md para el detalle de cada plataforma.
+defaults:
+  min_interval_s: 4      # mínimo entre requests al mismo dominio
+  jitter_s: 3            # se suma un aleatorio en [0, jitter_s]
+  timeout_s: 30
+  max_retries: 2         # solo ante timeout o 5xx; nunca ante bloqueo
+  max_pages: 3           # páginas de 50 productos por búsqueda VTEX
+
+stores:
+  newsport:
+    name: Newsport
+    platform: vtex
+    kind: reseller
+    base_url: https://www.newsport.com.ar
+    transport: httpx
+    brands: [nike, adidas]
+    vtex:
+      size_field: Talle          # "43,5"
+      size_system: AR
+      refid_size_heuristic: true # sujeto a config/size_charts.yaml (por marca)
+
+  nike:
+    name: Nike Argentina
+    platform: vtex
+    kind: official_brand
+    base_url: https://www.nike.com.ar
+    transport: playwright
+    headless: true               # ver docs/discovery.md (prueba headless vs visible)
+    brands: [nike]
+    vtex:
+      size_field: talle          # "9.5" o "H 9 / M 10.5"
+      size_system: US
+      refid_size_heuristic: false
+
+  adidas_manual:
+    name: adidas.com.ar (captura manual)
+    platform: manual
+    kind: official_brand
+    base_url: https://www.adidas.com.ar
+    transport: none              # sin collector: entra por el userscript (Fase 3)
+    brands: [adidas]
+    enabled: false
