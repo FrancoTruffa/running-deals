@@ -42,9 +42,17 @@ def add_style_code(path: Path, model_name: str, raw_code: str, *, today: date | 
     if target.get("style_codes") is None:
         target["style_codes"] = []
     seq = target["style_codes"]
+    # ruamel guarda la línea en blanco que separa del modelo siguiente dentro del comentario del
+    # último ítem: se pasa al ítem nuevo para que el código agregado quede pegado a la lista.
+    trailing = seq.ca.items.get(len(seq) - 1) if seq else None
     seq.append(code)
     when = (today or date.today()).isoformat()
     seq.yaml_add_eol_comment(f"agregado con map-code el {when}", len(seq) - 1)
+    if trailing and trailing[0] is not None and "\n\n" in trailing[0].value:
+        first, rest = trailing[0].value.split("\n", 1)
+        trailing[0].value = first + "\n"
+        added = seq.ca.items[len(seq) - 1][0]
+        added.value = added.value.rstrip("\n") + "\n" + rest
     with path.open("w", encoding="utf-8") as f:
         yaml.dump(doc, f)
     return code

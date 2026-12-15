@@ -8,12 +8,12 @@ user:
   reference_fit:
     brand: adidas
     model: "Terrex Agravic Speed 2"
-    labels: { ar: "43", uk: "10", us: "10.5" }
+    labels: {ar: "43", uk: "10", us: "10.5"}
   target_sizes:
     # adidas: match directo contra la etiqueta de la marca, en el sistema que publique cada
     # tienda (AR en Newsport). Sin tablas de conversión: los demás talles quedan en NULL.
-    adidas: { match: label, ar: ["43"], uk: ["10"], us: ["10.5"] }
-    nike: { us: ["10.5", "11"] }   # largo de pie 27.6 cm entre US 10.5 y 11 (docs/sizing.md)
+    adidas: {match: label, ar: ["43"], uk: ["10"], us: ["10.5"]}
+    nike: {us: ["10.5", "11"]}     # largo de pie 27.6 cm entre US 10.5 y 11 (docs/sizing.md)
   nike_confirmed: true         # confirmado por el usuario el 2026-12-15
   extra_half_sizes: false      # si true, sigue también medio número arriba y abajo
 
@@ -79,6 +79,8 @@ models:
       - KI4803   # newsport
       - KI3381   # newsport
       - KI9873   # dexter
+      - JR4728   # dexter/stockcenter, "Adizero EVO SL Hombre" (map-code 2026-12-15)
+      - KJ8336   # dexter/stockcenter, "Adizero EVO SL Hombre" (map-code 2026-12-15)
 
   - name: "adidas Adizero Evo SL 2"
     brand: adidas

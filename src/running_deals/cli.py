@@ -298,11 +298,10 @@ def map_code(
     st.init_schema()
     tracked = load_tracked()
     st.sync_models(tracked.models)
-    linked = st.map_code(canonical, tracked.model_named(model).name)
+    st.map_code(canonical, tracked.model_named(model).name)  # sync_models ya suele vincularlos
     total = [x for x in st.listings() if x.listing.style_code == canonical]
     console.print(
-        f"{canonical} → {tracked.model_named(model).name}. Listings vinculados: {len(total)}"
-        f" ({linked} cambiados ahora)."
+        f"{canonical} → {tracked.model_named(model).name}. Listings vinculados: {len(total)}."
     )
     still = [x for x in st.listings() if x.listing.status is ListingStatus.UNMAPPED]
     if still:

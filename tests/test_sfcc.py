@@ -278,14 +278,35 @@ def test_collector_stockcenter_evo_sl(
             return list(await c.discover(tracked.model_named("adidas Adizero Evo SL")))
 
     listings = asyncio.run(go())
-    # JR4728 ("Adizero EVO SL Hombre") no está en style_codes: unmapped con sugerencia
-    assert [(x.style_code, x.status) for x in listings] == [("JR4728", ListingStatus.UNMAPPED)]  # type: ignore[attr-defined]
-    assert c.report.unmapped[0].suggested_model == "adidas Adizero Evo SL"
+    # JR4728 ("Adizero EVO SL Hombre") se mapeó con map-code
+    assert [(x.style_code, x.status) for x in listings] == [("JR4728", ListingStatus.MAPPED)]  # type: ignore[attr-defined]
+    assert not c.report.unmapped
     # KJ0439 no dice el género en el título: se abre la PDP, que dice Mujer, y se descarta
     assert "/zapatillas-adidas-adizero-evo-sl/ADKJ0439.html" in t.paths
     assert any("KJ0439" in s and "mujer" in s for s in c.report.skipped)
     # las de mujer por título no se abren
     assert not any("KI4794" in p for p in t.paths)
+
+
+def test_collector_stockcenter_unknown_code_is_unmapped(
+    stores: StoresConfig, sizes: SizeNormalizer, tracked: TrackedConfig
+) -> None:
+    """Sin JR4728 en style_codes, el tile pasa por título y queda unmapped con sugerencia."""
+    models = [
+        m.model_copy(update={"style_codes": [c for c in m.style_codes if c != "JR4728"]})
+        for m in tracked.models
+    ]
+    tracked = tracked.model_copy(update={"models": models})
+    t = FakeTransport(sfcc_routes("stockcenter"))
+    c = _collector("stockcenter", t, stores, sizes, tracked)
+
+    async def go() -> list[object]:
+        async with t:
+            return list(await c.discover(tracked.model_named("adidas Adizero Evo SL")))
+
+    listings = asyncio.run(go())
+    assert [(x.style_code, x.status) for x in listings] == [("JR4728", ListingStatus.UNMAPPED)]  # type: ignore[attr-defined]
+    assert c.report.unmapped[0].suggested_model == "adidas Adizero Evo SL"
 
 
 def test_collector_paginates_with_start_and_sz(

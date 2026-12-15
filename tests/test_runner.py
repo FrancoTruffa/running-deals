@@ -526,3 +526,13 @@ def test_stores_without_interval_always_run(
         t = FakeTransport(vtex_routes("newsport", NEWSPORT_TERMS))
         r = _runner(tmp_path, storage, tracked, stores, sizes, {"newsport": t})
         assert asyncio.run(r.run_all("newsport"))[0].status is RunStatus.OK
+
+
+def test_map_code_appends_before_blank_separator(tracked_copy: Path) -> None:
+    """El código nuevo queda pegado a la lista y el separador en blanco pasa después."""
+    add_style_code(tracked_copy, "adidas Adizero Evo SL", "JR4729")
+    lines = tracked_copy.read_text().splitlines()
+    i = next(n for n, line in enumerate(lines) if line.strip().startswith("- JR4729"))
+    assert lines[i - 1].strip().startswith("- ")  # sin hueco antes
+    assert lines[i + 1] == ""  # el separador pasa después
+    assert "Evo SL 2" in lines[i + 2]
