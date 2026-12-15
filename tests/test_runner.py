@@ -541,3 +541,38 @@ def test_map_code_appends_before_blank_separator(tracked_copy: Path) -> None:
     assert lines[i - 1].strip().startswith("- ")  # sin hueco antes
     assert lines[i + 1] == ""  # el separador pasa después
     assert "Evo SL 2" in lines[i + 2]
+
+
+# ---------------- runs_in: qué corre dónde ----------------
+
+
+def test_runs_in_filters_by_where(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    r = _runner(tmp_path, storage, tracked, stores, sizes, {})
+    cloud = r.runnable_stores(where="cloud")
+    assert set(cloud) == {"newsport", "dexter", "moov", "stockcenter"}
+    assert "nike" in r.runnable_stores(where="local")
+    with pytest.raises(ValueError, match="no corre en cloud"):
+        r.runnable_stores("nike", where="cloud")
+
+
+def test_github_actions_never_runs_nike(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    r = _runner(tmp_path, storage, tracked, stores, sizes, {})
+    with pytest.raises(ValueError, match="solo se corre con --where cloud"):
+        r.runnable_stores("nike", where="local")
+    with pytest.raises(ValueError, match="no corre en cloud"):
+        r.runnable_stores("nike", where="cloud")
+    assert "nike" not in r.runnable_stores(where="cloud")

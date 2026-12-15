@@ -13,6 +13,7 @@ stores:
     kind: reseller
     base_url: https://www.newsport.com.ar
     transport: httpx
+    runs_in: [cloud, local]
     brands: [nike, adidas]
     vtex:
       size_field: Talle          # "43,5"
@@ -25,6 +26,7 @@ stores:
     kind: official_brand
     base_url: https://www.nike.com.ar
     transport: playwright
+    runs_in: [local]             # Chrome visible + IP residencial: nunca desde GitHub Actions
     headless: false              # headless -> 403 de Cloudflare (2026-12-15); ver docs/discovery.md
     # El modo visible abre una ventana en la Mac y se es conservador con Cloudflare: como mucho
     # una corrida cada 6 h (también cuenta una corrida blocked). En ventanas de evento manda el
@@ -43,6 +45,7 @@ stores:
     kind: reseller
     base_url: https://www.dexter.com.ar
     transport: httpx
+    runs_in: [cloud, local]
     brands: [nike, adidas]
     sfcc: {}                     # defaults: /buscar, marcador "No encontramos resultados…", AR
 
@@ -52,6 +55,7 @@ stores:
     kind: reseller
     base_url: https://www.moov.com.ar
     transport: httpx
+    runs_in: [cloud, local]
     brands: [nike, adidas]
     sfcc: {}
 
@@ -61,6 +65,7 @@ stores:
     kind: reseller
     base_url: https://www.stockcenter.com.ar
     transport: httpx
+    runs_in: [cloud, local]
     brands: [nike, adidas]
     sfcc: {}
 

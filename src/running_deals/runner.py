@@ -14,7 +14,7 @@ import structlog
 from running_deals.collectors.base import Collector, CollectorError
 from running_deals.collectors.sfcc import SfccCollector
 from running_deals.collectors.vtex import VtexCollector
-from running_deals.config import StoreConfig, StoresConfig, TrackedConfig
+from running_deals.config import StoreConfig, StoresConfig, TrackedConfig, Where
 from running_deals.domain import (
     DISPLAY_TZ,
     CollectorReport,
@@ -22,6 +22,7 @@ from running_deals.domain import (
     ListingStatus,
     RunStatus,
 )
+from running_deals.env import in_github_actions
 from running_deals.http.blocking import BlockedError
 from running_deals.http.limiter import DomainLimiter
 from running_deals.http.transport import (
@@ -109,21 +110,38 @@ class Runner:
             lambda s, c, lim: default_transport(s, c, lim, defaults=stores)
         )
 
-    def runnable_stores(self, only: str | None = None) -> list[str]:
-        keys = [k for k, c in self.stores.stores.items() if c.enabled and c.platform in COLLECTORS]
+    def runnable_stores(self, only: str | None = None, *, where: Where = "local") -> list[str]:
+        """Tiendas con collector que pueden correr en `where` (según `runs_in`).
+
+        En GitHub Actions solo se acepta `cloud`, y una tienda sin `cloud` en `runs_in` no corre
+        ni pidiéndola con --store (Nike nunca se intenta desde la nube).
+        """
+        if in_github_actions() and where != "cloud":
+            raise ValueError("en GitHub Actions solo se corre con --where cloud")
+        automatic = [
+            k for k, c in self.stores.stores.items() if c.enabled and c.platform in COLLECTORS
+        ]
         if only is not None:
             if only not in self.stores.stores:
                 raise KeyError(f"tienda desconocida: {only}")
-            if only not in keys:
+            if only not in automatic:
                 raise ValueError(f"{only} no tiene collector automático (o está deshabilitada)")
+            runs_in = self.stores.stores[only].runs_in
+            if where not in runs_in:
+                raise ValueError(f"{only} no corre en {where} (runs_in: {', '.join(runs_in)})")
             return [only]
-        return keys
+        return [k for k in automatic if where in self.stores.stores[k].runs_in]
 
     async def run_all(
-        self, only: str | None = None, *, snapshots: bool = True, force: bool = False
+        self,
+        only: str | None = None,
+        *,
+        snapshots: bool = True,
+        force: bool = False,
+        where: Where = "local",
     ) -> list[RunResult]:
         results = []
-        for store in self.runnable_stores(only):
+        for store in self.runnable_stores(only, where=where):
             wait = None if force else self.too_soon(store)
             if wait is not None:
                 log.info("tienda omitida por min_interval_hours", store=store, reason=wait)

@@ -13,6 +13,7 @@ from running_deals import logging as rd_logging
 from running_deals.config import (
     CONFIG_DIR,
     DATA_DIR,
+    Where,
     load_size_charts,
     load_stores,
     load_tracked,
@@ -154,13 +155,27 @@ def _print_report(report: CollectorReport, *, verbose: bool) -> None:
 
 StoreOpt = Annotated[str | None, typer.Option("--store", help="Solo esta tienda (newsport, nike)")]
 VerboseOpt = Annotated[bool, typer.Option("--verbose", "-v", help="Mostrar descartados")]
+WhereOpt = Annotated[
+    str,
+    typer.Option(
+        "--where", help="cloud (GitHub Actions) o local (la Mac): filtra por runs_in de cada tienda"
+    ),
+]
+
+
+def _where(value: str) -> Where:
+    if value not in ("cloud", "local"):
+        raise typer.BadParameter("--where tiene que ser cloud o local")
+    return "cloud" if value == "cloud" else "local"
 
 
 @app.command()
-def discover(store: StoreOpt = None, verbose: VerboseOpt = False) -> None:
+def discover(
+    store: StoreOpt = None, verbose: VerboseOpt = False, where: WhereOpt = "local"
+) -> None:
     """Busca listings de los modelos trackeados (sin guardar precios)."""
     st = _storage()
-    results = asyncio.run(_runner(st).run_all(store, snapshots=False))
+    results = asyncio.run(_runner(st).run_all(store, snapshots=False, where=_where(where)))
     _print_results(results, verbose=verbose)
 
 
@@ -171,10 +186,15 @@ def run_once(
     force: Annotated[
         bool, typer.Option("--force", help="Ignora min_interval_hours de la tienda")
     ] = False,
+    where: WhereOpt = "local",
 ) -> None:
     """Una corrida completa: discover + precios por talle de cada listing."""
     st = _storage()
-    results = asyncio.run(_runner(st).run_all(store, force=force))
+    try:
+        results = asyncio.run(_runner(st).run_all(store, force=force, where=_where(where)))
+    except (KeyError, ValueError) as e:
+        console.print(f"[red]{e}[/]")
+        raise typer.Exit(code=2) from e
     _print_results(results, verbose=verbose)
     if any(r.status.value in ("blocked", "error") for r in results):
         raise typer.Exit(code=1)

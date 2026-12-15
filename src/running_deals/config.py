@@ -17,6 +17,7 @@ CONFIG_DIR = ROOT / "config"
 DATA_DIR = ROOT / "data"
 
 Brand = Literal["nike", "adidas"]
+Where = Literal["cloud", "local"]  # cloud = GitHub Actions; local = la Mac
 
 
 class _Strict(BaseModel):
@@ -132,6 +133,10 @@ class SfccOptions(_Strict):
     size_system: SizeSystem = SizeSystem.AR  # data-attr-value de li.variation-attribute-size
 
 
+def _local_only() -> list[Where]:
+    return ["local"]
+
+
 class StoreConfig(_Strict):
     name: str
     platform: Literal["vtex", "sfcc", "manual"]
@@ -144,6 +149,8 @@ class StoreConfig(_Strict):
     # Intervalo mínimo entre corridas de esta tienda (fuera de ventanas de evento).
     # Durante una ventana de evento manda el intervalo de evento del scheduler (Fase 6).
     min_interval_hours: float | None = Field(default=None, gt=0)
+    # Dónde puede correr: "cloud" (GitHub Actions) y/o "local" (la Mac). Por defecto solo local.
+    runs_in: list[Where] = Field(default_factory=_local_only, min_length=1)
     vtex: VtexOptions | None = None
     sfcc: SfccOptions | None = None
 

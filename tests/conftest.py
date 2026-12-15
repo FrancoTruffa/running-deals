@@ -52,6 +52,13 @@ def sizes(charts: SizeChartsConfig, tracked: TrackedConfig) -> SizeNormalizer:
     return SizeNormalizer(charts, tracked.user.target_sizes)
 
 
+@pytest.fixture(autouse=True)
+def _no_ci_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Los tests corren igual en CI: el guard de GitHub Actions se prueba explícitamente."""
+    for var in ("GITHUB_ACTIONS", "GITHUB_RUN_ID", "RD_STORAGE", "SUPABASE_DB_URL"):
+        monkeypatch.delenv(var, raising=False)
+
+
 @pytest.fixture(scope="session")
 def tracked() -> TrackedConfig:
     return load_tracked()
