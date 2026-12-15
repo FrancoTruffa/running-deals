@@ -160,24 +160,29 @@ def test_snapshots_are_append_only(
         storage.conn.execute("DELETE FROM price_snapshots")
 
 
-def test_second_run_reuses_listings_and_appends(
+def test_second_run_unchanged_only_observes(
     tmp_path: Path,
     storage: SqliteStorage,
     tracked: TrackedConfig,
     stores: StoresConfig,
     sizes: SizeNormalizer,
 ) -> None:
+    """Misma respuesta dos veces: la segunda no inserta snapshots, solo observaciones."""
+
     def fresh() -> dict[str, BaseTransport]:
         return {"nike": FakeTransport(vtex_routes("nike", NIKE_TERMS))}
 
-    asyncio.run(_runner(tmp_path, storage, tracked, stores, sizes, fresh()).run_all("nike"))
+    (r1,) = asyncio.run(_runner(tmp_path, storage, tracked, stores, sizes, fresh()).run_all("nike"))
     n1 = storage.conn.execute("SELECT count(*) FROM price_snapshots").fetchone()[0]
     l1 = len(storage.listings("nike"))
-    asyncio.run(
+    (r2,) = asyncio.run(
         _runner(tmp_path, storage, tracked, stores, sizes, fresh()).run_all("nike", force=True)
     )
     assert len(storage.listings("nike")) == l1
-    assert storage.conn.execute("SELECT count(*) FROM price_snapshots").fetchone()[0] == 2 * n1
+    assert storage.conn.execute("SELECT count(*) FROM price_snapshots").fetchone()[0] == n1
+    assert (r2.n_snapshots, r2.n_unchanged) == (0, r1.n_snapshots)
+    obs = storage.conn.execute("SELECT count(DISTINCT run_id) FROM observations").fetchone()[0]
+    assert obs == 2
 
 
 def test_known_listing_missing_from_search_uses_product_endpoint(

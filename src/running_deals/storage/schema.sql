@@ -1,4 +1,5 @@
--- Schema v1. Precios en centavos (INTEGER). Timestamps ISO-8601 en UTC.
+-- Schema SQLite (tests y uso local). Postgres: migrations/postgres/*.sql, misma estructura.
+-- Precios en centavos (INTEGER). Timestamps ISO-8601 en UTC.
 
 CREATE TABLE IF NOT EXISTS models (
     id INTEGER PRIMARY KEY,
@@ -67,6 +68,24 @@ CREATE TABLE IF NOT EXISTS price_snapshots (
 );
 CREATE INDEX IF NOT EXISTS ix_snap_listing_ts ON price_snapshots(listing_id, ts);
 CREATE INDEX IF NOT EXISTS ix_snap_size ON price_snapshots(size_us);
+
+-- Una fila por listing mirado en cada corrida: el precio siguió vigente aunque no haya
+-- snapshot nuevo (los snapshots se insertan solo cuando algo cambia).
+CREATE TABLE IF NOT EXISTS observations (
+    id INTEGER PRIMARY KEY,
+    run_id INTEGER NOT NULL REFERENCES runs(id),
+    listing_id INTEGER NOT NULL REFERENCES listings(id),
+    ts TEXT NOT NULL,
+    n_sizes INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS ix_obs_listing_ts ON observations(listing_id, ts);
+
+-- Estado chico del sistema (p. ej. último heartbeat enviado).
+CREATE TABLE IF NOT EXISTS kv (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
 
 -- price_snapshots es solo de inserción.
 CREATE TRIGGER IF NOT EXISTS snapshots_no_update BEFORE UPDATE ON price_snapshots

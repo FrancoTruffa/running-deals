@@ -75,7 +75,9 @@ class RunResult:
     run_id: int
     status: RunStatus
     n_listings: int = 0
-    n_snapshots: int = 0
+    n_snapshots: int = 0  # snapshots insertados (solo cambios)
+    n_unchanged: int = 0  # talles observados sin cambios (quedan en observations)
+    n_gone: int = 0  # talles que dejaron de aparecer -> in_stock=false
     n_requests: int = 0
     error: str | None = None
     report: CollectorReport = field(default_factory=CollectorReport)
@@ -200,6 +202,7 @@ class Runner:
             status=result.status.value,
             listings=result.n_listings,
             snapshots=result.n_snapshots,
+            unchanged=result.n_unchanged,
             requests=result.n_requests,
         )
         return result
@@ -237,11 +240,16 @@ class Runner:
                 except CollectorError as e:
                     errors.append(f"{listing.style_code}: {e}")
                     continue
-                result.n_snapshots += self.storage.insert_snapshots(ids[pid], result.run_id, snaps)
+                w = self.storage.insert_snapshots(ids[pid], result.run_id, snaps, self.clock())
+                result.n_snapshots += w.inserted
+                result.n_unchanged += w.unchanged
+                result.n_gone += w.gone
 
         if errors:
             collector.report.notes.extend(errors)
             result.status = (
-                RunStatus.PARTIAL if (result.n_listings or result.n_snapshots) else RunStatus.ERROR
+                RunStatus.PARTIAL
+                if (result.n_listings or result.n_snapshots or result.n_unchanged)
+                else RunStatus.ERROR
             )
             result.error = "; ".join(errors)[:2000]

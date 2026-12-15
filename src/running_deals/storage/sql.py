@@ -1,0 +1,497 @@
+"""Implementación SQL compartida entre SQLite y Postgres.
+
+El SQL se escribe una sola vez con placeholders `?`. Cada motor define cómo se ejecuta, cómo
+viajan fechas, booleanos y JSON, y cómo se abre una transacción.
+
+Snapshots **solo con cambios**: `insert_snapshots` compara cada talle contra el último snapshot
+de ese `(listing, size_raw)` y solo inserta si cambió algo que importa (precios, stock sí/no,
+seller, talle US o promo_tags). Cada vez que se mira un listing queda una fila en `observations`,
+así se puede saber que un precio siguió vigente sin repetir el snapshot.
+"""
+
+from __future__ import annotations
+
+import json
+from abc import ABC, abstractmethod
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import AbstractContextManager
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from typing import Any
+
+from running_deals.config import StoreConfig, TrackedModel
+from running_deals.domain import (
+    CollectorReport,
+    Listing,
+    ListingStatus,
+    PriceSnapshot,
+    RunStatus,
+    fmt_size,
+)
+from running_deals.storage.base import HistoryRow, RunRow, SnapshotWrite, StoredListing
+
+Row = Mapping[str, Any]
+
+
+def norm_json(value: Any) -> str:
+    """JSON canónico (claves ordenadas) para comparar promo_tags entre motores."""
+    if isinstance(value, str):
+        value = json.loads(value) if value else {}
+    return json.dumps(value or {}, ensure_ascii=False, sort_keys=True, default=str)
+
+
+def as_utc(value: datetime | str | None) -> datetime | None:
+    if value is None:
+        return None
+    dt = datetime.fromisoformat(value) if isinstance(value, str) else value
+    if dt.tzinfo is None:
+        raise ValueError("timestamp sin zona horaria en la base")
+    return dt.astimezone(UTC)
+
+
+@dataclass(frozen=True)
+class _Last:
+    size_system: str
+    size_us: str | None
+    list_price: int
+    sale_price: int
+    currency: str
+    in_stock: bool
+    seller_id: str | None
+    promo_tags: str
+
+
+def _same(last: _Last, s: PriceSnapshot) -> bool:
+    """¿El snapshot nuevo es igual al último? stock_qty a solas no cuenta como cambio."""
+    return (
+        last.size_us == fmt_size(s.size.size_us)
+        and last.list_price == s.list_price
+        and last.sale_price == s.sale_price
+        and last.in_stock == s.in_stock
+        and last.seller_id == s.seller_id
+        and last.promo_tags == norm_json(s.promo_tags)
+    )
+
+
+class SqlStorage(ABC):
+    """Lógica común. Las subclases implementan el acceso al motor."""
+
+    # ---------- primitivas del motor ----------
+
+    @abstractmethod
+    def _execute(self, sql: str, params: Sequence[Any] = ()) -> Any: ...
+
+    @abstractmethod
+    def _executemany(self, sql: str, rows: Sequence[Sequence[Any]]) -> None: ...
+
+    @abstractmethod
+    def _tx(self) -> AbstractContextManager[Any]: ...
+
+    @abstractmethod
+    def _ts(self, ts: datetime) -> Any:
+        """Fecha UTC tal como la guarda el motor."""
+
+    @abstractmethod
+    def _json(self, obj: Any) -> Any: ...
+
+    @abstractmethod
+    def close(self) -> None: ...
+
+    @abstractmethod
+    def init_schema(self) -> None: ...
+
+    @abstractmethod
+    def db_size_bytes(self) -> int: ...
+
+    def _one(self, sql: str, params: Sequence[Any] = ()) -> Row | None:
+        row: Row | None = self._execute(sql, params).fetchone()
+        return row
+
+    def _all(self, sql: str, params: Sequence[Any] = ()) -> list[Row]:
+        return list(self._execute(sql, params).fetchall())
+
+    def _iter(self, sql: str, params: Sequence[Any] = ()) -> Iterator[Row]:
+        yield from self._execute(sql, params)
+
+    # ---------- catálogos ----------
+
+    def sync_models(self, models: list[TrackedModel]) -> None:
+        with self._tx():
+            for m in models:
+                self._execute(
+                    """INSERT INTO models(name, brand, style_codes, successor_of) VALUES (?,?,?,?)
+                       ON CONFLICT(name) DO UPDATE SET brand=excluded.brand,
+                         style_codes=excluded.style_codes, successor_of=excluded.successor_of""",
+                    (m.name, m.brand, json.dumps(m.style_codes), m.successor_of),
+                )
+            # vincular listings existentes cuyo código ahora está en algún modelo
+            for m in models:
+                for code in m.style_codes:
+                    self._link_code(code, m.name)
+
+    def sync_stores(self, stores: dict[str, StoreConfig]) -> None:
+        with self._tx():
+            for key, s in stores.items():
+                self._execute(
+                    """INSERT INTO stores(key, name, platform, base_url, kind) VALUES (?,?,?,?,?)
+                       ON CONFLICT(key) DO UPDATE SET name=excluded.name,
+                         platform=excluded.platform,
+                         base_url=excluded.base_url, kind=excluded.kind""",
+                    (key, s.name, s.platform, s.base_url, s.kind.value),
+                )
+
+    def _store_id(self, key: str) -> int:
+        row = self._one("SELECT id FROM stores WHERE key = ?", (key,))
+        if row is None:
+            raise KeyError(f"tienda desconocida: {key} (¿corriste init-db?)")
+        return int(row["id"])
+
+    def _model_id(self, name: str | None) -> int | None:
+        if name is None:
+            return None
+        row = self._one("SELECT id FROM models WHERE name = ?", (name,))
+        if row is None:
+            raise KeyError(f"modelo desconocido en la base: {name} (¿corriste init-db?)")
+        return int(row["id"])
+
+    # ---------- corridas ----------
+
+    def start_run(self, store: str, ts: datetime) -> int:
+        with self._tx():
+            row = self._one(
+                "INSERT INTO runs(store_id, started_at) VALUES (?, ?) RETURNING id",
+                (self._store_id(store), self._ts(ts)),
+            )
+        assert row is not None
+        return int(row["id"])
+
+    def finish_run(
+        self,
+        run_id: int,
+        ts: datetime,
+        status: RunStatus,
+        *,
+        n_listings: int,
+        n_snapshots: int,
+        n_requests: int,
+        error: str | None,
+        report: CollectorReport,
+    ) -> None:
+        payload = {
+            "unmapped": [asdict(x) for x in report.unmapped],
+            "seller_conflicts": report.seller_conflicts,
+            "skipped": report.skipped,
+            "notes": report.notes,
+            "size_issues": report.size_issues,
+        }
+        with self._tx():
+            self._execute(
+                """UPDATE runs SET finished_at=?, status=?, n_listings=?, n_snapshots=?,
+                   n_requests=?, error=?, report=? WHERE id=?""",
+                (
+                    self._ts(ts),
+                    status.value,
+                    n_listings,
+                    n_snapshots,
+                    n_requests,
+                    error,
+                    self._json(payload),
+                    run_id,
+                ),
+            )
+
+    def last_run_started(self, store: str) -> datetime | None:
+        """Inicio de la última corrida que llegó a hablar con la tienda (incluye blocked).
+        No cuenta errores locales sin requests (p. ej. config o Chrome que no abrió)."""
+        row = self._one(
+            """SELECT max(r.started_at) AS last FROM runs r JOIN stores s ON s.id = r.store_id
+               WHERE s.key = ? AND (r.n_requests > 0 OR r.status = 'blocked'
+                                    OR r.status IS NULL)""",
+            (store,),
+        )
+        return as_utc(row["last"]) if row else None
+
+    def _run_row(self, r: Row) -> RunRow:
+        return RunRow(
+            id=r["id"],
+            store=r["store"],
+            started_at=as_utc(r["started_at"]) or datetime.now(UTC),
+            finished_at=as_utc(r["finished_at"]),
+            status=r["status"],
+            n_listings=r["n_listings"],
+            n_snapshots=r["n_snapshots"],
+            n_requests=r["n_requests"],
+            error=r["error"],
+        )
+
+    def last_runs(self, limit: int = 20) -> list[RunRow]:
+        rows = self._all(
+            """SELECT r.*, s.key AS store FROM runs r JOIN stores s ON s.id = r.store_id
+               ORDER BY r.id DESC LIMIT ?""",
+            (limit,),
+        )
+        return [self._run_row(r) for r in rows]
+
+    def runs_since(self, since: datetime) -> list[RunRow]:
+        rows = self._all(
+            """SELECT r.*, s.key AS store FROM runs r JOIN stores s ON s.id = r.store_id
+               WHERE r.started_at >= ? ORDER BY r.id""",
+            (self._ts(since),),
+        )
+        return [self._run_row(r) for r in rows]
+
+    def last_ok_run(self, store: str) -> datetime | None:
+        row = self._one(
+            """SELECT max(r.started_at) AS last FROM runs r JOIN stores s ON s.id = r.store_id
+               WHERE s.key = ? AND r.status = 'ok'""",
+            (store,),
+        )
+        return as_utc(row["last"]) if row else None
+
+    # ---------- listings y snapshots ----------
+
+    def upsert_listing(self, listing: Listing, ts: datetime) -> int:
+        store_id = self._store_id(listing.store)
+        model_id = self._model_id(listing.model_name)
+        with self._tx():
+            row = self._one(
+                """INSERT INTO listings(store_id, model_id, url, store_product_id, style_code,
+                       title, brand, status, suggested_model, first_seen, last_seen)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                   ON CONFLICT(store_id, store_product_id) DO UPDATE SET
+                       url=excluded.url, title=excluded.title, brand=excluded.brand,
+                       style_code=COALESCE(excluded.style_code, listings.style_code),
+                       model_id=COALESCE(excluded.model_id, listings.model_id),
+                       status=CASE WHEN COALESCE(excluded.model_id, listings.model_id) IS NULL
+                                   THEN 'unmapped' ELSE 'mapped' END,
+                       suggested_model=COALESCE(excluded.suggested_model, listings.suggested_model),
+                       last_seen=excluded.last_seen
+                   RETURNING id""",
+                (
+                    store_id,
+                    model_id,
+                    listing.url,
+                    listing.store_product_id,
+                    listing.style_code,
+                    listing.title,
+                    listing.brand,
+                    listing.status.value,
+                    listing.suggested_model,
+                    self._ts(ts),
+                    self._ts(ts),
+                ),
+            )
+        assert row is not None
+        return int(row["id"])
+
+    def _last_by_size(self, listing_id: int) -> dict[str, _Last]:
+        rows = self._all(
+            """SELECT p.size_raw, p.size_system, p.size_us, p.list_price, p.sale_price,
+                      p.currency, p.in_stock, p.seller_id, p.promo_tags
+               FROM price_snapshots p
+               WHERE p.listing_id = ? AND p.id = (
+                   SELECT max(p2.id) FROM price_snapshots p2
+                   WHERE p2.listing_id = p.listing_id AND p2.size_raw = p.size_raw)""",
+            (listing_id,),
+        )
+        return {
+            r["size_raw"]: _Last(
+                size_system=r["size_system"],
+                size_us=r["size_us"],
+                list_price=r["list_price"],
+                sale_price=r["sale_price"],
+                currency=r["currency"],
+                in_stock=bool(r["in_stock"]),
+                seller_id=r["seller_id"],
+                promo_tags=norm_json(r["promo_tags"]),
+            )
+            for r in rows
+        }
+
+    def insert_snapshots(
+        self, listing_id: int, run_id: int, snaps: list[PriceSnapshot], ts: datetime
+    ) -> SnapshotWrite:
+        """Registra la observación e inserta solo los talles que cambiaron.
+
+        Un talle que estaba con stock y ya no aparece (o el listing devolvió `[]` porque
+        desapareció) se registra como `in_stock = false` con los últimos precios conocidos.
+        """
+        last = self._last_by_size(listing_id)
+        seen = {s.size.size_raw for s in snaps}
+        rows: list[tuple[Any, ...]] = []
+        unchanged = 0
+        for s in snaps:
+            prev = last.get(s.size.size_raw)
+            if prev is not None and _same(prev, s):
+                unchanged += 1
+                continue
+            rows.append(
+                (
+                    self._ts(s.ts),
+                    run_id,
+                    listing_id,
+                    s.size.size_raw,
+                    s.size.size_system.value,
+                    fmt_size(s.size.size_us),
+                    s.list_price,
+                    s.sale_price,
+                    s.currency,
+                    s.in_stock,
+                    s.stock_qty,
+                    s.seller_id,
+                    self._json(s.promo_tags),
+                    s.raw_ref,
+                )
+            )
+        gone = 0
+        for size_raw, prev in sorted(last.items()):
+            if size_raw in seen or not prev.in_stock:
+                continue
+            gone += 1
+            rows.append(
+                (
+                    self._ts(ts),
+                    run_id,
+                    listing_id,
+                    size_raw,
+                    prev.size_system,
+                    prev.size_us,
+                    prev.list_price,
+                    prev.sale_price,
+                    prev.currency,
+                    False,
+                    None,
+                    prev.seller_id,
+                    self._json(json.loads(prev.promo_tags)),
+                    None,
+                )
+            )
+        with self._tx():
+            self._execute(
+                "INSERT INTO observations(run_id, listing_id, ts, n_sizes) VALUES (?,?,?,?)",
+                (run_id, listing_id, self._ts(ts), len(snaps)),
+            )
+            if rows:
+                self._executemany(
+                    """INSERT INTO price_snapshots(ts, run_id, listing_id, size_raw, size_system,
+                           size_us, list_price, sale_price, currency, in_stock, stock_qty,
+                           seller_id, promo_tags, raw_ref)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    rows,
+                )
+        return SnapshotWrite(inserted=len(rows), unchanged=unchanged, gone=gone)
+
+    def listings(self, store: str | None = None) -> list[StoredListing]:
+        sql = """SELECT l.*, s.key AS store, m.name AS model_name FROM listings l
+                 JOIN stores s ON s.id = l.store_id LEFT JOIN models m ON m.id = l.model_id"""
+        params: tuple[str, ...] = ()
+        if store:
+            sql += " WHERE s.key = ?"
+            params = (store,)
+        return [
+            StoredListing(
+                id=r["id"],
+                listing=Listing(
+                    store=r["store"],
+                    store_product_id=r["store_product_id"],
+                    url=r["url"],
+                    title=r["title"],
+                    style_code=r["style_code"],
+                    brand=r["brand"],
+                    model_name=r["model_name"],
+                    status=ListingStatus(r["status"]),
+                    suggested_model=r["suggested_model"],
+                ),
+            )
+            for r in self._all(sql + " ORDER BY l.id", params)
+        ]
+
+    def unmapped_since(self, since: datetime) -> list[StoredListing]:
+        ids = {
+            r["id"]
+            for r in self._all(
+                "SELECT id FROM listings WHERE status = 'unmapped' AND first_seen >= ?",
+                (self._ts(since),),
+            )
+        }
+        return [x for x in self.listings() if x.id in ids]
+
+    def snapshots_since(self, since: datetime) -> int:
+        row = self._one(
+            "SELECT count(*) AS n FROM price_snapshots WHERE ts >= ?", (self._ts(since),)
+        )
+        return int(row["n"]) if row else 0
+
+    # ---------- mapeo manual ----------
+
+    def _link_code(self, code: str, model_name: str) -> int:
+        model_id = self._model_id(model_name)
+        cur = self._execute(
+            """UPDATE listings SET model_id=?, status='mapped'
+               WHERE style_code=? AND (model_id IS NULL OR model_id != ?)""",
+            (model_id, code, model_id),
+        )
+        return int(cur.rowcount)
+
+    def map_code(self, code: str, model_name: str) -> int:
+        """Vincula todos los listings con ese código al modelo. Devuelve cuántos cambió."""
+        with self._tx():
+            return self._link_code(code, model_name)
+
+    # ---------- estado chico (kv) ----------
+
+    def kv_get(self, key: str) -> str | None:
+        row = self._one("SELECT value FROM kv WHERE key = ?", (key,))
+        return None if row is None else str(row["value"])
+
+    def kv_set(self, key: str, value: str, ts: datetime) -> None:
+        with self._tx():
+            self._execute(
+                """INSERT INTO kv(key, value, updated_at) VALUES (?,?,?)
+                   ON CONFLICT(key) DO UPDATE SET value=excluded.value,
+                     updated_at=excluded.updated_at""",
+                (key, value, self._ts(ts)),
+            )
+
+    # ---------- consultas ----------
+
+    def history(
+        self,
+        model_name: str,
+        *,
+        size_us: str | None = None,
+        store: str | None = None,
+        limit: int = 200,
+    ) -> list[HistoryRow]:
+        sql = """SELECT p.ts, s.key AS store, l.style_code, l.title, p.size_raw, p.size_system,
+                        p.size_us, p.list_price, p.sale_price, p.in_stock, p.stock_qty
+                 FROM price_snapshots p
+                 JOIN listings l ON l.id = p.listing_id
+                 JOIN stores s ON s.id = l.store_id
+                 JOIN models m ON m.id = l.model_id
+                 WHERE lower(m.name) = lower(?)"""
+        params: list[str | int] = [model_name]
+        if size_us is not None:
+            sql += " AND p.size_us = ?"
+            params.append(size_us)
+        if store is not None:
+            sql += " AND s.key = ?"
+            params.append(store)
+        sql += " ORDER BY p.ts DESC, s.key, l.style_code, p.size_us LIMIT ?"
+        params.append(limit)
+        return [
+            HistoryRow(
+                ts=as_utc(r["ts"]) or datetime.now(UTC),
+                store=r["store"],
+                style_code=r["style_code"],
+                title=r["title"],
+                size_raw=r["size_raw"],
+                size_system=r["size_system"],
+                size_us=r["size_us"],
+                list_price=r["list_price"],
+                sale_price=r["sale_price"],
+                in_stock=bool(r["in_stock"]),
+                stock_qty=r["stock_qty"],
+            )
+            for r in self._all(sql, params)
+        ]

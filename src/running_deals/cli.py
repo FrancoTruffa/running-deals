@@ -3,8 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import os
-from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -20,11 +18,14 @@ from running_deals.config import (
     load_tracked,
 )
 from running_deals.domain import DISPLAY_TZ, CollectorReport, ListingStatus
+from running_deals.env import load_dotenv
 from running_deals.money import fmt_ars
 from running_deals.runner import Runner, RunResult
 from running_deals.sizing import SizeNormalizer
+from running_deals.storage.factory import describe as describe_storage
+from running_deals.storage.factory import open_storage
 from running_deals.storage.raw import RawStore
-from running_deals.storage.sqlite import SqliteStorage
+from running_deals.storage.sql import SqlStorage
 from running_deals.tracked_edit import add_style_code
 
 app = typer.Typer(
@@ -34,12 +35,8 @@ console = Console()
 TZ = DISPLAY_TZ
 
 
-def _db_path() -> Path:
-    return Path(os.environ.get("RD_DB", DATA_DIR / "running_deals.sqlite"))
-
-
-def _storage() -> SqliteStorage:
-    return SqliteStorage(_db_path())
+def _storage() -> SqlStorage:
+    return open_storage()
 
 
 @app.callback()
@@ -47,6 +44,7 @@ def _main(
     log_level: Annotated[str, typer.Option(help="Nivel de log")] = "WARNING",
     json_logs: Annotated[bool, typer.Option(help="Logs en JSON (stderr)")] = True,
 ) -> None:
+    load_dotenv()
     rd_logging.configure(log_level.upper(), json_logs=json_logs)
 
 
@@ -57,10 +55,27 @@ def init_db() -> None:
     st.init_schema()
     st.sync_stores(load_stores().stores)
     st.sync_models(load_tracked().models)
-    console.print(f"Base lista en [bold]{_db_path()}[/]")
+    console.print(f"Base lista: [bold]{describe_storage()}[/]")
 
 
-def _runner(st: SqliteStorage) -> Runner:
+@app.command()
+def migrate() -> None:
+    """Aplica las migraciones de Postgres pendientes y cierra la Data API (idempotente)."""
+    st = _storage()
+    from running_deals.storage.postgres import PostgresStorage
+
+    if not isinstance(st, PostgresStorage):
+        console.print(f"[yellow]{describe_storage()}: SQLite no usa migraciones (init-db).[/]")
+        st.init_schema()
+        return
+    applied = st.migrate()
+    st.sync_stores(load_stores().stores)
+    st.sync_models(load_tracked().models)
+    msg = ", ".join(applied) if applied else "ninguna pendiente"
+    console.print(f"{describe_storage()}: migraciones aplicadas: {msg}")
+
+
+def _runner(st: SqlStorage) -> Runner:
     tracked = load_tracked()
     st.init_schema()
     st.sync_stores(load_stores().stores)
@@ -76,7 +91,7 @@ def _runner(st: SqliteStorage) -> Runner:
 
 def _print_results(results: list[RunResult], *, verbose: bool) -> None:
     t = Table(title="Corridas")
-    for col in ("tienda", "estado", "listings", "snapshots", "requests", "error"):
+    for col in ("tienda", "estado", "listings", "snapshots (nuevos/igual)", "requests", "error"):
         t.add_column(col)
     for r in results:
         color = {
@@ -90,7 +105,7 @@ def _print_results(results: list[RunResult], *, verbose: bool) -> None:
             r.store,
             f"[{color}]{r.status.value}[/]",
             str(r.n_listings),
-            str(r.n_snapshots),
+            f"{r.n_snapshots}/{r.n_unchanged}" + (f" ({r.n_gone} sin stock)" if r.n_gone else ""),
             str(r.n_requests),
             (r.error or "")[:100],
         )
