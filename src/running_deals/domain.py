@@ -40,6 +40,7 @@ class SizeInfo:
     size_raw: str
     size_system: SizeSystem
     size_us: Decimal | None  # talle US de hombre; None si no hay certeza
+    issue: str | None = None  # formato no comparable (se reporta; no se guarda)
 
 
 @dataclass(frozen=True)
@@ -79,12 +80,18 @@ class CollectorReport:
     seller_conflicts: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    size_issues: list[str] = field(default_factory=list)  # talles no comparables -> NULL
 
     def merge(self, other: CollectorReport) -> None:
         self.unmapped.extend(other.unmapped)
         self.seller_conflicts.extend(other.seller_conflicts)
         self.skipped.extend(other.skipped)
         self.notes.extend(other.notes)
+        self.size_issues.extend(other.size_issues)
+
+    def add_size_issue(self, issue: str) -> None:
+        if issue not in self.size_issues:
+            self.size_issues.append(issue)
 
 
 def fmt_size(value: Decimal | None) -> str | None:

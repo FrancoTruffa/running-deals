@@ -69,7 +69,7 @@ def _runner(st: SqliteStorage) -> Runner:
     return Runner(
         stores=load_stores(),
         tracked=tracked,
-        sizes=SizeNormalizer(load_size_charts()),
+        sizes=SizeNormalizer(load_size_charts(), tracked.user.target_sizes),
         storage=st,
         raw=RawStore(DATA_DIR / "raw"),
     )
@@ -118,6 +118,10 @@ def _print_report(report: CollectorReport, *, verbose: bool) -> None:
         console.print("[yellow]Sellers con stock y precios distintos:[/]")
         for c in report.seller_conflicts:
             console.print(f"  • {c}")
+    if report.size_issues:
+        console.print("[yellow]Talles no comparables (quedan en NULL, sin alertas):[/]")
+        for issue in report.size_issues:
+            console.print(f"  • {issue}")
     for n in report.notes:
         console.print(f"[yellow]•[/] {n}")
     if report.skipped:
@@ -199,7 +203,7 @@ def history(
 def sizes() -> None:
     """Muestra el mapeo de talles vigente y la propuesta para Nike."""
     tracked, charts = load_tracked(), load_size_charts()
-    norm = SizeNormalizer(charts)
+    norm = SizeNormalizer(charts, tracked.user.target_sizes)
     fit = tracked.user.reference_fit
     foot, chart = norm.reference_foot_length(fit)
     proposal = norm.nike_sizes_for_foot(foot)
@@ -211,11 +215,12 @@ def sizes() -> None:
     t = Table(title="Talles objetivo (US hombre)")
     for col in ("marca", "configurado", "estado", "nota"):
         t.add_column(col)
+    ad = tracked.user.target_sizes["adidas"]
     t.add_row(
         "adidas",
-        ", ".join(tracked.user.target_sizes["adidas"].us),
+        f"AR {'/'.join(ad.ar)} · UK {'/'.join(ad.uk)} · US {'/'.join(ad.us)}",
         "[green]exacto[/]",
-        "talle comprobado",
+        "match directo de etiqueta en el sistema de cada tienda; sin conversión",
     )
     nike_cfg = ", ".join(tracked.user.target_sizes["nike"].us) or "[dim](vacío)[/]"
     state = (
@@ -244,7 +249,7 @@ def sizes() -> None:
             how = "directo (unisex 'H x / M y' -> H)"
         else:
             flags = charts.newsport_refid_heuristic
-            how = "; ".join(
+            how = "adidas: match directo de etiqueta AR (43 -> US 10.5), resto NULL; " + "; ".join(
                 f"{b}: "
                 + (
                     f"sufijo RefId/10 (solo hombre/unisex), validado contra {f.validated_against}"

@@ -404,3 +404,34 @@ def test_map_code_preserves_comments_and_validates(tracked_copy: Path) -> None:
         add_style_code(tracked_copy, "Nike Vaporfly 4", "HF6412-002") == "HF6412-002"
     )  # idempotente
     assert tracked_copy.read_text().count("HF6412-002") == 1
+
+
+def test_size_issues_reach_run_report(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    import json
+
+    base = vtex_routes("newsport", NEWSPORT_TERMS)
+
+    def route(path: str) -> RawResponse | None:
+        res = base(path)
+        if res is not None and "adios" in path:  # las dos búsquedas traen JS2579
+            data = json.loads(res.text)
+            js = next(p for p in data if p["productReference"] == "JS2579")
+            js["items"][0]["Talle"] = ["43 1/3"]
+            return RawResponse(200, "application/json", json.dumps(data))
+        return res
+
+    runner = _runner(tmp_path, storage, tracked, stores, sizes, {"newsport": FakeTransport(route)})
+    res = asyncio.run(runner.run_all("newsport"))
+    assert res[0].status is RunStatus.OK
+    assert res[0].report.size_issues == ["newsport JS2579: formato no comparable (AR): '43 1/3'"]
+    stored = storage.conn.execute("SELECT report FROM runs").fetchone()[0]
+    assert "43 1/3" in json.loads(stored)["size_issues"][0]
+    # AR 43 de adidas en Newsport queda como mi talle
+    mine = storage.history("adidas Adizero Adios Pro 4", size_us="10.5", store="newsport")
+    assert mine and all(r.size_raw == "43" for r in mine)

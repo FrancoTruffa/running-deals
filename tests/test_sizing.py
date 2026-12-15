@@ -83,7 +83,10 @@ def test_nike_sizes_not_used_until_confirmed(tracked: TrackedConfig) -> None:
     assert confirmed.sizes_for("nike") == {Decimal("10.5"), Decimal("11")}
     unconfirmed = confirmed.model_copy(update={"nike_confirmed": False})
     assert unconfirmed.sizes_for("nike") == set()
-    assert unconfirmed.sizes_for("nike", include_unconfirmed=True) == {Decimal("10.5"), Decimal("11")}
+    assert unconfirmed.sizes_for("nike", include_unconfirmed=True) == {
+        Decimal("10.5"),
+        Decimal("11"),
+    }
 
 
 # ---------- normalización por tienda ----------
@@ -143,21 +146,9 @@ def test_heuristic_matches_official_chart_for_every_enabled_brand(charts: SizeCh
         assert mismatches == [], f"{brand}: la heurística no coincide con {flag.validated_against}"
 
 
-def test_adidas_heuristic_disabled_without_official_ar_chart(charts: SizeChartsConfig) -> None:
-    official_adidas_ar = [
-        c
-        for c in charts.charts.values()
-        if c.brand == "adidas" and c.official and any(r.ar for r in c.rows)
-    ]
-    assert not official_adidas_ar
-    assert charts.newsport_refid_heuristic["adidas"].enabled is False
-
-
 def test_newsport_normalization(sizes: SizeNormalizer) -> None:
     nike = sizes.vtex(NEWSPORT_OPTS, brand="nike", label="43", ref_id="HF7357900 - 100")
     assert (nike.size_raw, nike.size_system, nike.size_us) == ("43", SizeSystem.AR, Decimal("10"))
-    adidas = sizes.vtex(NEWSPORT_OPTS, brand="adidas", label="43", ref_id="JS2579 - 105")
-    assert adidas.size_us is None  # heurística deshabilitada para adidas
     # sufijo y tabla no coinciden -> sin certeza
     wrong = sizes.vtex(NEWSPORT_OPTS, brand="nike", label="43", ref_id="HF7357900 - 105")
     assert wrong.size_us is None
@@ -169,16 +160,44 @@ def _items(store: str, name: str, code: str) -> list[dict[str, Any]]:
     return items
 
 
-def test_newsport_adidas_consistent_with_dexter_table(charts: SizeChartsConfig) -> None:
-    """Dato informativo (no habilita nada): el sufijo de adidas coincide con la tabla de Dexter."""
-    chart = charts.charts["adidas_dexter"]
-    checked = 0
-    for it in _items("newsport", "catalog_search_ft_adios_pro.json.gz", "KH7343"):
-        expected = ar_to_us(chart, it["Talle"][0])
-        if expected is not None:
-            assert refid_suffix_us(it["referenceId"][0]["Value"]) == expected
-            checked += 1
-    assert checked >= 5
+# ---------- adidas: match directo de etiqueta (sin tablas ni heurísticas) ----------
+
+
+def test_adidas_has_no_conversion_heuristic(charts: SizeChartsConfig) -> None:
+    assert "adidas" not in charts.newsport_refid_heuristic
+
+
+@pytest.mark.parametrize(
+    ("label", "expected"),
+    [("43", "10.5"), ("43,5", None), ("42", None), ("44", None)],
+)
+def test_adidas_ar_label_match(sizes: SizeNormalizer, label: str, expected: str | None) -> None:
+    # el RefId se ignora: para adidas solo cuenta la etiqueta
+    info = sizes.vtex(NEWSPORT_OPTS, brand="adidas", label=label, ref_id="JS2579 - 105")
+    assert info.size_system is SizeSystem.AR and info.size_raw == label
+    assert info.size_us == (Decimal(expected) if expected else None)
+    assert info.issue is None  # otros talles simples: NULL sin reportar
+
+
+@pytest.mark.parametrize("label", ["43 1/3", "43⅓", "AR 43 / US 10.5", "43-44", "M 43", ""])
+def test_adidas_unknown_format_is_null_and_reported(sizes: SizeNormalizer, label: str) -> None:
+    info = sizes.vtex(NEWSPORT_OPTS, brand="adidas", label=label, ref_id=None)
+    assert info.size_us is None
+    assert info.issue is not None and "no comparable" in info.issue
+
+
+def test_adidas_label_match_in_other_systems(sizes: SizeNormalizer) -> None:
+    target = sizes.label_targets["adidas"]
+    assert sizes.label_match("10", SizeSystem.UK, target).size_us == Decimal("10.5")
+    assert sizes.label_match("10.5", SizeSystem.US, target).size_us == Decimal("10.5")
+    assert sizes.label_match("10.5", SizeSystem.UK, target).size_us is None
+    # sistema sin etiqueta configurada (p. ej. CM): nunca matchea
+    assert sizes.label_match("27.6", SizeSystem.CM, target).size_us is None
+
+
+def test_adidas_womens_is_null_and_reported(sizes: SizeNormalizer) -> None:
+    info = sizes.vtex(NEWSPORT_OPTS, brand="adidas", label="43", ref_id=None, mens=False)
+    assert info.size_us is None and info.issue is not None and "mujer" in info.issue
 
 
 def test_womens_suffix_is_womens_us_so_heuristic_is_off(sizes: SizeNormalizer) -> None:

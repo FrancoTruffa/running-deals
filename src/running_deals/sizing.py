@@ -7,10 +7,18 @@ Las tablas oficiales viven en config/size_charts.yaml (ver docs/sizing.md).
 from __future__ import annotations
 
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
 
-from running_deals.config import ReferenceFit, SizeChart, SizeChartsConfig, VtexOptions
+from running_deals.config import (
+    Brand,
+    BrandTarget,
+    ReferenceFit,
+    SizeChart,
+    SizeChartsConfig,
+    VtexOptions,
+)
 from running_deals.domain import SizeInfo, SizeSystem, fmt_size
 
 _NUM = r"\d{1,2}(?:[.,]5)?"
@@ -60,8 +68,14 @@ class NikeProposal:
 
 
 class SizeNormalizer:
-    def __init__(self, charts: SizeChartsConfig) -> None:
+    def __init__(
+        self, charts: SizeChartsConfig, targets: Mapping[Brand, BrandTarget] | None = None
+    ) -> None:
         self.charts = charts
+        # marcas con match="label" (adidas): comparación directa de etiqueta, sin tablas
+        self.label_targets: dict[str, BrandTarget] = {
+            b: t for b, t in (targets or {}).items() if t.match == "label"
+        }
 
     # ---------- VTEX ----------
 
@@ -77,13 +91,37 @@ class SizeNormalizer:
         """`mens`: el producto es de hombre o unisex. En productos de mujer el sufijo del RefId
         es el US de mujer (verificado en Newsport), así que la heurística no aplica."""
         raw = label.strip()
+        target = self.label_targets.get((brand or "").lower())
+        if target is not None:
+            return self.label_match(raw, opts.size_system, target, mens=mens)
         if opts.size_system is SizeSystem.US:
-            return SizeInfo(raw, SizeSystem.US, self._us_label(raw))
+            us = self._us_label(raw)
+            issue = None if us is not None else f"talle US no reconocido: {raw!r}"
+            return SizeInfo(raw, SizeSystem.US, us, issue)
         if opts.size_system is SizeSystem.AR:
             use = opts.refid_size_heuristic and mens
             us = self._ar_via_refid(brand, raw, ref_id) if use else None
             return SizeInfo(raw, SizeSystem.AR, us)
         return SizeInfo(raw, opts.size_system, None)
+
+    @staticmethod
+    def label_match(
+        raw: str, system: SizeSystem, target: BrandTarget, *, mens: bool = True
+    ) -> SizeInfo:
+        """Match directo contra la etiqueta del usuario en el sistema de la tienda.
+
+        Coincide -> size_us = el US de la etiqueta. Otro número simple -> NULL (no hace falta
+        convertirlo). Formato no comparable (fracciones, combinados, mujer, texto) -> NULL + issue.
+        """
+        if not mens:
+            return SizeInfo(raw, system, None, f"talle de mujer, no comparable: {raw!r}")
+        value = parse_number(raw)
+        if value is None:
+            return SizeInfo(raw, system, None, f"formato no comparable ({system.value}): {raw!r}")
+        mine = {parse_number(x) for x in target.labels_for(system.value)}
+        if value in mine:
+            return SizeInfo(raw, system, Decimal(target.us[0]))
+        return SizeInfo(raw, system, None)
 
     @staticmethod
     def _us_label(raw: str) -> Decimal | None:

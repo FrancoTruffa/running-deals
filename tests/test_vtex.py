@@ -75,15 +75,29 @@ def test_newsport_parse_ar_sizes_and_code(stores: StoresConfig, sizes: SizeNorma
     assert stock == {"39": 10}
 
 
-def test_newsport_adidas_size_us_is_null(stores: StoresConfig, sizes: SizeNormalizer) -> None:
+def test_newsport_adidas_ar43_is_my_size(stores: StoresConfig, sizes: SizeNormalizer) -> None:
     p = _parse(
         "newsport",
         _product("newsport", "catalog_search_ft_adios_pro.json.gz", "JS2579"),
         stores,
         sizes,
     )
-    assert p.snapshots
-    assert all(s.size.size_us is None and s.size.size_system is SizeSystem.AR for s in p.snapshots)
+    assert all(s.size.size_system is SizeSystem.AR for s in p.snapshots)
+    mine = [s for s in p.snapshots if s.size.size_us is not None]
+    assert [(s.size.size_raw, s.size.size_us) for s in mine] == [("43", Decimal("10.5"))]
+    assert mine[0].sale_price == 49999900
+    assert p.size_issues == []
+
+
+def test_newsport_adidas_unknown_format_reported(
+    stores: StoresConfig, sizes: SizeNormalizer
+) -> None:
+    product = copy.deepcopy(_product("newsport", "catalog_search_ft_adios_pro.json.gz", "JS2579"))
+    product["items"][0]["Talle"] = ["43 1/3"]
+    p = _parse("newsport", product, stores, sizes)
+    odd = next(s for s in p.snapshots if s.size.size_raw == "43 1/3")
+    assert odd.size.size_us is None
+    assert p.size_issues == ["newsport JS2579: formato no comparable (AR): '43 1/3'"]
 
 
 def test_parse_rejects_unexpected_structure(stores: StoresConfig, sizes: SizeNormalizer) -> None:

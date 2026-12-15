@@ -123,6 +123,7 @@ class SqliteStorage:
             "seller_conflicts": report.seller_conflicts,
             "skipped": report.skipped,
             "notes": report.notes,
+            "size_issues": report.size_issues,
         }
         with self.conn:
             self.conn.execute(

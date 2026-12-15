@@ -117,4 +117,3 @@ charts:
 # fixtures coinciden (lo verifica tests/test_sizing.py). Si no, size_us = NULL para esa marca.
 newsport_refid_heuristic:
   nike: {enabled: true, validated_against: nike_ar}
-  adidas: {enabled: false, reason: "sin tabla AR oficial de adidas (adidas.com.ar bloqueado)"}

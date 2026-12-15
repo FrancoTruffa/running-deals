@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from running_deals.codes import normalize_code
 from running_deals.domain import SizeSystem, StoreKind
@@ -33,7 +33,26 @@ class ReferenceFit(_Strict):
 
 
 class BrandTarget(_Strict):
+    """Talles objetivo de una marca.
+
+    match="us": se compara `size_us` (Nike: US directo o derivado con tablas oficiales).
+    match="label": se compara la etiqueta de la marca tal como la publica la tienda, en su
+    propio sistema (adidas: AR 43 / UK 10 / US 10.5). Sin tablas de conversión.
+    """
+
+    match: Literal["us", "label"] = "us"
     us: list[str] = Field(default_factory=list)
+    ar: list[str] = Field(default_factory=list)
+    uk: list[str] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def _label_needs_single_us(self) -> BrandTarget:
+        if self.match == "label" and len(self.us) != 1:
+            raise ValueError("match=label requiere exactamente un talle US (el de la etiqueta)")
+        return self
+
+    def labels_for(self, system: str) -> list[str]:
+        return {"AR": self.ar, "UK": self.uk, "US": self.us}.get(system, [])
 
 
 class UserConfig(_Strict):

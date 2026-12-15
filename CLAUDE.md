@@ -60,13 +60,14 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Tests: transporte falso (`tests/conftest.py`) sobre fixtures reales (`.json.gz`). Ninguno toca la red.
 
 ## Talles
-- Talle de referencia: adidas Terrex Agravic Speed 2, AR 43 / UK 10 / **US 10.5**. En adidas sigo exactamente US 10.5.
-- Nike: largo de pie en cm según la tabla oficial de adidas para hombre (US 10.5) → talle US de Nike para ese **largo de pie** (no el "CM" de la caja) según la tabla oficial de Nike. Si cae entre dos talles, se siguen los dos. **Requiere mi confirmación** antes de usarlo en alertas. Documentado en `docs/sizing.md`.
+- Talle de referencia: adidas Terrex Agravic Speed 2, AR 43 / UK 10 / **US 10.5**.
+- **adidas: match directo de etiqueta, sin tablas ni heurísticas.** Un snapshot de adidas es mi talle si `size_raw`, en el sistema de la tienda, coincide con mi etiqueta en ese sistema (`target_sizes.adidas = {match: label, ar: ["43"], uk: ["10"], us: ["10.5"]}`) → `size_us = 10.5`. El resto de los talles queda en NULL. Formatos no comparables (fracciones `43 1/3`, combinados, mujer) → NULL + `size_issues` en el informe de la corrida.
+- Nike: largo de pie en cm según la tabla oficial de adidas para hombre (US 10.5) → talle US de Nike para ese **largo de pie** (no el "CM" de la caja) según la tabla oficial de Nike. Si cae entre dos talles, se siguen los dos. **Confirmado: US 10.5 y 11.** Documentado en `docs/sizing.md`.
 - Clave canónica: `size_us` (hombre). Siempre se guardan también `size_raw` y `size_system` (AR/US/UK/CM).
 - Conversión por tienda:
   - Nike: viene en US.
-  - Dabra: equivalencia del tooltip de cada talle.
-  - Newsport: heurística "sufijo del RefId = US×10". **Validada para Nike** contra la tabla AR oficial de nike.com.ar, solo en productos de hombre/unisex (en mujer el sufijo es US de mujer). **Deshabilitada para adidas** (`size_us = NULL`) por falta de tabla AR oficial. Ver `docs/sizing.md`.
+  - Dabra (Dexter/moov/stockcenter): adidas por match de etiqueta; Nike por la equivalencia US del tooltip de cada talle (si no se puede, NULL + reporte).
+  - Newsport: heurística "sufijo del RefId = US×10". **Validada para Nike** contra la tabla AR oficial de nike.com.ar, solo en productos de hombre/unisex (en mujer el sufijo es US de mujer). No se usa para adidas (match de etiqueta). Ver `docs/sizing.md`.
   - La guía de nike.com.ar rotula como "largo del pie" el CM de **caja**: para el largo de pie se usa nike.com (`foot_length_cm`).
 - Si un talle no se puede convertir con certeza → `size_us = NULL`, y ese snapshot no participa de las alertas.
 - Reglas y alertas: **solo sobre mis talles con stock**. El precio puede variar por talle.

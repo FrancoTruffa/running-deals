@@ -48,8 +48,8 @@ def charts() -> SizeChartsConfig:
 
 
 @pytest.fixture(scope="session")
-def sizes(charts: SizeChartsConfig) -> SizeNormalizer:
-    return SizeNormalizer(charts)
+def sizes(charts: SizeChartsConfig, tracked: TrackedConfig) -> SizeNormalizer:
+    return SizeNormalizer(charts, tracked.user.target_sizes)
 
 
 @pytest.fixture(scope="session")

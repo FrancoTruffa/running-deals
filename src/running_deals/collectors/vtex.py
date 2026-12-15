@@ -40,6 +40,7 @@ class ParsedProduct:
     snapshots: list[PriceSnapshot] = field(default_factory=list)
     seller_conflicts: list[str] = field(default_factory=list)
     skipped_items: list[str] = field(default_factory=list)
+    size_issues: list[str] = field(default_factory=list)
 
 
 def _norm_text(s: str) -> str:
@@ -146,14 +147,15 @@ def parse_product(
                     f"{store} {parsed.style_code or raw_code} talle {label}: {conflict}"
                 )
             qty = int(offer.get("AvailableQuantity") or 0)
+            size = sizes.vtex(opts, brand=brand, label=label, ref_id=_ref_id(item), mens=mens)
+            if size.issue:
+                parsed.size_issues.append(f"{store} {parsed.style_code or raw_code}: {size.issue}")
             parsed.snapshots.append(
                 PriceSnapshot(
                     store=store,
                     store_product_id=parsed.product_id,
                     ts=ts,
-                    size=sizes.vtex(
-                        opts, brand=brand, label=label, ref_id=_ref_id(item), mens=mens
-                    ),
+                    size=size,
                     list_price=to_cents(offer.get("ListPrice") or offer["Price"]),
                     sale_price=to_cents(offer["Price"]),
                     currency="ARS",
@@ -299,6 +301,8 @@ class VtexCollector:
             product, store=self.store, opts=self.opts, sizes=self.sizes, ts=self._now(), raw_ref=ref
         )
         self.report.seller_conflicts.extend(parsed.seller_conflicts)
+        for issue in parsed.size_issues:
+            self.report.add_size_issue(issue)
         return parsed.snapshots
 
     async def _fetch_product(self, listing: Listing) -> tuple[dict[str, Any], str] | None:
