@@ -13,6 +13,7 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
+from running_deals import heartbeat as heartbeat_mod
 from running_deals import logging as rd_logging
 from running_deals.config import (
     CONFIG_DIR,
@@ -26,7 +27,8 @@ from running_deals.config import (
 from running_deals.domain import DISPLAY_TZ, CollectorReport, ListingStatus
 from running_deals.env import load_dotenv
 from running_deals.money import fmt_ars
-from running_deals.runner import Runner, RunResult
+from running_deals.notify import telegram
+from running_deals.runner import COLLECTORS, Runner, RunResult
 from running_deals.scheduler import Schedule
 from running_deals.sizing import SizeNormalizer
 from running_deals.storage.factory import describe as describe_storage
@@ -266,12 +268,100 @@ def tick(
     if res.heartbeat:
         console.print(f"Heartbeat: {res.heartbeat}")
     _write_status(status_file, res)
-    if any(r.status.value in ("blocked", "error") for r in res.results):
+    failed = any(r.status.value in ("blocked", "error") for r in res.results)
+    if failed or (res.heartbeat or "").startswith("error"):
         raise typer.Exit(code=1)
 
 
-def _heartbeat_hook(st: SqlStorage, schedule: Schedule) -> HeartbeatHook | None:
-    return None  # bloque 4: heartbeat por Telegram
+def _automatic_stores() -> list[str]:
+    return [k for k, c in load_stores().stores.items() if c.enabled and c.platform in COLLECTORS]
+
+
+def _heartbeat(
+    st: SqlStorage, schedule: Schedule, now: datetime, *, force: bool, dry_run: bool
+) -> str | None:
+    client = telegram.from_env()
+    try:
+        return heartbeat_mod.maybe_send(
+            st,
+            load_stores(),
+            schedule.cfg,
+            now,
+            automatic=_automatic_stores(),
+            client=client,
+            force=force,
+            dry_run=dry_run,
+            is_due=schedule.heartbeat_due(now, st.kv_get(heartbeat_mod.KV_KEY)),
+            local_date=schedule.local_date(now),
+        )
+    except telegram.TelegramError as e:
+        return f"error: {e}"
+    finally:
+        if client is not None:
+            client.close()
+
+
+def _heartbeat_hook(st: SqlStorage, schedule: Schedule) -> HeartbeatHook:
+    return lambda now, force: _heartbeat(st, schedule, now, force=force, dry_run=False)
+
+
+@app.command("heartbeat")
+def heartbeat_cmd(
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Mostrar sin enviar")] = False,
+    force: Annotated[bool, typer.Option("--force", help="Enviar aunque no sea la hora")] = False,
+) -> None:
+    """Resumen diario por Telegram (corridas de las últimas 24 h, tamaño de la base)."""
+    st = _storage()
+    try:
+        res = _heartbeat(
+            st,
+            Schedule(load_schedule()),
+            datetime.now(UTC),
+            force=force or dry_run,
+            dry_run=dry_run,
+        )
+    finally:
+        st.close()
+    console.print(res or "[dim]todavía no es la hora (o ya se mandó hoy); usá --force[/]")
+    if res and res.startswith("error"):
+        raise typer.Exit(code=1)
+
+
+@app.command("telegram-chat-id")
+def telegram_chat_id() -> None:
+    """Muestra los chats que le escribieron al bot (para cargar TELEGRAM_CHAT_ID)."""
+    client = telegram.from_env(require_chat=False)
+    if client is None:
+        console.print("[red]Falta TELEGRAM_BOT_TOKEN en .env[/]")
+        raise typer.Exit(code=1)
+    try:
+        chats = client.chats()
+    except telegram.TelegramError as e:
+        console.print(f"[red]{e}[/]")
+        raise typer.Exit(code=1) from e
+    finally:
+        client.close()
+    if not chats:
+        console.print("Ningún mensaje todavía: escribile cualquier cosa al bot y volvé a correrlo.")
+    for c in chats:
+        console.print(f"TELEGRAM_CHAT_ID={c.id}   ({c.name})")
+
+
+@app.command("telegram-test")
+def telegram_test() -> None:
+    """Manda un mensaje de prueba."""
+    client = telegram.from_env()
+    if client is None:
+        console.print("[red]Faltan TELEGRAM_BOT_TOKEN y/o TELEGRAM_CHAT_ID en .env[/]")
+        raise typer.Exit(code=1)
+    try:
+        client.send("running-deals: prueba de Telegram ✓")
+    except telegram.TelegramError as e:
+        console.print(f"[red]{e}[/]")
+        raise typer.Exit(code=1) from e
+    finally:
+        client.close()
+    console.print("Enviado ✓")
 
 
 @app.command()
