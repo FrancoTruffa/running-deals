@@ -107,7 +107,9 @@ class BaseTransport(ABC):
     async def _limited_get(self, path: str) -> RawResponse:
         async with self.limiter.slot(self.domain):
             self.requests_made += 1
-            return await self._raw_get(path)
+            resp = await self._raw_get(path)
+            log.debug("GET", domain=self.domain, path=path, status=resp.status)
+            return resp
 
     async def ensure_robots(self) -> RobotsTxt:
         if self.robots is None:

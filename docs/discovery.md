@@ -199,3 +199,19 @@ httpx secuencial con el User-Agent honesto del proyecto, robots.txt consultado a
 | Vomero Premium | ❌ (solo Vomero 18/Plus/17) | ❌ (solo Zoom Vomero 5 Premium IH1344-300, otro modelo) | — |
 
 **KJ0774:** **no aparece en ninguna tienda Dabra** (`/buscar?q=KJ0774` → sin resultados en las tres). Caso parecido: **KJ0439** "Zapatillas adidas Adizero Evo Sl" ($299.999, título sin género), que según la ficha de la PDP es de **Mujer**, con talles AR 34.5 a 43.5.
+
+### Fase 2: prueba real (2026-12-15)
+
+Una tienda por vez, httpx con el User-Agent honesto, limitador de 4 s + jitter. Cada path pedido queda logueado (`--log-level DEBUG`, evento `GET`): **ninguno con `demandware.store`**.
+
+| Tienda | Estado | Requests | Tiempo | Listings / snapshots | Unmapped | Talles no comparables |
+|---|---|---|---|---|---|---|
+| dexter | ok | 17 | 1:40 | 7 / 112 | JR4728, KJ8336 | 0 |
+| moov | ok | 10 | 1:01 | 0 / 0 | — | 0 |
+| stockcenter | ok | 17 | 1:37 | 7 / 112 | JR4728, KJ8336 | 0 |
+
+- **Requests por tienda:** robots.txt, 8 búsquedas y una PDP por candidato. Las de mujer se descartan por el título del tile sin abrir la PDP, y el relleno nunca se abre.
+- **Modelos que no aparecen en Dabra:** Alphafly 3, Vaporfly 4, Vomero Premium y Evo SL ATR, en ninguna de las tres. **moov no tiene ningún modelo seguido**: solo KJ0439, que es de mujer.
+- **Unmapped:** **JR4728** y **KJ8336**, "Zapatillas Running adidas Adizero EVO SL Hombre" a $279.999 (el mismo precio que KI9873, que ya está mapeado). Quedan para decidir con `map-code`.
+- **Precio tachado:** hoy ningún modelo seguido tiene descuento en Dabra. El parsing está verificado con los fixtures reales de Vomero 17 y Zoom Vomero 5.
+- **adidas AR 43 → US 10.5** en todos los productos de Dabra, con el tooltip consistente (US 10.5 / UK 10).

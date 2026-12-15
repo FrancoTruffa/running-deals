@@ -11,7 +11,8 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 ## Estado
 - Fase 0 (discovery): hecha el 2026-12-15 → `docs/discovery.md`.
 - Fase 1 (esqueleto + VTEX Newsport/Nike + talles): hecha el 2026-12-15. Talles de Nike **confirmados**: US 10.5 y 11.
-- Próxima: Fase 2 (SFCC: Dexter, moov, stockcenter).
+- Fase 2 (SFCC: Dexter, moov, stockcenter): hecha el 2026-12-15.
+- Próxima: Fase 3 (captura asistida de adidas).
 
 ## Fases (v2)
 1. Esqueleto + parser VTEX compartido + Newsport + Nike + módulo de talles. **Frenar para que confirme los talles de Nike.**
@@ -50,11 +51,17 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   3. Máximo `ListPrice` entre revendedores para el mismo código.
 
   Toda alerta indica la fuente de la referencia y su antigüedad. Los "empujones" por Telegram son solo mensajes con links: el sistema nunca abre adidas.com.ar por su cuenta.
-- **Dexter / moov / stockcenter:** un único collector SFCC que lee HTML permitido (`/buscar?q=`, PDP con JSON-LD + `li.variation-attribute-size`). Detecta los resultados de relleno ("No encontramos resultados…").
+- **Dexter / moov / stockcenter:** un único collector SFCC (`collectors/sfcc.py`) que lee HTML permitido con httpx. El HTML es idéntico en las tres tiendas; lo configurable está en `sfcc:` de `stores.yaml`.
+  - Búsqueda `/buscar?q=` con paginación `&start=N&sz=M`. El "ver más" del sitio usa `Search-UpdateGrid` y no se usa.
+  - El marcador "No encontramos resultados…" descarta el relleno de Dexter.
+  - Filtro por tile antes de pedir la PDP: código mapeado, o título con el término y sin "Mujer".
+  - PDP acotada a `.product-detail`, porque los recomendados traen sus propios precios. Venta `.sales > .value`, lista `.strike-through.list .value` y género en la ficha.
+  - Stock: `li` sin `disabled`, sin cantidad.
+  - `get_text` rechaza cualquier path con `demandware.store` antes de consultar robots.
 - **Mercado Libre:** API oficial, solo publicaciones de tiendas oficiales. Primero verificar qué endpoints requieren OAuth.
 
-## Arquitectura (Fase 1)
-- `src/running_deals/`: `config` (pydantic), `domain`, `codes`, `money`, `sizing`, `http/` (limitador por dominio, robots.txt con comodines, detección de bloqueo y transportes httpx/Playwright), `collectors/vtex.py` (parser compartido), `storage/` (Protocol `Storage` + SQLite + bronze), `runner.py` y `cli.py`.
+## Arquitectura
+- `src/running_deals/`: `config` (pydantic), `domain`, `codes`, `money`, `sizing`, `http/` (limitador por dominio, robots.txt con comodines, detección de bloqueo y transportes httpx/Playwright con `get_json`/`get_text`), `collectors/` (`common.py` con la clasificación compartida, `vtex.py` y `sfcc.py`), `storage/` (Protocol `Storage` + SQLite + bronze `.json.gz`/`.html.gz`), `runner.py` (collector según `platform`) y `cli.py`.
 - Los collectors solo extraen y normalizan. La clasificación por código produce `mapped`, `unmapped` (con snapshots y `suggested_model`) o descartado (mujer, otra variante, el título no contiene el término o `exclude_terms`).
 - VTEX: seller con `sellerDefault`; si no hay, el primero con `IsAvailable`. Los conflictos entre sellers se reportan y no se resuelven con ninguna regla. `promo_tags` guarda Teasers/PromotionTeasers/DiscountHighLight/GiftSkuIds/BuyTogether/RewardValue/clusterHighlights sin calcular precios.
 - `price_snapshots` es append-only (triggers). Una búsqueda por término y por corrida; los listings conocidos que no aparecen se consultan por `linkText`.
@@ -67,7 +74,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Clave canónica: `size_us` (hombre). Siempre se guardan también `size_raw` y `size_system` (AR/US/UK/CM).
 - Conversión por tienda:
   - Nike: viene en US.
-  - Dabra (Dexter/moov/stockcenter): adidas por match de etiqueta; Nike por la equivalencia US del tooltip de cada talle (si no se puede, NULL + reporte).
+  - Dabra (Dexter/moov/stockcenter): adidas por match de etiqueta AR (si el tooltip de ese talle contradice la etiqueta, NULL + reporte). Nike por el US del tooltip de cada talle (el AR puede venir combinado, como `38-38.5`). Sin US claro, NULL + reporte.
   - Newsport: heurística "sufijo del RefId = US×10". **Validada para Nike** contra la tabla AR oficial de nike.com.ar, solo en productos de hombre/unisex (en mujer el sufijo es US de mujer). No se usa para adidas (match de etiqueta). Ver `docs/sizing.md`.
   - La guía de nike.com.ar rotula como "largo del pie" el CM de **caja**: para el largo de pie se usa nike.com (`foot_length_cm`).
 - Si un talle no se puede convertir con certeza → `size_us = NULL`, y ese snapshot no participa de las alertas.

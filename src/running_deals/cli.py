@@ -203,7 +203,11 @@ def history(
             fmt_ars(r.list_price),
             fmt_ars(r.sale_price),
             f"[green]-{pct:.0f}%[/]" if pct >= 1 else "",
-            (str(r.stock_qty) if r.in_stock else "[dim]sin stock[/]"),
+            (
+                ("sí" if r.stock_qty is None else str(r.stock_qty))
+                if r.in_stock
+                else "[dim]sin stock[/]"
+            ),
         )
     console.print(t)
 
@@ -251,6 +255,14 @@ def sizes() -> None:
         t2.add_column(col)
     stores = load_stores().stores
     for key, s in stores.items():
+        if s.sfcc is not None:
+            t2.add_row(
+                key,
+                s.sfcc.size_system.value,
+                "adidas: match directo de etiqueta AR (43 -> US 10.5; si el tooltip contradice, "
+                "NULL); nike: US del tooltip de cada talle; sin US claro -> NULL + reporte",
+            )
+            continue
         if s.vtex is None:
             t2.add_row(key, "-", "sin collector automático")
             continue

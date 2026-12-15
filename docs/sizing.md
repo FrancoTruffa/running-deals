@@ -54,7 +54,7 @@ La guía oficial de nike.com.ar es una imagen (`docs/sizing/nike_ar_calzado_homb
 | nike.com.ar | US | Directo (`"9.5"`). Unisex `"H 9 / M 10.5"` → se toma **H** |
 | newsport (Nike) | AR | Heurística **sufijo del RefId / 10** (`HF7357900 - 100` → US 10), **solo en productos de hombre/unisex** y con doble chequeo contra la tabla AR oficial de Nike. Si no coinciden, `NULL` |
 | newsport (adidas) | AR | Match directo: AR **43** → US 10.5; resto `NULL`; formatos no comparables → `NULL` + reporte |
-| dexter / moov / stockcenter | según la tienda | adidas: match directo de etiqueta. Nike: equivalencia US que muestra cada talle; si no se puede determinar, `NULL` + reporte (Fase 2) |
+| dexter / moov / stockcenter | AR (`data-attr-value`) | adidas: match directo de etiqueta AR 43 → US 10.5. Si el tooltip de ese talle contradice la etiqueta (otro US/UK), queda `NULL` + reporte. Nike: el US del tooltip de cada talle (el AR puede venir combinado, como `38-38.5`); sin tooltip o con un US no numérico, `NULL` + reporte |
 | adidas (captura manual) | según la página | Fase 3 |
 
 ### Validación de la heurística de Newsport (`tests/test_sizing.py`)
