@@ -22,7 +22,7 @@ from urllib.parse import urlparse
 import httpx
 import structlog
 
-from running_deals.http.blocking import BlockedError, block_reason, expect_json
+from running_deals.http.blocking import BlockedError, block_reason, expect_html, expect_json
 from running_deals.http.limiter import DomainLimiter
 from running_deals.http.robots import RobotsTxt
 
@@ -44,6 +44,16 @@ class RawResponse:
     status: int
     content_type: str | None
     text: str
+
+
+FORBIDDEN_PATH = "demandware.store"
+
+
+@dataclass(frozen=True)
+class TextResult:
+    status: int
+    text: str
+    path: str
 
 
 @dataclass(frozen=True)
@@ -112,7 +122,11 @@ class BaseTransport(ABC):
             self.robots = RobotsTxt(resp.text)
         return self.robots
 
-    async def get_json(self, path: str) -> JsonResult:
+    async def _checked_get(self, path: str) -> RawResponse:
+        """Robots + limitador + reintentos (solo timeout/5xx). No interpreta el cuerpo."""
+        if FORBIDDEN_PATH in path.lower():
+            # Defensa adicional: SFCC expone sus AJAX en demandware.store y Dabra lo prohíbe.
+            raise RobotsDisallowedError(f"path con {FORBIDDEN_PATH} (nunca se usa): {path}")
         robots = await self.ensure_robots()
         if not robots.allowed(path):
             raise RobotsDisallowedError(f"robots.txt prohíbe {path}")
@@ -122,14 +136,7 @@ class BaseTransport(ABC):
                 resp = await self._limited_get(path)
                 if resp.status >= 500:
                     raise TransientError(f"status {resp.status}")
-                expect_json(resp.status, resp.text, resp.content_type)
-                if resp.status != 200:
-                    raise httpx.HTTPStatusError(
-                        f"status {resp.status} en {path}",
-                        request=httpx.Request("GET", self.base_url + path),
-                        response=httpx.Response(resp.status),
-                    )
-                return JsonResult(json.loads(resp.text), resp.text, path)
+                return resp
             except TransientError as e:
                 attempt += 1
                 if attempt > self.max_retries:
@@ -137,6 +144,31 @@ class BaseTransport(ABC):
                 wait = self.backoff_s * 2 ** (attempt - 1)
                 log.warning("reintento", domain=self.domain, path=path, error=str(e), wait_s=wait)
                 await asyncio.sleep(wait)
+
+    def _status_error(self, path: str, status: int) -> httpx.HTTPStatusError:
+        return httpx.HTTPStatusError(
+            f"status {status} en {path}",
+            request=httpx.Request("GET", self.base_url + path),
+            response=httpx.Response(status),
+        )
+
+    async def get_json(self, path: str) -> JsonResult:
+        resp = await self._checked_get(path)
+        expect_json(resp.status, resp.text, resp.content_type)
+        if resp.status != 200:
+            raise self._status_error(path, resp.status)
+        return JsonResult(json.loads(resp.text), resp.text, path)
+
+    async def get_text(self, path: str, *, allow_404: bool = False) -> TextResult:
+        """HTML de la tienda. Bloqueo por status o contenido -> BlockedError.
+        `allow_404`: una PDP que ya no existe no es un error de la corrida."""
+        resp = await self._checked_get(path)
+        expect_html(resp.status, resp.text, resp.content_type)
+        if resp.status == 404 and allow_404:
+            return TextResult(404, resp.text, path)
+        if resp.status != 200:
+            raise self._status_error(path, resp.status)
+        return TextResult(200, resp.text, path)
 
 
 class HttpxTransport(BaseTransport):
@@ -146,7 +178,10 @@ class HttpxTransport(BaseTransport):
         self._client = httpx.AsyncClient(
             base_url=self.base_url,
             timeout=self.timeout_s,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+            headers={
+                "User-Agent": USER_AGENT,
+                "Accept": "application/json, text/html;q=0.9, */*;q=0.5",
+            },
             follow_redirects=True,
         )
 

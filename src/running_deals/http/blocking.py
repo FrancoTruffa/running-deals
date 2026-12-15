@@ -43,3 +43,12 @@ def expect_json(status: int, body: str, content_type: str | None) -> None:
         raise BlockedError(reason)
     if "json" not in (content_type or "").lower():
         raise BlockedError(f"se esperaba JSON y llegó {content_type!r}")
+
+
+def expect_html(status: int, body: str, content_type: str | None) -> None:
+    """Para páginas HTML: bloqueo por status/contenido, o algo que no es HTML."""
+    reason = block_reason(status, body, content_type)
+    if reason:
+        raise BlockedError(reason)
+    if "html" not in (content_type or "").lower():
+        raise BlockedError(f"se esperaba HTML y llegó {content_type!r}")
