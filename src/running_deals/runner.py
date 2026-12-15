@@ -7,14 +7,20 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import structlog
 
 from running_deals.collectors.base import Collector, CollectorError
 from running_deals.collectors.vtex import VtexCollector
 from running_deals.config import StoreConfig, StoresConfig, TrackedConfig
-from running_deals.domain import CollectorReport, Listing, ListingStatus, RunStatus
+from running_deals.domain import (
+    DISPLAY_TZ,
+    CollectorReport,
+    Listing,
+    ListingStatus,
+    RunStatus,
+)
 from running_deals.http.blocking import BlockedError
 from running_deals.http.limiter import DomainLimiter
 from running_deals.http.transport import (
@@ -79,6 +85,7 @@ class Runner:
         raw: RawStore,
         transport_factory: TransportFactory | None = None,
         clock: Clock = _utcnow,
+        in_event: Callable[[datetime], bool] = lambda _ts: False,
     ) -> None:
         self.stores = stores
         self.tracked = tracked
@@ -86,6 +93,7 @@ class Runner:
         self.storage = storage
         self.raw = raw
         self.clock = clock
+        self.in_event = in_event  # ventanas de evento: config/schedule.yaml en la Fase 6
         d = stores.defaults
         self.limiter = DomainLimiter(d.min_interval_s, d.jitter_s)
         self.transport_factory = transport_factory or (
@@ -102,11 +110,35 @@ class Runner:
             return [only]
         return keys
 
-    async def run_all(self, only: str | None = None, *, snapshots: bool = True) -> list[RunResult]:
+    async def run_all(
+        self, only: str | None = None, *, snapshots: bool = True, force: bool = False
+    ) -> list[RunResult]:
         results = []
         for store in self.runnable_stores(only):
+            wait = None if force else self.too_soon(store)
+            if wait is not None:
+                log.info("tienda omitida por min_interval_hours", store=store, reason=wait)
+                results.append(
+                    RunResult(store=store, run_id=0, status=RunStatus.SKIPPED, error=wait)
+                )
+                continue
             results.append(await self.run_store(store, snapshots=snapshots))
         return results
+
+    def too_soon(self, store: str) -> str | None:
+        """Motivo para no correr la tienda todavía, o None si se puede."""
+        hours = self.stores.stores[store].min_interval_hours
+        now = self.clock()
+        if hours is None or self.in_event(now):
+            return None
+        last = self.storage.last_run_started(store)
+        if last is None:
+            return None
+        next_at = last + timedelta(hours=hours)
+        if now >= next_at:
+            return None
+        local = next_at.astimezone(DISPLAY_TZ).strftime("%d/%m %H:%M")
+        return f"última corrida hace menos de {hours:g} h; próxima desde {local} (o --force)"
 
     async def run_store(self, store: str, *, snapshots: bool = True) -> RunResult:
         cfg = self.stores.stores[store]

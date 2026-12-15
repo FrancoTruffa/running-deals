@@ -24,7 +24,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 ## Comandos
 - `uv run pytest`: tests, siempre sin red y contra `tests/fixtures/`.
 - `uv run ruff check .`, `uv run ruff format .` y `uv run mypy` (estricto sobre `src/`).
-- CLI: `uv run running-deals init-db | discover | run-once [--store X] | history --model "..." [--size-us 10.5] | sizes | map-code CODE --model "..."`.
+- CLI: `uv run running-deals init-db | discover | run-once [--store X] [--force] | history --model "..." [--size-us 10.5] | sizes | map-code CODE --model "..."`.
 - Base: `data/running_deals.sqlite` (se puede cambiar con `RD_DB`). Bronze: `data/raw/{store}/{fecha}/`.
 - `uv run python scripts/discovery.py ...`: herramienta para volver a hacer discovery cuando cambia un sitio. Ver `docs/discovery-tool.md`. **No se borra.**
 
@@ -41,6 +41,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   - verificar y documentar que robots.txt no prohíbe los paths de API usados (si los prohíbe, frenar y avisar);
   - **una sola sesión de navegador por corrida**, reutilizada para todas las búsquedas;
   - cualquier desafío de Cloudflare ("verify you are human", captcha, interstitial) → `blocked`, sin intentar resolverlo.
+  - **Frecuencia: `min_interval_hours: 6`** en `config/stores.yaml` (el modo visible abre una ventana en la Mac; conservador con Cloudflare). Una corrida `blocked` también cuenta. En ventanas de evento manda el intervalo de evento. `run-once --force` lo saltea a mano. **Si Cloudflare desafía también en modo visible: se acepta el `blocked`, no se busca otra forma de entrar.**
   - **Headless queda bloqueado (403 de Cloudflare en la home); hace falta Chrome visible** (`headless: false` en `config/stores.yaml`). ⇒ **La Fase 6 (Docker) va a necesitar Xvfb** o una sesión gráfica.
   - La búsqueda `ft=` de VTEX con varias palabras pierde resultados en nike.com.ar: usar términos de una palabra (`alphafly`, `vaporfly`).
 - **adidas.com.ar:** **sin collector automático.** Precio de referencia, en orden de prioridad:

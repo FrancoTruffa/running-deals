@@ -6,7 +6,6 @@ import asyncio
 import os
 from pathlib import Path
 from typing import Annotated
-from zoneinfo import ZoneInfo
 
 import typer
 from rich.console import Console
@@ -20,7 +19,7 @@ from running_deals.config import (
     load_stores,
     load_tracked,
 )
-from running_deals.domain import CollectorReport, ListingStatus
+from running_deals.domain import DISPLAY_TZ, CollectorReport, ListingStatus
 from running_deals.money import fmt_ars
 from running_deals.runner import Runner, RunResult
 from running_deals.sizing import SizeNormalizer
@@ -32,7 +31,7 @@ app = typer.Typer(
     help="Detector de ofertas reales de zapatillas de running (AR).", no_args_is_help=True
 )
 console = Console()
-TZ = ZoneInfo("America/Argentina/Cordoba")
+TZ = DISPLAY_TZ
 
 
 def _db_path() -> Path:
@@ -80,16 +79,20 @@ def _print_results(results: list[RunResult], *, verbose: bool) -> None:
     for col in ("tienda", "estado", "listings", "snapshots", "requests", "error"):
         t.add_column(col)
     for r in results:
-        color = {"ok": "green", "partial": "yellow", "blocked": "red", "error": "red"}[
-            r.status.value
-        ]
+        color = {
+            "ok": "green",
+            "partial": "yellow",
+            "blocked": "red",
+            "error": "red",
+            "skipped": "dim",
+        }[r.status.value]
         t.add_row(
             r.store,
             f"[{color}]{r.status.value}[/]",
             str(r.n_listings),
             str(r.n_snapshots),
             str(r.n_requests),
-            (r.error or "")[:80],
+            (r.error or "")[:100],
         )
     console.print(t)
     report = CollectorReport()
@@ -147,10 +150,16 @@ def discover(store: StoreOpt = None, verbose: VerboseOpt = False) -> None:
 
 
 @app.command("run-once")
-def run_once(store: StoreOpt = None, verbose: VerboseOpt = False) -> None:
+def run_once(
+    store: StoreOpt = None,
+    verbose: VerboseOpt = False,
+    force: Annotated[
+        bool, typer.Option("--force", help="Ignora min_interval_hours de la tienda")
+    ] = False,
+) -> None:
     """Una corrida completa: discover + precios por talle de cada listing."""
     st = _storage()
-    results = asyncio.run(_runner(st).run_all(store))
+    results = asyncio.run(_runner(st).run_all(store, force=force))
     _print_results(results, verbose=verbose)
     if any(r.status.value in ("blocked", "error") for r in results):
         raise typer.Exit(code=1)

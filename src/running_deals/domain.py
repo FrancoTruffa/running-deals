@@ -7,6 +7,9 @@ from datetime import datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Any
+from zoneinfo import ZoneInfo
+
+DISPLAY_TZ = ZoneInfo("America/Argentina/Cordoba")  # la base guarda UTC
 
 
 class SizeSystem(StrEnum):
@@ -22,6 +25,7 @@ class RunStatus(StrEnum):
     PARTIAL = "partial"
     BLOCKED = "blocked"
     ERROR = "error"
+    SKIPPED = "skipped"  # no se corrió por min_interval_hours (no se guarda en runs)
 
 
 class StoreKind(StrEnum):

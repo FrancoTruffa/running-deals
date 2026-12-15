@@ -141,6 +141,17 @@ class SqliteStorage:
                 ),
             )
 
+    def last_run_started(self, store: str) -> datetime | None:
+        """Inicio de la última corrida que llegó a hablar con la tienda (incluye blocked).
+        No cuenta errores locales sin requests (p. ej. config o Chrome que no abrió)."""
+        row = self.conn.execute(
+            """SELECT max(r.started_at) FROM runs r JOIN stores s ON s.id = r.store_id
+               WHERE s.key = ? AND (r.n_requests > 0 OR r.status = 'blocked'
+                                    OR r.status IS NULL)""",
+            (store,),
+        ).fetchone()
+        return _dt(row[0]) if row else None
+
     def last_runs(self, limit: int = 20) -> list[RunRow]:
         rows = self.conn.execute(
             """SELECT r.*, s.key AS store FROM runs r JOIN stores s ON s.id = r.store_id

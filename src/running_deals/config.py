@@ -132,6 +132,9 @@ class StoreConfig(_Strict):
     brands: list[Brand]
     headless: bool = True
     enabled: bool = True
+    # Intervalo mínimo entre corridas de esta tienda (fuera de ventanas de evento).
+    # Durante una ventana de evento manda el intervalo de evento del scheduler (Fase 6).
+    min_interval_hours: float | None = Field(default=None, gt=0)
     vtex: VtexOptions | None = None
 
 

@@ -26,6 +26,10 @@ stores:
     base_url: https://www.nike.com.ar
     transport: playwright
     headless: false              # headless -> 403 de Cloudflare (2026-12-15); ver docs/discovery.md
+    # El modo visible abre una ventana en la Mac y se es conservador con Cloudflare: como mucho
+    # una corrida cada 6 h (también cuenta una corrida blocked). En ventanas de evento manda el
+    # intervalo de evento. Si Cloudflare desafía también en visible: blocked y no se busca otra vía.
+    min_interval_hours: 6
     brands: [nike]
     vtex:
       size_field: talle          # "9.5" o "H 9 / M 10.5"

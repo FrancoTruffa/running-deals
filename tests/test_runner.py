@@ -170,7 +170,9 @@ def test_second_run_reuses_listings_and_appends(
     asyncio.run(_runner(tmp_path, storage, tracked, stores, sizes, fresh()).run_all("nike"))
     n1 = storage.conn.execute("SELECT count(*) FROM price_snapshots").fetchone()[0]
     l1 = len(storage.listings("nike"))
-    asyncio.run(_runner(tmp_path, storage, tracked, stores, sizes, fresh()).run_all("nike"))
+    asyncio.run(
+        _runner(tmp_path, storage, tracked, stores, sizes, fresh()).run_all("nike", force=True)
+    )
     assert len(storage.listings("nike")) == l1
     assert storage.conn.execute("SELECT count(*) FROM price_snapshots").fetchone()[0] == 2 * n1
 
@@ -435,3 +437,80 @@ def test_size_issues_reach_run_report(
     # AR 43 de adidas en Newsport queda como mi talle
     mine = storage.history("adidas Adizero Adios Pro 4", size_us="10.5", store="newsport")
     assert mine and all(r.size_raw == "43" for r in mine)
+
+
+# ---------- min_interval_hours ----------
+
+
+def test_min_interval_hours_skips_store_until_due(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    from datetime import timedelta
+
+    assert stores.stores["nike"].min_interval_hours == 6
+    now = {"t": TS}
+
+    def make(in_event: bool = False) -> tuple[Runner, FakeTransport]:
+        t = FakeTransport(vtex_routes("nike", NIKE_TERMS))
+        r = _runner(tmp_path, storage, tracked, stores, sizes, {"nike": t})
+        r.clock = lambda: now["t"]
+        r.in_event = lambda _ts: in_event
+        return r, t
+
+    r, t = make()
+    assert asyncio.run(r.run_all("nike"))[0].status is RunStatus.OK
+
+    now["t"] = TS + timedelta(hours=5, minutes=59)
+    r, t = make()
+    res = asyncio.run(r.run_all("nike"))[0]
+    assert res.status is RunStatus.SKIPPED and "6 h" in (res.error or "")
+    assert t.paths == [] and not t.closed  # ni siquiera abre el navegador
+    assert len(storage.last_runs()) == 1  # la omisión no se guarda como corrida
+
+    # en ventana de evento manda el intervalo de evento (scheduler), no el de la tienda
+    r, t = make(in_event=True)
+    assert asyncio.run(r.run_all("nike"))[0].status is RunStatus.OK
+
+    # --force a mano
+    now["t"] += timedelta(minutes=1)
+    r, t = make()
+    assert asyncio.run(r.run_all("nike", force=True))[0].status is RunStatus.OK
+
+    now["t"] += timedelta(hours=6)
+    r, t = make()
+    assert asyncio.run(r.run_all("nike"))[0].status is RunStatus.OK
+
+
+def test_blocked_run_counts_for_min_interval(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    from datetime import timedelta
+
+    cf = fixture_text("nike", "blocked_cloudflare_403.html")
+    blocked = FakeTransport(lambda path: RawResponse(403, "text/html", cf))
+    r = _runner(tmp_path, storage, tracked, stores, sizes, {"nike": blocked})
+    assert asyncio.run(r.run_all("nike"))[0].status is RunStatus.BLOCKED
+    r.clock = lambda: TS + timedelta(hours=1)
+    assert r.too_soon("nike") is not None
+
+
+def test_stores_without_interval_always_run(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    assert stores.stores["newsport"].min_interval_hours is None
+    for _ in range(2):
+        t = FakeTransport(vtex_routes("newsport", NEWSPORT_TERMS))
+        r = _runner(tmp_path, storage, tracked, stores, sizes, {"newsport": t})
+        assert asyncio.run(r.run_all("newsport"))[0].status is RunStatus.OK
