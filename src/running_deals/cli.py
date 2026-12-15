@@ -1,0 +1,287 @@
+"""CLI de running-deals (typer)."""
+
+from __future__ import annotations
+
+import asyncio
+import os
+from pathlib import Path
+from typing import Annotated
+from zoneinfo import ZoneInfo
+
+import typer
+from rich.console import Console
+from rich.table import Table
+
+from running_deals import logging as rd_logging
+from running_deals.config import (
+    CONFIG_DIR,
+    DATA_DIR,
+    load_size_charts,
+    load_stores,
+    load_tracked,
+)
+from running_deals.domain import CollectorReport, ListingStatus
+from running_deals.money import fmt_ars
+from running_deals.runner import Runner, RunResult
+from running_deals.sizing import SizeNormalizer
+from running_deals.storage.raw import RawStore
+from running_deals.storage.sqlite import SqliteStorage
+from running_deals.tracked_edit import add_style_code
+
+app = typer.Typer(
+    help="Detector de ofertas reales de zapatillas de running (AR).", no_args_is_help=True
+)
+console = Console()
+TZ = ZoneInfo("America/Argentina/Cordoba")
+
+
+def _db_path() -> Path:
+    return Path(os.environ.get("RD_DB", DATA_DIR / "running_deals.sqlite"))
+
+
+def _storage() -> SqliteStorage:
+    return SqliteStorage(_db_path())
+
+
+@app.callback()
+def _main(
+    log_level: Annotated[str, typer.Option(help="Nivel de log")] = "WARNING",
+    json_logs: Annotated[bool, typer.Option(help="Logs en JSON (stderr)")] = True,
+) -> None:
+    rd_logging.configure(log_level.upper(), json_logs=json_logs)
+
+
+@app.command("init-db")
+def init_db() -> None:
+    """Crea el schema y carga modelos y tiendas desde config/."""
+    st = _storage()
+    st.init_schema()
+    st.sync_stores(load_stores().stores)
+    st.sync_models(load_tracked().models)
+    console.print(f"Base lista en [bold]{_db_path()}[/]")
+
+
+def _runner(st: SqliteStorage) -> Runner:
+    tracked = load_tracked()
+    st.init_schema()
+    st.sync_stores(load_stores().stores)
+    st.sync_models(tracked.models)
+    return Runner(
+        stores=load_stores(),
+        tracked=tracked,
+        sizes=SizeNormalizer(load_size_charts()),
+        storage=st,
+        raw=RawStore(DATA_DIR / "raw"),
+    )
+
+
+def _print_results(results: list[RunResult], *, verbose: bool) -> None:
+    t = Table(title="Corridas")
+    for col in ("tienda", "estado", "listings", "snapshots", "requests", "error"):
+        t.add_column(col)
+    for r in results:
+        color = {"ok": "green", "partial": "yellow", "blocked": "red", "error": "red"}[
+            r.status.value
+        ]
+        t.add_row(
+            r.store,
+            f"[{color}]{r.status.value}[/]",
+            str(r.n_listings),
+            str(r.n_snapshots),
+            str(r.n_requests),
+            (r.error or "")[:80],
+        )
+    console.print(t)
+    report = CollectorReport()
+    for r in results:
+        report.merge(r.report)
+    _print_report(report, verbose=verbose)
+
+
+def _print_report(report: CollectorReport, *, verbose: bool) -> None:
+    if report.unmapped:
+        t = Table(
+            title="Códigos sin mapear (mapealos con `running-deals map-code CODE --model ...`)"
+        )
+        for col in ("tienda", "código", "título", "sugerencia", "url"):
+            t.add_column(col)
+        for x in report.unmapped:
+            t.add_row(
+                x.store,
+                x.style_code or "[red]sin código[/]",
+                x.title,
+                x.suggested_model or "",
+                x.url,
+            )
+        console.print(t)
+    if report.seller_conflicts:
+        console.print("[yellow]Sellers con stock y precios distintos:[/]")
+        for c in report.seller_conflicts:
+            console.print(f"  • {c}")
+    for n in report.notes:
+        console.print(f"[yellow]•[/] {n}")
+    if report.skipped:
+        console.print(
+            f"[dim]{len(report.skipped)} productos descartados (otra variante, mujer, etc.)"
+            f"{':' if verbose else '; usá --verbose para verlos'}[/]"
+        )
+        if verbose:
+            for s in report.skipped:
+                console.print(f"  [dim]- {s}[/]")
+
+
+StoreOpt = Annotated[str | None, typer.Option("--store", help="Solo esta tienda (newsport, nike)")]
+VerboseOpt = Annotated[bool, typer.Option("--verbose", "-v", help="Mostrar descartados")]
+
+
+@app.command()
+def discover(store: StoreOpt = None, verbose: VerboseOpt = False) -> None:
+    """Busca listings de los modelos trackeados (sin guardar precios)."""
+    st = _storage()
+    results = asyncio.run(_runner(st).run_all(store, snapshots=False))
+    _print_results(results, verbose=verbose)
+
+
+@app.command("run-once")
+def run_once(store: StoreOpt = None, verbose: VerboseOpt = False) -> None:
+    """Una corrida completa: discover + precios por talle de cada listing."""
+    st = _storage()
+    results = asyncio.run(_runner(st).run_all(store))
+    _print_results(results, verbose=verbose)
+    if any(r.status.value in ("blocked", "error") for r in results):
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def history(
+    model: Annotated[str, typer.Option("--model", help='Nombre del modelo, ej "Nike Alphafly 3"')],
+    size_us: Annotated[
+        str | None, typer.Option("--size-us", help="Talle US de hombre, ej 10.5")
+    ] = None,
+    store: StoreOpt = None,
+    limit: Annotated[int, typer.Option(help="Máximo de filas")] = 100,
+) -> None:
+    """Evolución del precio de un modelo (por tienda, código y talle)."""
+    rows = _storage().history(model, size_us=size_us, store=store, limit=limit)
+    if not rows:
+        console.print("Sin datos para ese filtro.")
+        raise typer.Exit()
+    t = Table(title=f"{model}" + (f" — US {size_us}" if size_us else ""))
+    for col in (
+        "fecha (Córdoba)",
+        "tienda",
+        "código",
+        "talle",
+        "US",
+        "lista",
+        "venta",
+        "%",
+        "stock",
+    ):
+        t.add_column(col)
+    for r in rows:
+        pct = 100 * (r.list_price - r.sale_price) / r.list_price if r.list_price else 0
+        t.add_row(
+            r.ts.astimezone(TZ).strftime("%Y-%m-%d %H:%M"),
+            r.store,
+            r.style_code or "-",
+            f"{r.size_raw} ({r.size_system})",
+            r.size_us or "[dim]?[/]",
+            fmt_ars(r.list_price),
+            fmt_ars(r.sale_price),
+            f"[green]-{pct:.0f}%[/]" if pct >= 1 else "",
+            (str(r.stock_qty) if r.in_stock else "[dim]sin stock[/]"),
+        )
+    console.print(t)
+
+
+@app.command()
+def sizes() -> None:
+    """Muestra el mapeo de talles vigente y la propuesta para Nike."""
+    tracked, charts = load_tracked(), load_size_charts()
+    norm = SizeNormalizer(charts)
+    fit = tracked.user.reference_fit
+    foot, chart = norm.reference_foot_length(fit)
+    proposal = norm.nike_sizes_for_foot(foot)
+    console.print(
+        f"Referencia: {fit.brand} {fit.model} — "
+        + ", ".join(f"{k.upper()} {v}" for k, v in fit.labels.items())
+    )
+    console.print(f"Largo de pie (tabla {chart}): [bold]{foot} cm[/]")
+    t = Table(title="Talles objetivo (US hombre)")
+    for col in ("marca", "configurado", "estado", "nota"):
+        t.add_column(col)
+    t.add_row(
+        "adidas",
+        ", ".join(tracked.user.target_sizes["adidas"].us),
+        "[green]exacto[/]",
+        "talle comprobado",
+    )
+    nike_cfg = ", ".join(tracked.user.target_sizes["nike"].us) or "[dim](vacío)[/]"
+    state = (
+        "[green]confirmado[/]"
+        if tracked.user.nike_confirmed
+        else "[yellow]SIN CONFIRMAR: no se usa en alertas[/]"
+    )
+    t.add_row(
+        "nike",
+        nike_cfg,
+        state,
+        f"propuesta: {' / '.join(proposal.sizes_us)} "
+        f"(largo de pie {foot} cm, tabla {proposal.source_chart})",
+    )
+    console.print(t)
+
+    t2 = Table(title="Conversión por tienda")
+    for col in ("tienda", "sistema", "cómo se obtiene size_us"):
+        t2.add_column(col)
+    stores = load_stores().stores
+    for key, s in stores.items():
+        if s.vtex is None:
+            t2.add_row(key, "-", "sin collector automático")
+            continue
+        if s.vtex.size_system.value == "US":
+            how = "directo (unisex 'H x / M y' -> H)"
+        else:
+            flags = charts.newsport_refid_heuristic
+            how = "; ".join(
+                f"{b}: "
+                + (
+                    f"sufijo RefId/10, validado contra {f.validated_against}"
+                    if f.enabled
+                    else f"NULL ({f.reason})"
+                )
+                for b, f in flags.items()
+            )
+        t2.add_row(key, s.vtex.size_system.value, how)
+    console.print(t2)
+
+
+@app.command("map-code")
+def map_code(
+    code: Annotated[str, typer.Argument(help="Código de artículo, ej KJ0774 o HF6412-001")],
+    model: Annotated[str, typer.Option("--model", help="Nombre exacto del modelo en tracked.yaml")],
+) -> None:
+    """Asigna un código a un modelo: lo agrega a tracked.yaml y vincula los listings existentes."""
+    try:
+        canonical = add_style_code(CONFIG_DIR / "tracked.yaml", model, code)
+    except (KeyError, ValueError) as e:
+        console.print(f"[red]{e}[/]")
+        raise typer.Exit(code=1) from e
+    st = _storage()
+    st.init_schema()
+    tracked = load_tracked()
+    st.sync_models(tracked.models)
+    linked = st.map_code(canonical, tracked.model_named(model).name)
+    total = [x for x in st.listings() if x.listing.style_code == canonical]
+    console.print(
+        f"{canonical} → {tracked.model_named(model).name}. Listings vinculados: {len(total)}"
+        f" ({linked} cambiados ahora)."
+    )
+    still = [x for x in st.listings() if x.listing.status is ListingStatus.UNMAPPED]
+    if still:
+        console.print(f"[dim]Quedan {len(still)} listings sin mapear.[/]")
+
+
+if __name__ == "__main__":
+    app()

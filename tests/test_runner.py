@@ -1,0 +1,406 @@
+"""Collectors + runner + storage de punta a punta con transporte falso (sin red)."""
+
+from __future__ import annotations
+
+import asyncio
+import gzip
+import re
+import sqlite3
+from pathlib import Path
+
+import pytest
+
+from running_deals.config import StoreConfig, StoresConfig, TrackedConfig
+from running_deals.domain import ListingStatus, RunStatus
+from running_deals.http.blocking import BlockedError, block_reason, expect_json
+from running_deals.http.limiter import DomainLimiter
+from running_deals.http.transport import BaseTransport, RawResponse, RobotsDisallowedError
+from running_deals.runner import Runner
+from running_deals.sizing import SizeNormalizer
+from running_deals.storage.raw import RawStore
+from running_deals.storage.sqlite import SqliteStorage
+from running_deals.tracked_edit import add_style_code
+from tests.conftest import TS, FakeTransport, fixture_text, vtex_routes
+
+NIKE_TERMS = {
+    "alphafly 3": "catalog_search_ft_alphafly.json.gz",
+    "vaporfly 4": "catalog_search_ft_vaporfly.json.gz",
+    "vomero premium": "catalog_search_ft_vomero_premium.json.gz",
+}
+NEWSPORT_TERMS = {
+    "alphafly 3": "catalog_search_ft_alphafly.json.gz",
+    "adios pro 4": "catalog_search_ft_adios_pro.json.gz",
+    "adios pro 5": "catalog_search_ft_adios_pro.json.gz",
+    "evo sl": "catalog_search_ft_evo_sl.json.gz",
+    "vaporfly 4": "catalog_search_ft_vaporfly_empty.json",
+    "vomero premium": "catalog_search_ft_vomero.json.gz",
+}
+
+
+def _runner(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+    transports: dict[str, BaseTransport],
+) -> Runner:
+    def factory(store: str, cfg: StoreConfig, limiter: DomainLimiter) -> BaseTransport:
+        return transports[store]
+
+    return Runner(
+        stores=stores,
+        tracked=tracked,
+        sizes=sizes,
+        storage=storage,
+        raw=RawStore(tmp_path / "raw"),
+        transport_factory=factory,
+        clock=lambda: TS,
+    )
+
+
+@pytest.fixture
+def transports() -> dict[str, BaseTransport]:
+    return {
+        "nike": FakeTransport(vtex_routes("nike", NIKE_TERMS)),
+        "newsport": FakeTransport(vtex_routes("newsport", NEWSPORT_TERMS)),
+    }
+
+
+def test_run_once_end_to_end(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+    transports: dict[str, BaseTransport],
+) -> None:
+    runner = _runner(tmp_path, storage, tracked, stores, sizes, transports)
+    results = asyncio.run(runner.run_all())
+    by = {r.store: r for r in results}
+    assert by["nike"].status is RunStatus.OK, by["nike"].error
+    assert by["newsport"].status is RunStatus.OK, by["newsport"].error
+    assert by["nike"].n_listings == 8
+    assert by["nike"].n_snapshots > 50
+
+    # Nike: solo búsquedas de modelos Nike (la tienda no vende adidas)
+    nike_paths = transports["nike"].paths  # type: ignore[attr-defined]
+    assert nike_paths[0] == "/robots.txt"
+    assert not any("adios" in p or "evo" in p for p in nike_paths)
+
+    # precio distinto por talle, guardado por talle
+    rows = storage.history("Nike Alphafly 3", size_us="5.5", store="nike")
+    electric = [r for r in rows if r.style_code == "FN7673-900"]
+    assert electric and electric[0].sale_price == 26499900 and electric[0].in_stock
+
+    # unmapped de Newsport (KJ0774) guardado con snapshots y sugerencia
+    unmapped = [
+        x for x in storage.listings("newsport") if x.listing.status is ListingStatus.UNMAPPED
+    ]
+    assert [x.listing.style_code for x in unmapped] == ["KJ0774"]
+    assert unmapped[0].listing.suggested_model == "adidas Adizero Evo SL"
+    n = storage.conn.execute(
+        "SELECT count(*) FROM price_snapshots WHERE listing_id = ?", (unmapped[0].id,)
+    ).fetchone()[0]
+    assert n > 0
+    assert [x.style_code for x in by["newsport"].report.unmapped] == ["KJ0774"]
+
+    # bronze: payloads crudos y raw_ref en los snapshots
+    ref = storage.conn.execute("SELECT raw_ref FROM price_snapshots LIMIT 1").fetchone()[0]
+    assert ref.startswith("nike/2026-12-15/") or ref.startswith("newsport/2026-12-15/")
+    assert gzip.decompress((tmp_path / "raw" / ref).read_bytes()).startswith(b"[")
+
+    # runs registradas
+    runs = storage.last_runs()
+    assert {r.store: r.status for r in runs} == {"nike": "ok", "newsport": "ok"}
+    assert all(r.n_requests > 1 for r in runs)
+
+
+def test_nike_listing_count_detail(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+    transports: dict[str, BaseTransport],
+) -> None:
+    runner = _runner(tmp_path, storage, tracked, stores, sizes, transports)
+    asyncio.run(runner.run_all("nike"))
+    codes = sorted(x.listing.style_code or "" for x in storage.listings("nike"))
+    assert codes == sorted(
+        [
+            "FD8311-300",
+            "FD8311-800",
+            "FN7673-900",  # alphafly 3 (fixture recortado a 3)
+            "IQ3418-399",
+            "HF6412-601",
+            "HF6412-001",  # vaporfly 4 (HF6412-503 es de mujer)
+            "HQ2050-002",
+            "IR2168-003",  # vomero premium (IH1344-300 es Zoom Vomero 5 Premium)
+        ]
+    )
+    assert all(x.listing.status is ListingStatus.MAPPED for x in storage.listings("nike"))
+
+
+def test_snapshots_are_append_only(
+    storage: SqliteStorage,
+    tmp_path: Path,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+    transports: dict[str, BaseTransport],
+) -> None:
+    asyncio.run(_runner(tmp_path, storage, tracked, stores, sizes, transports).run_all("nike"))
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        storage.conn.execute("UPDATE price_snapshots SET sale_price = 1")
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        storage.conn.execute("DELETE FROM price_snapshots")
+
+
+def test_second_run_reuses_listings_and_appends(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    def fresh() -> dict[str, BaseTransport]:
+        return {"nike": FakeTransport(vtex_routes("nike", NIKE_TERMS))}
+
+    asyncio.run(_runner(tmp_path, storage, tracked, stores, sizes, fresh()).run_all("nike"))
+    n1 = storage.conn.execute("SELECT count(*) FROM price_snapshots").fetchone()[0]
+    l1 = len(storage.listings("nike"))
+    asyncio.run(_runner(tmp_path, storage, tracked, stores, sizes, fresh()).run_all("nike"))
+    assert len(storage.listings("nike")) == l1
+    assert storage.conn.execute("SELECT count(*) FROM price_snapshots").fetchone()[0] == 2 * n1
+
+
+def test_known_listing_missing_from_search_uses_product_endpoint(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    asyncio.run(
+        _runner(
+            tmp_path,
+            storage,
+            tracked,
+            stores,
+            sizes,
+            {"newsport": FakeTransport(vtex_routes("newsport", NEWSPORT_TERMS))},
+        ).run_all("newsport")
+    )
+    # segunda corrida: la búsqueda de alphafly ya no trae HF7357900, pero el endpoint de producto sí
+    terms = {k: v for k, v in NEWSPORT_TERMS.items() if k != "alphafly 3"}
+    base = vtex_routes("newsport", terms)
+
+    def route(path: str) -> RawResponse | None:
+        if path.endswith("/zapatillas-nike-running-air-zoom-alphafly-3-hombre-hf7357900/p"):
+            return RawResponse(
+                200,
+                "application/json",
+                fixture_text("newsport", "catalog_product_hf7357900.json.gz"),
+            )
+        return base(path)
+
+    t = FakeTransport(route)
+    res = asyncio.run(
+        _runner(tmp_path, storage, tracked, stores, sizes, {"newsport": t}).run_all("newsport")
+    )
+    assert res[0].status is RunStatus.OK
+    assert any(p.endswith("hf7357900/p") for p in t.paths)
+
+
+# ---------- bloqueos y aislamiento ----------
+
+
+def test_blocked_store_does_not_stop_others(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    cf = fixture_text("nike", "blocked_cloudflare_403.html")
+    blocked = FakeTransport(lambda path: RawResponse(403, "text/html", cf))
+    ok = FakeTransport(vtex_routes("newsport", NEWSPORT_TERMS))
+    res = asyncio.run(
+        _runner(
+            tmp_path, storage, tracked, stores, sizes, {"nike": blocked, "newsport": ok}
+        ).run_all()
+    )
+    by = {r.store: r for r in res}
+    assert by["nike"].status is RunStatus.BLOCKED
+    assert by["newsport"].status is RunStatus.OK
+    assert len(blocked.paths) == 1  # no reintenta ante bloqueo
+    assert {r.store: r.status for r in storage.last_runs()}["nike"] == "blocked"
+
+
+def test_challenge_on_home_closes_browser_and_marks_blocked(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    t = FakeTransport(
+        vtex_routes("nike", NIKE_TERMS), open_error=BlockedError("home: verify you are human")
+    )
+    res = asyncio.run(
+        _runner(tmp_path, storage, tracked, stores, sizes, {"nike": t}).run_all("nike")
+    )
+    assert res[0].status is RunStatus.BLOCKED
+    assert t.closed  # el navegador se cierra aunque falle open()
+    assert t.paths == []
+
+
+def test_html_instead_of_json_is_blocked(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    base = vtex_routes("nike", NIKE_TERMS)
+
+    def route(path: str) -> RawResponse | None:
+        if path.startswith("/api/"):
+            return RawResponse(200, "text/html", "<html><title>Just a moment...</title></html>")
+        return base(path)
+
+    res = asyncio.run(
+        _runner(tmp_path, storage, tracked, stores, sizes, {"nike": FakeTransport(route)}).run_all(
+            "nike"
+        )
+    )
+    assert res[0].status is RunStatus.BLOCKED
+
+
+def test_transient_errors_are_retried_at_most_twice(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    base = vtex_routes("nike", NIKE_TERMS)
+    calls = {"n": 0}
+
+    def route(path: str) -> RawResponse | None:
+        if path.startswith("/api/"):
+            calls["n"] += 1
+            return RawResponse(503, "text/html", "service unavailable")
+        return base(path)
+
+    res = asyncio.run(
+        _runner(tmp_path, storage, tracked, stores, sizes, {"nike": FakeTransport(route)}).run_all(
+            "nike"
+        )
+    )
+    assert res[0].status is RunStatus.ERROR
+    assert calls["n"] == 3  # 1 intento + 2 reintentos, y corta la tienda
+
+
+def test_robots_disallowed_path_stops_store(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    def route(path: str) -> RawResponse | None:
+        if path == "/robots.txt":
+            return RawResponse(200, "text/plain", "User-agent: *\nDisallow: /api/\n")
+        raise AssertionError(f"no debería pedir {path}")
+
+    t = FakeTransport(route)
+    res = asyncio.run(
+        _runner(tmp_path, storage, tracked, stores, sizes, {"nike": t}).run_all("nike")
+    )
+    assert res[0].status is RunStatus.ERROR and "robots" in (res[0].error or "")
+    assert t.paths == ["/robots.txt"]
+
+
+def test_get_json_raises_on_robots(tmp_path: Path) -> None:
+    t = FakeTransport(lambda p: RawResponse(200, "text/plain", "User-agent: *\nDisallow: /\n"))
+
+    async def go() -> None:
+        async with t:
+            await t.get_json("/api/x")
+
+    with pytest.raises(RobotsDisallowedError):
+        asyncio.run(go())
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "blocked"),
+    [
+        (403, "", True),
+        (429, "", True),
+        (200, fixture_text("adidas", "blocked_akamai_200.html"), True),
+        (200, "<html><title>Just a moment...</title>", True),
+        (200, "<p>Please verify you are human</p>", True),
+        (200, '[{"productId": "1"}]', False),
+    ],
+)
+def test_block_reason(status: int, body: str, blocked: bool) -> None:
+    assert (block_reason(status, body) is not None) is blocked
+
+
+def test_expect_json_rejects_html() -> None:
+    with pytest.raises(BlockedError):
+        expect_json(200, "<html></html>", "text/html")
+    expect_json(200, "[]", "application/json; charset=utf-8")
+
+
+# ---------- map-code ----------
+
+
+def test_map_code_links_unmapped_listing(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+    tracked_copy: Path,
+) -> None:
+    from running_deals.config import load_tracked
+
+    asyncio.run(
+        _runner(
+            tmp_path,
+            storage,
+            tracked,
+            stores,
+            sizes,
+            {"newsport": FakeTransport(vtex_routes("newsport", NEWSPORT_TERMS))},
+        ).run_all("newsport")
+    )
+    code = add_style_code(tracked_copy, "adidas Adizero Evo SL", "kj0774")
+    assert code == "KJ0774"
+    new = load_tracked(tracked_copy)
+    assert "KJ0774" in new.model_named("adidas Adizero Evo SL").style_codes
+    storage.sync_models(new.models)
+    listing = next(x for x in storage.listings("newsport") if x.listing.style_code == "KJ0774")
+    assert listing.listing.status is ListingStatus.MAPPED
+    assert listing.listing.model_name == "adidas Adizero Evo SL"
+    assert storage.history("adidas Adizero Evo SL", store="newsport")
+
+
+def test_map_code_preserves_comments_and_validates(tracked_copy: Path) -> None:
+    add_style_code(tracked_copy, "Nike Vaporfly 4", "HF6412-002")
+    text = tracked_copy.read_text()
+    assert "# Hombre — nike.com.ar" in text  # comentarios intactos
+    assert re.search(r"- HF6412-002 +# agregado con map-code el \d{4}-\d{2}-\d{2}", text)
+    with pytest.raises(ValueError, match="ya está asignado"):
+        add_style_code(tracked_copy, "Nike Alphafly 3", "HF6412-002")
+    with pytest.raises(ValueError, match="no es un código nike"):
+        add_style_code(tracked_copy, "Nike Alphafly 3", "KJ0774")
+    with pytest.raises(KeyError):
+        add_style_code(tracked_copy, "Nike Pegasus", "HF6412-003")
+    assert (
+        add_style_code(tracked_copy, "Nike Vaporfly 4", "HF6412-002") == "HF6412-002"
+    )  # idempotente
+    assert tracked_copy.read_text().count("HF6412-002") == 1

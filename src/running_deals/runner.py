@@ -1,0 +1,208 @@
+"""Orquesta discover + snapshot por tienda.
+
+Cada tienda está aislada: si una falla, las demás siguen.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+
+import structlog
+
+from running_deals.collectors.base import Collector, CollectorError
+from running_deals.collectors.vtex import VtexCollector
+from running_deals.config import StoreConfig, StoresConfig, TrackedConfig
+from running_deals.domain import CollectorReport, Listing, ListingStatus, RunStatus
+from running_deals.http.blocking import BlockedError
+from running_deals.http.limiter import DomainLimiter
+from running_deals.http.transport import (
+    BaseTransport,
+    HttpxTransport,
+    PlaywrightTransport,
+    RobotsDisallowedError,
+)
+from running_deals.sizing import SizeNormalizer
+from running_deals.storage.base import Storage
+from running_deals.storage.raw import RawStore
+
+log = structlog.get_logger()
+
+TransportFactory = Callable[[str, StoreConfig, DomainLimiter], BaseTransport]
+Clock = Callable[[], datetime]
+
+
+def _utcnow() -> datetime:
+    return datetime.now(UTC)
+
+
+def default_transport(
+    store: str, cfg: StoreConfig, limiter: DomainLimiter, *, defaults: StoresConfig
+) -> BaseTransport:
+    d = defaults.defaults
+    if cfg.transport == "httpx":
+        return HttpxTransport(
+            cfg.base_url, limiter, timeout_s=d.timeout_s, max_retries=d.max_retries
+        )
+    if cfg.transport == "playwright":
+        return PlaywrightTransport(
+            cfg.base_url,
+            limiter,
+            timeout_s=d.timeout_s,
+            max_retries=d.max_retries,
+            headless=cfg.headless,
+        )
+    raise ValueError(f"{store}: transporte sin collector ({cfg.transport})")
+
+
+@dataclass
+class RunResult:
+    store: str
+    run_id: int
+    status: RunStatus
+    n_listings: int = 0
+    n_snapshots: int = 0
+    n_requests: int = 0
+    error: str | None = None
+    report: CollectorReport = field(default_factory=CollectorReport)
+
+
+class Runner:
+    def __init__(
+        self,
+        *,
+        stores: StoresConfig,
+        tracked: TrackedConfig,
+        sizes: SizeNormalizer,
+        storage: Storage,
+        raw: RawStore,
+        transport_factory: TransportFactory | None = None,
+        clock: Clock = _utcnow,
+    ) -> None:
+        self.stores = stores
+        self.tracked = tracked
+        self.sizes = sizes
+        self.storage = storage
+        self.raw = raw
+        self.clock = clock
+        d = stores.defaults
+        self.limiter = DomainLimiter(d.min_interval_s, d.jitter_s)
+        self.transport_factory = transport_factory or (
+            lambda s, c, lim: default_transport(s, c, lim, defaults=stores)
+        )
+
+    def runnable_stores(self, only: str | None = None) -> list[str]:
+        keys = [k for k, c in self.stores.stores.items() if c.enabled and c.platform == "vtex"]
+        if only is not None:
+            if only not in self.stores.stores:
+                raise KeyError(f"tienda desconocida: {only}")
+            if only not in keys:
+                raise ValueError(f"{only} no tiene collector automático (o está deshabilitada)")
+            return [only]
+        return keys
+
+    async def run_all(self, only: str | None = None, *, snapshots: bool = True) -> list[RunResult]:
+        results = []
+        for store in self.runnable_stores(only):
+            results.append(await self.run_store(store, snapshots=snapshots))
+        return results
+
+    async def run_store(self, store: str, *, snapshots: bool = True) -> RunResult:
+        cfg = self.stores.stores[store]
+        run_id = self.storage.start_run(store, self.clock())
+        result = RunResult(store=store, run_id=run_id, status=RunStatus.OK)
+        seq = 0
+
+        def sink(label: str, body: str) -> str:
+            nonlocal seq
+            seq += 1
+            return self.raw.save(store, run_id, seq, label, body, self.clock())
+
+        transport = self.transport_factory(store, cfg, self.limiter)
+        try:
+            async with transport:
+                collector = VtexCollector(
+                    store,
+                    cfg,
+                    transport,
+                    self.sizes,
+                    self.tracked,
+                    sink,
+                    max_pages=self.stores.defaults.max_pages,
+                    now=self.clock,
+                )
+                await self._collect(collector, cfg, result, snapshots=snapshots)
+                result.report = collector.report
+        except BlockedError as e:
+            result.status, result.error = RunStatus.BLOCKED, str(e)
+            log.warning("tienda bloqueada", store=store, reason=str(e))
+        except RobotsDisallowedError as e:
+            result.status, result.error = RunStatus.ERROR, f"robots.txt: {e}"
+            log.error("robots.txt", store=store, error=str(e))
+        except Exception as e:  # noqa: BLE001 - aislar la tienda; queda registrado en runs
+            result.status, result.error = RunStatus.ERROR, f"{type(e).__name__}: {e}"
+            log.exception("error en tienda", store=store)
+        finally:
+            result.n_requests = transport.requests_made
+            self.storage.finish_run(
+                run_id,
+                self.clock(),
+                result.status,
+                n_listings=result.n_listings,
+                n_snapshots=result.n_snapshots,
+                n_requests=result.n_requests,
+                error=result.error,
+                report=result.report,
+            )
+        log.info(
+            "corrida terminada",
+            store=store,
+            status=result.status.value,
+            listings=result.n_listings,
+            snapshots=result.n_snapshots,
+            requests=result.n_requests,
+        )
+        return result
+
+    async def _collect(
+        self, collector: Collector, cfg: StoreConfig, result: RunResult, *, snapshots: bool
+    ) -> None:
+        found: dict[str, Listing] = {}
+        errors: list[str] = []
+        for model in self.tracked.models:
+            if model.brand not in cfg.brands:
+                continue
+            try:
+                for listing in await collector.discover(model):
+                    found.setdefault(listing.store_product_id, listing)
+            except CollectorError as e:
+                errors.append(f"{model.name}: {e}")
+                log.error("discover falló", store=collector.store, model=model.name, error=str(e))
+
+        ids: dict[str, int] = {}
+        for pid, listing in found.items():
+            ids[pid] = self.storage.upsert_listing(listing, self.clock())
+        result.n_listings = len(found)
+
+        if snapshots:
+            # listings mapeados ya conocidos que no salieron hoy: se intentan por su URL
+            for stored in self.storage.listings(collector.store):
+                lst = stored.listing
+                if lst.store_product_id not in found and lst.status is ListingStatus.MAPPED:
+                    found[lst.store_product_id] = lst
+                    ids[lst.store_product_id] = stored.id
+            for pid, listing in found.items():
+                try:
+                    snaps = await collector.snapshot(listing)
+                except CollectorError as e:
+                    errors.append(f"{listing.style_code}: {e}")
+                    continue
+                result.n_snapshots += self.storage.insert_snapshots(ids[pid], result.run_id, snaps)
+
+        if errors:
+            collector.report.notes.extend(errors)
+            result.status = (
+                RunStatus.PARTIAL if (result.n_listings or result.n_snapshots) else RunStatus.ERROR
+            )
+            result.error = "; ".join(errors)[:2000]
