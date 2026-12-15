@@ -165,3 +165,37 @@ Nombres parecidos que **no** son estos modelos: Evo SL Exo (KI4763, KI4764, KJ04
 - **Nike visible** (misma configuración, `headless: false`): OK. Home + robots.txt + 3 búsquedas = 5 requests, ~26 s. 10 listings y 143 snapshots. Queda `headless: false` en `config/stores.yaml`. **El modo visible es indispensable**, así que la Fase 6 (Docker) va a necesitar Xvfb o una sesión gráfica.
 - **Búsqueda `ft=` con varias palabras en nike.com.ar:** pierde resultados. `ft=alphafly 3` trae 3 productos de 5 y faltan justo los FD8311 que se llaman "Nike Alphafly 3". `ft=vaporfly 4` trae 1 de 3. En Newsport la misma búsqueda se comporta como un OR amplio. Por eso los términos de Alphafly y Vaporfly pasaron a una sola palabra (`alphafly`, `vaporfly`). El match sigue siendo por código y el filtro de título descarta el resto.
 - Los listings mapeados que alguna vez se vieron y no salen en una búsqueda se consultan igual por `/api/catalog_system/pub/products/search/{linkText}/p`.
+
+## Fase 2: discovery corto de moov y stockcenter (2026-12-15)
+
+httpx secuencial con el User-Agent honesto del proyecto, robots.txt consultado antes de cada path y 5-8 s entre requests. En total fueron unos 25 requests entre las tres tiendas.
+
+- **robots.txt:** sin cambios desde la Fase 0. En las tres está prohibido `/on/demandware.store` y los refinamientos (`pmin`, `pmax`, `prefn*`, `prefv*`, `srule`). Solo Dexter agrega `*demandware.store*`.
+- **El HTML es idéntico en las tres tiendas** (mismo cartridge SFCC): tiles `[data-pid]` con `.pdp-link a`, `.search-result-count` ("N Resultados para …"), JSON-LD `Product`, `li.variation-attribute-size` con tooltip `US / UK / EU / CM`, precios `.prices .sales .value[content]` y ficha con `span.label` "Género:". **No hay diferencias de selectores para parametrizar.** Lo único configurable por tienda es el marcador de "sin resultados", que hoy es el mismo texto.
+- **Sin resultados:** `No encontramos resultados para la palabra que ingresaste.` en `.no-results`. Dexter a veces muestra **relleno** (10 tiles de camisetas y ojotas con `alphafly`), aunque no siempre (con `KJ0774`, 0 tiles). moov y stockcenter no muestran relleno. Con el marcador presente se descartan todos los tiles.
+- **Otro tipo de "relleno":** en moov, `adios pro` devuelve 24 prendas adidas sin relación (remeras, shorts), **sin el marcador**. moov no vende Adios Pro, y el filtro por título (todas las palabras del término) las descarta.
+- **Paginación:** `/buscar?q=…&start=N&sz=M` funciona (stockcenter `running`, 1294 resultados, página 2) y robots lo permite. El "ver más" del sitio usa `Search-UpdateGrid` en `demandware.store`, que **no se usa**. La primera página trae entre 24 y 36 tiles según la tienda; si `.search-result-count` dice que hay más, se pide `start=<tiles vistos>`.
+- **Precio tachado ✅:** `.prices .strike-through.list .value[content]`.
+  - stockcenter Nike Vomero 17 `NIFB1309-103`: $179.999 (lista $309.999).
+  - moov Nike Zoom Vomero 5 `NIHF1553-301`: $239.999 (lista $349.999).
+  - El JSON-LD `offers.price` trae el precio de venta. Fixtures: `stockcenter/product_nifb1309-103.html.gz` y `moov/product_nihf1553-301.html.gz`.
+- **Talles:**
+  - `data-attr-value` = AR. **En Nike viene combinado** en algunos talles (`38-38.5`, `40-40.5`, `42-42.5`, `45-45.5`), pero el tooltip trae un US claro (AR 43 → US 10, AR 43.5 → US 10.5, AR 44 → US 11).
+  - Algunos talles grandes **no tienen tooltip** (Nike AR 51.5).
+  - adidas: AR simple; AR 43 → tooltip US 10.5 / UK 10 (coincide con tu etiqueta).
+  - Stock: `li` sin la clase `disabled`.
+- **Género:** ficha `span.label` "Género:" → `Hombre` / `Mujer` (también en el JSON de atributos).
+- **Códigos Dabra vistos:** adidas `AD` + `AA0000`, Nike `NI` + `AA0000-000`, Puma `PU` + `313995-06`, On `ON` + `3ME10104-843`, y otras marcas sin prefijo conocido (`MT1244003`, `LOI26400004HNG`, `OLK43245330RJ-NJ`, `SCH150884NAT`).
+
+### Modelos en Dabra (búsquedas del discovery)
+
+| Modelo | dexter | moov | stockcenter |
+|---|---|---|---|
+| Adios Pro 4 | KH7343, KI4780 | ❌ (solo relleno de prendas) | KH7343, KI4780 |
+| Adios Pro 5 | KJ7040 (+ KJ7041/KJ7042 mujer) | ❌ | KJ7040 (+ mujer) |
+| Evo SL | KI9873, **JR4728**, **KJ8336** (nuevos, título "Adizero EVO SL Hombre") | ❌ | KI9873, JR4728, KJ8336 |
+| Evo SL 2 | KK3189 | ❌ | KK3189 |
+| Alphafly / Vaporfly | ❌ sin resultados | ❌ | ❌ |
+| Vomero Premium | ❌ (solo Vomero 18/Plus/17) | ❌ (solo Zoom Vomero 5 Premium IH1344-300, otro modelo) | — |
+
+**KJ0774:** **no aparece en ninguna tienda Dabra** (`/buscar?q=KJ0774` → sin resultados en las tres). Caso parecido: **KJ0439** "Zapatillas adidas Adizero Evo Sl" ($299.999, título sin género), que según la ficha de la PDP es de **Mujer**, con talles AR 34.5 a 43.5.
