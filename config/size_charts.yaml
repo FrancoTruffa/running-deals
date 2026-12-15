@@ -53,7 +53,7 @@ charts:
   nike_ar:
     brand: nike
     official: true
-    source: "nike.com.ar, guía 'calzado-hombre' (imagen en docs/sizing/nike_ar_calzado_hombre.jpg)"
+    source: "nike.com.ar, guía 'calzado-hombre' (imagen; copia local fuera del repo en data/reference/)"
     retrieved: "2026-12-15"
     note: >-
       La columna 'LARGO DEL PIE (CM)' de esta imagen coincide con el CM de CAJA de nike.com

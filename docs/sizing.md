@@ -45,7 +45,7 @@ Respuesta al comentario del config ("equivalente de 43 AR adidas en AR Nike"): s
 
 ## Trampa encontrada en la guía de nike.com.ar
 
-La guía oficial de nike.com.ar es una imagen (`docs/sizing/nike_ar_calzado_hombre.jpg`). Su columna **"LARGO DEL PIE (CM)" coincide con el CM de caja** de nike.com (US 10 → 28) y no con el largo de pie (US 10 → 27.1). Además, su columna UK está corrida medio número respecto de nike.com. Por eso **esa tabla solo se usa para AR ↔ US** y nunca para el largo de pie.
+La guía oficial de nike.com.ar ("calzado-hombre") es una imagen. No se versiona porque es material de Nike; hay una copia local en `data/reference/`, fuera del repo. Su columna **"LARGO DEL PIE (CM)" coincide con el CM de caja** de nike.com (US 10 → 28) y no con el largo de pie (US 10 → 27.1). Además, su columna UK está corrida medio número respecto de nike.com. Por eso **esa tabla solo se usa para AR ↔ US** y nunca para el largo de pie.
 
 ## Conversión por tienda
 
