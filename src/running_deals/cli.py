@@ -213,7 +213,8 @@ def run_once(
 
 
 def _write_status(path: Path | None, res: TickResult) -> None:
-    if path is None:
+    """Solo si el tick hizo algo: el workflow commitea este archivo a la rama `status`."""
+    if path is None or not res.did_something:
         return
     path.parent.mkdir(parents=True, exist_ok=True)
     status = res.to_status(os.environ.get("GITHUB_RUN_ID"))
@@ -230,7 +231,7 @@ def tick(
         bool, typer.Option("--heartbeat-now", help="Mandar el heartbeat aunque no sea la hora")
     ] = False,
     status_file: Annotated[
-        Path | None, typer.Option("--status-file", help="Escribe el resumen en JSON")
+        Path | None, typer.Option("--status-file", help="Escribe el resumen en JSON (si hizo algo)")
     ] = None,
     verbose: VerboseOpt = False,
 ) -> None:

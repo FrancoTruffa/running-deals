@@ -1,0 +1,60 @@
+# Tests en cada push a main y en cada PR. Sin secrets: Postgres es un service container local.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: admin # base descartable del runner, no es un secreto
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGADMIN_URL: postgresql://postgres:admin@localhost:5432/postgres
+      RD_TEST_PG_URL: postgresql://rd_pipeline:test@localhost:5432/postgres
+      RD_TEST_PG_ADMIN_URL: postgresql://postgres:admin@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Dependencias
+        run: uv sync --frozen
+
+      - name: Bootstrap de Postgres (rol rd_pipeline, igual que en Supabase)
+        run: |
+          psql "$PGADMIN_URL" -q -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE anon NOLOGIN; CREATE ROLE authenticated NOLOGIN;"
+          sed "s/CAMBIAR_ESTA_CONTRASEÑA/test/" migrations/bootstrap_supabase.sql \
+            | psql "$PGADMIN_URL" -q -v ON_ERROR_STOP=1
+
+      - name: ruff
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+
+      - name: mypy
+        run: uv run mypy
+
+      - name: pytest (SQLite y Postgres)
+        run: uv run pytest -q

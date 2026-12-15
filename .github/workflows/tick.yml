@@ -1,0 +1,107 @@
+# Pipeline en la nube: cada 15 min corre `running-deals tick --where cloud`, que decide qué tiendas
+# están vencidas (config/schedule.yaml) y si toca el heartbeat. Nike nunca corre acá (runs_in).
+#
+# El cron queda inactivo hasta que la variable de repo RD_CRON_ENABLED valga 'true'
+# (Settings → Secrets and variables → Actions → Variables). Antes, solo el disparo manual.
+name: tick
+
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      force_store:
+        description: "Tienda a correr ya (newsport, dexter, moov o stockcenter). Vacío: solo las vencidas."
+        required: false
+        default: ""
+      heartbeat_now:
+        description: "Mandar el heartbeat ahora"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pipeline
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    if: github.event_name != 'schedule' || vars.RD_CRON_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write # solo para commitear status/last_run.json en la rama `status`
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Dependencias
+        run: uv sync --frozen --no-dev
+
+      - name: Migraciones
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: uv run --no-dev running-deals migrate
+
+      - name: Tick
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          FORCE_STORE: ${{ inputs.force_store }}
+          HEARTBEAT_NOW: ${{ inputs.heartbeat_now }}
+          COLUMNS: "160"
+        run: |
+          set -o pipefail
+          args=(--where cloud --status-file status/last_run.json)
+          if [ -n "${FORCE_STORE:-}" ]; then args+=(--force-store "$FORCE_STORE"); fi
+          if [ "${HEARTBEAT_NOW:-}" = "true" ]; then args+=(--heartbeat-now); fi
+          {
+            status=0
+            echo '```'
+            uv run --no-dev running-deals --log-level INFO tick "${args[@]}" || status=$?
+            echo '```'
+            exit $status
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Bronze (crudo de las respuestas, 7 días)
+        if: always() && hashFiles('data/raw/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: raw-${{ github.run_id }}
+          path: data/raw/
+          retention-days: 7
+          if-no-files-found: ignore
+
+      - name: Debug (crudos que no se pudieron parsear, 30 días)
+        if: always() && hashFiles('data/debug/**') != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: debug-${{ github.run_id }}
+          path: data/debug/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Estado en la rama `status` (mantiene vivo el cron)
+        if: always() && hashFiles('status/last_run.json') != ''
+        run: |
+          set -euo pipefail
+          dir="$RUNNER_TEMP/status"
+          if git fetch --depth=1 origin status:status 2>/dev/null; then
+            git worktree add "$dir" status
+          else
+            git worktree add --orphan -b status "$dir"
+          fi
+          mkdir -p "$dir/status"
+          cp status/last_run.json "$dir/status/last_run.json"
+          cd "$dir"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add status/last_run.json
+          git commit -q -m "status: run $GITHUB_RUN_ID"
+          git push -q origin status
