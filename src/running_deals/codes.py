@@ -13,6 +13,8 @@ import re
 NIKE_RE = re.compile(r"^([A-Z]{2}\d{4})-?(\d{3})$")
 ADIDAS_RE = re.compile(r"^[A-Z]{2}\d{4}$")
 DABRA_PREFIXES = ("AD", "NI", "PU", "UA", "ON")
+# Prefijo Dabra -> marca. Solo adidas y Nike tienen formato canónico (son las que seguimos).
+DABRA_BRANDS = {"AD": "adidas", "NI": "nike", "PU": "puma", "UA": "under armour", "ON": "on"}
 
 
 def normalize_code(raw: str | None, brand: str | None = None) -> str | None:
@@ -38,3 +40,17 @@ def strip_dabra_prefix(raw: str) -> tuple[str | None, str]:
         if code.startswith(prefix) and (NIKE_RE.match(rest) or ADIDAS_RE.match(rest)):
             return prefix, rest
     return None, code
+
+
+def dabra_code(raw: str) -> tuple[str | None, str | None]:
+    """data-pid de Dabra -> (marca, código canónico).
+
+    'ADKI4780' -> ('adidas', 'KI4780'); 'NIHJ9198-003' -> ('nike', 'HJ9198-003').
+    El resto del código tiene que validar con el formato de la marca del prefijo; si no
+    (ojotas 'ADF35543', 'NI86N815-001', otras marcas) el código es None.
+    """
+    code = re.sub(r"\s+", "", raw).upper()
+    brand = DABRA_BRANDS.get(code[:2])
+    if brand in ("adidas", "nike"):
+        return brand, normalize_code(code[2:], brand)
+    return brand, None

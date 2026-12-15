@@ -6,10 +6,11 @@ import asyncio
 
 import pytest
 
-from running_deals.codes import normalize_code, strip_dabra_prefix
+from running_deals.codes import dabra_code, normalize_code, strip_dabra_prefix
 from running_deals.http.limiter import DomainLimiter
 from running_deals.http.robots import RobotsTxt
 from running_deals.money import fmt_ars, to_cents
+from tests.conftest import FIX as FIXTURES
 from tests.conftest import fixture_text
 
 
@@ -140,3 +141,54 @@ def test_robots_ignores_other_agents() -> None:
     )
     assert robots.allowed("/public")
     assert not robots.allowed("/private")
+
+
+# ---------- códigos Dabra (dexter / moov / stockcenter) ----------
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("ADKI4780", ("adidas", "KI4780")),
+        ("ADKJ0439", ("adidas", "KJ0439")),
+        ("adjr4728", ("adidas", "JR4728")),
+        ("NIHJ9198-003", ("nike", "HJ9198-003")),
+        ("NIFB1309-103", ("nike", "FB1309-103")),
+        ("ADF35543", ("adidas", None)),  # ojotas, formato viejo de adidas
+        ("NI86N815-001", ("nike", None)),
+        ("PU313995-06", ("puma", None)),
+        ("ON3ME30010-299", ("on", None)),
+        ("SCH150884NAT", (None, None)),
+        ("LOI26400004HNG", (None, None)),
+        ("OLK43245330RJ-NJ", (None, None)),
+        ("ADKI478", ("adidas", None)),
+        ("NIHJ9198-03", ("nike", None)),
+    ],
+)
+def test_dabra_code(raw: str, expected: tuple[str | None, str | None]) -> None:
+    assert dabra_code(raw) == expected
+
+
+def _dabra_fixture_pids() -> set[str]:
+    import gzip
+    import re
+
+    pids: set[str] = set()
+    for store in ("dexter", "moov", "stockcenter"):
+        for f in (FIXTURES / store).glob("*.html.gz"):
+            html = gzip.decompress(f.read_bytes()).decode()
+            pids |= set(re.findall(r'data-pid="([^"]+)"', html))
+    return pids
+
+
+def test_dabra_codes_on_every_real_pid() -> None:
+    """Todos los data-pid reales de los fixtures: AD/NI normalizan salvo excepciones conocidas."""
+    pids = _dabra_fixture_pids()
+    assert len(pids) >= 100
+    not_normalized = {p for p in pids if p[:2] in ("AD", "NI") and dabra_code(p)[1] is None}
+    assert not_normalized == {"ADF35543", "ADF35556", "NI86N815-001"}
+    for p in pids:
+        brand, code = dabra_code(p)
+        if code is not None:
+            assert code == p[2:]  # solo se quita el prefijo
+            assert brand == {"AD": "adidas", "NI": "nike"}[p[:2]]
