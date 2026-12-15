@@ -10,7 +10,8 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 
 ## Estado
 - Fase 0 (discovery): hecha el 2026-12-15 → `docs/discovery.md`.
-- Próxima: Fase 1 (esqueleto + VTEX Newsport/Nike + talles).
+- Fase 1 (esqueleto + VTEX Newsport/Nike + talles): hecha el 2026-12-15. **Esperando que confirmes los talles de Nike** (`docs/sizing.md`; propuesta US 10.5 y 11).
+- Próxima: Fase 2 (SFCC: Dexter, moov, stockcenter).
 
 ## Fases (v2)
 1. Esqueleto + parser VTEX compartido + Newsport + Nike + módulo de talles. **Frenar para que confirme los talles de Nike.**
@@ -22,7 +23,9 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 
 ## Comandos
 - `uv run pytest`: tests, siempre sin red y contra `tests/fixtures/`.
-- `uv run ruff check .`, `uv run ruff format .` y `uv run mypy` (desde la Fase 1).
+- `uv run ruff check .`, `uv run ruff format .` y `uv run mypy` (estricto sobre `src/`).
+- CLI: `uv run running-deals init-db | discover | run-once [--store X] | history --model "..." [--size-us 10.5] | sizes | map-code CODE --model "..."`.
+- Base: `data/running_deals.sqlite` (se puede cambiar con `RD_DB`). Bronze: `data/raw/{store}/{fecha}/`.
 - `uv run python scripts/discovery.py ...`: herramienta para volver a hacer discovery cuando cambia un sitio. Ver `docs/discovery-tool.md`. **No se borra.**
 
 ## Reglas de scraping (no negociables)
@@ -38,6 +41,8 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   - verificar y documentar que robots.txt no prohíbe los paths de API usados (si los prohíbe, frenar y avisar);
   - **una sola sesión de navegador por corrida**, reutilizada para todas las búsquedas;
   - cualquier desafío de Cloudflare ("verify you are human", captcha, interstitial) → `blocked`, sin intentar resolverlo.
+  - **Headless queda bloqueado (403 de Cloudflare en la home); hace falta Chrome visible** (`headless: false` en `config/stores.yaml`). ⇒ **La Fase 6 (Docker) va a necesitar Xvfb** o una sesión gráfica.
+  - La búsqueda `ft=` de VTEX con varias palabras pierde resultados en nike.com.ar: usar términos de una palabra (`alphafly`, `vaporfly`).
 - **adidas.com.ar:** **sin collector automático.** Precio de referencia, en orden de prioridad:
   1. `manual_capture`: un userscript lee la página que **yo** abrí a mano (nunca hace requests propios) y lo envía a un capture-server en 127.0.0.1 con token y deduplicación de 10 min. Vale durante `manual_capture_ttl_days` (default 7).
   2. Tienda oficial de adidas en Mercado Libre (API oficial).
@@ -47,6 +52,13 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - **Dexter / moov / stockcenter:** un único collector SFCC que lee HTML permitido (`/buscar?q=`, PDP con JSON-LD + `li.variation-attribute-size`). Detecta los resultados de relleno ("No encontramos resultados…").
 - **Mercado Libre:** API oficial, solo publicaciones de tiendas oficiales. Primero verificar qué endpoints requieren OAuth.
 
+## Arquitectura (Fase 1)
+- `src/running_deals/`: `config` (pydantic), `domain`, `codes`, `money`, `sizing`, `http/` (limitador por dominio, robots.txt con comodines, detección de bloqueo y transportes httpx/Playwright), `collectors/vtex.py` (parser compartido), `storage/` (Protocol `Storage` + SQLite + bronze), `runner.py` y `cli.py`.
+- Los collectors solo extraen y normalizan. La clasificación por código produce `mapped`, `unmapped` (con snapshots y `suggested_model`) o descartado (mujer, otra variante, el título no contiene el término o `exclude_terms`).
+- VTEX: seller con `sellerDefault`; si no hay, el primero con `IsAvailable`. Los conflictos entre sellers se reportan y no se resuelven con ninguna regla. `promo_tags` guarda Teasers/PromotionTeasers/DiscountHighLight/GiftSkuIds/BuyTogether/RewardValue/clusterHighlights sin calcular precios.
+- `price_snapshots` es append-only (triggers). Una búsqueda por término y por corrida; los listings conocidos que no aparecen se consultan por `linkText`.
+- Tests: transporte falso (`tests/conftest.py`) sobre fixtures reales (`.json.gz`). Ninguno toca la red.
+
 ## Talles
 - Talle de referencia: adidas Terrex Agravic Speed 2, AR 43 / UK 10 / **US 10.5**. En adidas sigo exactamente US 10.5.
 - Nike: largo de pie en cm según la tabla oficial de adidas para hombre (US 10.5) → talle US de Nike para ese **largo de pie** (no el "CM" de la caja) según la tabla oficial de Nike. Si cae entre dos talles, se siguen los dos. **Requiere mi confirmación** antes de usarlo en alertas. Documentado en `docs/sizing.md`.
@@ -54,7 +66,8 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Conversión por tienda:
   - Nike: viene en US.
   - Dabra: equivalencia del tooltip de cada talle.
-  - Newsport: la heurística "sufijo del RefId = US×10" **no se usa hasta validarla con un test** contra las tablas oficiales de cada marca; si no coincide para una marca, `size_us = NULL`.
+  - Newsport: heurística "sufijo del RefId = US×10". **Validada para Nike** contra la tabla AR oficial de nike.com.ar, solo en productos de hombre/unisex (en mujer el sufijo es US de mujer). **Deshabilitada para adidas** (`size_us = NULL`) por falta de tabla AR oficial. Ver `docs/sizing.md`.
+  - La guía de nike.com.ar rotula como "largo del pie" el CM de **caja**: para el largo de pie se usa nike.com (`foot_length_cm`).
 - Si un talle no se puede convertir con certeza → `size_us = NULL`, y ese snapshot no participa de las alertas.
 - Reglas y alertas: **solo sobre mis talles con stock**. El precio puede variar por talle.
 

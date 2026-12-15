@@ -23,16 +23,16 @@ from running_deals.tracked_edit import add_style_code
 from tests.conftest import TS, FakeTransport, fixture_text, vtex_routes
 
 NIKE_TERMS = {
-    "alphafly 3": "catalog_search_ft_alphafly.json.gz",
-    "vaporfly 4": "catalog_search_ft_vaporfly.json.gz",
+    "alphafly": "catalog_search_ft_alphafly.json.gz",
+    "vaporfly": "catalog_search_ft_vaporfly.json.gz",
     "vomero premium": "catalog_search_ft_vomero_premium.json.gz",
 }
 NEWSPORT_TERMS = {
-    "alphafly 3": "catalog_search_ft_alphafly.json.gz",
+    "alphafly": "catalog_search_ft_alphafly.json.gz",
     "adios pro 4": "catalog_search_ft_adios_pro.json.gz",
     "adios pro 5": "catalog_search_ft_adios_pro.json.gz",
     "evo sl": "catalog_search_ft_evo_sl.json.gz",
-    "vaporfly 4": "catalog_search_ft_vaporfly_empty.json",
+    "vaporfly": "catalog_search_ft_vaporfly_empty.json",
     "vomero premium": "catalog_search_ft_vomero.json.gz",
 }
 
@@ -193,7 +193,7 @@ def test_known_listing_missing_from_search_uses_product_endpoint(
         ).run_all("newsport")
     )
     # segunda corrida: la búsqueda de alphafly ya no trae HF7357900, pero el endpoint de producto sí
-    terms = {k: v for k, v in NEWSPORT_TERMS.items() if k != "alphafly 3"}
+    terms = {k: v for k, v in NEWSPORT_TERMS.items() if k != "alphafly"}
     base = vtex_routes("newsport", terms)
 
     def route(path: str) -> RawResponse | None:

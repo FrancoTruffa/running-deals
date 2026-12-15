@@ -25,7 +25,7 @@ stores:
     kind: official_brand
     base_url: https://www.nike.com.ar
     transport: playwright
-    headless: true               # ver docs/discovery.md (prueba headless vs visible)
+    headless: false              # headless -> 403 de Cloudflare (2026-12-15); ver docs/discovery.md
     brands: [nike]
     vtex:
       size_field: talle          # "9.5" o "H 9 / M 10.5"

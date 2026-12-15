@@ -27,3 +27,5 @@ def configure(level: str = "INFO", *, json_logs: bool = True) -> None:
         logger_factory=structlog.PrintLoggerFactory(file=sys.stderr),
         cache_logger_on_first_use=True,
     )
+    # httpx loguea cada request por stdlib en texto plano: solo warnings.
+    logging.getLogger("httpx").setLevel(logging.WARNING)

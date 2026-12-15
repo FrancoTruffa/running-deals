@@ -1,0 +1,56 @@
+# Talles (2026-12-15)
+
+Clave canónica: **`size_us`** (US de hombre). Cada snapshot guarda además `size_raw` (la etiqueta tal cual) y `size_system` (AR/US/UK/EU/CM). Si un talle no se puede convertir con certeza, queda `size_us = NULL` y **no participa de las alertas**. Las tablas están como datos en `config/size_charts.yaml`, con fuente y fecha. Para ver el mapeo vigente: `running-deals sizes`.
+
+## Tu talle de referencia
+
+adidas Terrex Agravic Speed 2: etiqueta **AR 43 / UK 10 / US 10.5**.
+
+| Marca | Talle(s) US | Estado |
+|---|---|---|
+| adidas | **10.5** | exacto (talle comprobado) |
+| Nike | **propuesta: 10.5 y 11** | ⚠️ **pendiente de tu confirmación**: hasta entonces no se usa en alertas (`nike_confirmed: false`) |
+
+## Cálculo para Nike
+
+1. **Largo de pie de adidas US 10.5 / UK 10 = 27.6 cm.**
+   - Fuente: tabla de talles que muestra Dexter en cada producto adidas (tooltip US/UK/EU/CM; fixture `tests/fixtures/dexter/product_adki4780.html.gz`). Dice `US 10.5 / UK 10 / EU 44 / CM 27.6`.
+   - No es una tabla oficial: adidas.com, adidas.com.ar, adidas.co.uk y adidas.com.au devuelven 403 (Akamai), y no intenté saltar ese bloqueo.
+   - Validación cruzada: The Iconic (guía adidas) da 27.6 cm para US 10.5 / UK 10, y Hibbett da 10.9 in = 27.7 cm. Una tercera tabla (evo.com) da 28.5 cm, que coincide con el talle **JP/caja** de adidas (285) y no con el largo de pie.
+2. **Tabla oficial de Nike, hombre (nike.com/size-fit/mens-footwear)**, campo `foot_length_cm` del JSON embebido. La página aclara: *"the CM size displayed on shoe boxes and labels is different than Foot Length (cm)"*.
+
+   | US Nike | UK | EU | Largo de pie (cm) | CM de caja |
+   |---|---|---|---|---|
+   | 9.5 | 8.5 | 43 | 26.7 | 27.5 |
+   | 10 | 9 | 44 | 27.1 | 28 |
+   | **10.5** | 9.5 | 44.5 | **27.5** | 28.5 |
+   | **11** | 10 | 45 | **27.9** | 29 |
+   | 11.5 | 10.5 | 45.5 | 28.3 | 29.5 |
+
+3. **27.6 cm cae entre US 10.5 (27.5) y US 11 (27.9)**, así que se siguen los dos, como pediste. Nike recomienda el más grande cuando el largo queda entre dos talles. La diferencia con 10.5 es de 1 mm, menos que el error típico de medición.
+
+> Para confirmar: poné `target_sizes.nike.us: ["10.5", "11"]` (o solo uno) y `nike_confirmed: true` en `config/tracked.yaml`.
+
+Respuesta al comentario del config ("equivalente de 43 AR adidas en AR Nike"): según la tabla AR de nike.com.ar, US 10.5 = **AR 43.5** y US 11 = **AR 44**. Ojo: la etiqueta AR no sirve para comparar entre marcas.
+
+## Trampa encontrada en la guía de nike.com.ar
+
+La guía oficial de nike.com.ar es una imagen (`docs/sizing/nike_ar_calzado_hombre.jpg`). Su columna **"LARGO DEL PIE (CM)" coincide con el CM de caja** de nike.com (US 10 → 28) y no con el largo de pie (US 10 → 27.1). Además, su columna UK está corrida medio número respecto de nike.com. Por eso **esa tabla solo se usa para AR ↔ US** y nunca para el largo de pie.
+
+## Conversión por tienda
+
+| Tienda | `size_system` | Cómo se obtiene `size_us` |
+|---|---|---|
+| nike.com.ar | US | Directo (`"9.5"`). Unisex `"H 9 / M 10.5"` → se toma **H** |
+| newsport (Nike) | AR | Heurística **sufijo del RefId / 10** (`HF7357900 - 100` → US 10), **solo en productos de hombre/unisex** y con doble chequeo contra la tabla AR oficial de Nike. Si no coinciden, `NULL` |
+| newsport (adidas) | AR | **`NULL`**: no hay tabla AR oficial de adidas para validar la heurística |
+| dexter / moov / stockcenter | AR | Tooltip US de cada talle (Fase 2) |
+| adidas (captura manual) | según la página | Fase 3 |
+
+### Validación de la heurística de Newsport (`tests/test_sizing.py`)
+
+- **Nike, hombre/unisex:** los 61 items distintos de los fixtures (4 productos: HF7357900, DB0129001, HM6803005, HV8150002) coinciden con la tabla AR oficial de nike.com.ar (por ejemplo AR 43 → 100 → US 10; AR 42 → 95 → US 9.5, celda "42/42.5"). ✅ Habilitada.
+- **Nike, mujer:** el sufijo es el **US de mujer** (AR 35,5 → 60 = US mujer 6 según la misma tabla). Como no es US de hombre, en mujer la heurística no aplica y `size_us = NULL`. Además no seguimos modelos de mujer.
+- **adidas:** coincide con la tabla de Dexter en los 13 talles comparables, pero esa tabla es de un revendedor y no oficial. ❌ Deshabilitada (`size_us = NULL`) hasta tener una tabla AR oficial de adidas. Opción: en la Fase 3, cuando abras adidas.com.ar a mano, el userscript puede capturar también su guía de talles.
+
+**Consecuencia hoy:** en Newsport los productos adidas se guardan con su precio por talle (`size_raw` AR), pero con `size_us = NULL`, así que no van a disparar alertas hasta que se resuelva lo anterior.

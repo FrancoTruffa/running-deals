@@ -157,3 +157,11 @@ Nombres parecidos que **no** son estos modelos: Evo SL Exo (KI4763, KI4764, KJ04
 - `/` (home, para abrir la sesión del navegador)
 - `/api/catalog_system/pub/products/search?ft=…&_from=…&_to=…`
 - `/api/catalog_system/pub/products/search/{linkText}/p`
+
+## Fase 1: resultados en vivo (2026-12-15)
+
+- **Newsport con httpx y User-Agent honesto** (`running-deals/0.1 (seguimiento personal de precios, baja frecuencia)`): OK. 8 búsquedas + robots.txt = 9 requests, ~50 s con el limitador. 15 listings y 193 snapshots.
+- **Nike headless** (Chrome con `channel="chrome"`, nuevo modo headless, sin stealth ni cambios de user agent): **bloqueado**. Cloudflare devolvió **403 en la home**, en el primer request. No reintenté.
+- **Nike visible** (misma configuración, `headless: false`): OK. Home + robots.txt + 3 búsquedas = 5 requests, ~26 s. 10 listings y 143 snapshots. Queda `headless: false` en `config/stores.yaml`. **El modo visible es indispensable**, así que la Fase 6 (Docker) va a necesitar Xvfb o una sesión gráfica.
+- **Búsqueda `ft=` con varias palabras en nike.com.ar:** pierde resultados. `ft=alphafly 3` trae 3 productos de 5 y faltan justo los FD8311 que se llaman "Nike Alphafly 3". `ft=vaporfly 4` trae 1 de 3. En Newsport la misma búsqueda se comporta como un OR amplio. Por eso los términos de Alphafly y Vaporfly pasaron a una sola palabra (`alphafly`, `vaporfly`). El match sigue siendo por código y el filtro de título descarta el resto.
+- Los listings mapeados que alguna vez se vieron y no salen en una búsqueda se consultan igual por `/api/catalog_system/pub/products/search/{linkText}/p`.

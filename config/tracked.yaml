@@ -19,8 +19,9 @@ models:
   # ---------------- Nike ----------------
   - name: "Nike Alphafly 3"
     brand: nike
-    search_terms: ["alphafly 3"]
+    search_terms: ["alphafly"]   # ft= con varias palabras pierde resultados en nike.com.ar
     include_variants: ["Electric", "SE"]
+    exclude_terms: ["next nature"]
     style_codes:
       - FD8311-300   # Hombre, verde — nike.com.ar
       - FD8311-800   # Hombre, naranja láser — nike.com.ar
@@ -31,7 +32,7 @@ models:
 
   - name: "Nike Vaporfly 4"
     brand: nike
-    search_terms: ["vaporfly 4"]
+    search_terms: ["vaporfly"]   # idem
     style_codes:
       - IQ3418-399   # Hombre — nike.com.ar
       - HF6412-601   # Unisex — nike.com.ar
@@ -40,6 +41,7 @@ models:
   - name: "Nike Vomero Premium"
     brand: nike
     search_terms: ["vomero premium"]
+    exclude_terms: ["vomero 5"]
     style_codes:
       - HQ2050-002   # Hombre — nike.com.ar
       - IR2168-003   # Hombre — nike.com.ar
@@ -66,7 +68,7 @@ models:
 
   - name: "adidas Adizero Evo SL"
     brand: adidas
-    search_terms: ["adizero evo sl"]
+    search_terms: ["evo sl"]     # trae también SL 2 y ATR: se asignan por código
     exclude_terms: ["evo sl 2", "atr", "exo", "wove", "zip"]
     style_codes:
       - KI4828   # newsport

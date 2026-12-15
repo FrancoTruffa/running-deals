@@ -247,7 +247,7 @@ def sizes() -> None:
             how = "; ".join(
                 f"{b}: "
                 + (
-                    f"sufijo RefId/10, validado contra {f.validated_against}"
+                    f"sufijo RefId/10 (solo hombre/unisex), validado contra {f.validated_against}"
                     if f.enabled
                     else f"NULL ({f.reason})"
                 )
