@@ -1,0 +1,54 @@
+# Modelos y talles a seguir. Style codes verificados en la Fase 0 (2026-12-15)
+# contra respuestas reales de nike.com.ar, newsport.com.ar, dexter.com.ar y stockcenter.com.ar.
+# Formato canónico: Nike "FD8311-300" (6 + guion + 3), adidas "JP6623" (2 letras + 4 dígitos).
+user:
+  sizes:            # mi talle en distintos sistemas, porque cada tienda usa uno distinto
+    us: "10"      # ej "9.5"
+    ar: "43 en AR Adidas"      # ej "42" (ojo: el AR de Nike y el de adidas no coinciden para el mismo US)
+    # comment para Claude Code: podes buscar el equivalente de 43 AR Adidas para AR Nike?
+    uk: "TODO"
+
+models:
+  - name: "Nike Alphafly 3"
+    brand: nike
+    search_terms: ["alphafly 3"]
+    style_codes:
+      - FD8311-300   # Hombre — verde (nike.com.ar)
+      - FD8311-800   # Hombre — naranja láser (nike.com.ar)
+      - FD8315-100   # Unisex — gris/blanco, talles "H x / M y" (nike.com.ar)
+      - HF7357-900   # Hombre — blanco (newsport.com.ar; en Newsport viene como HF7357900)
+    # Variantes encontradas, NO incluidas por defecto (decidí si las querés):
+    #   FN7673-900  Nike Alphafly 3 Electric (unisex) — nike.com.ar
+    #   IR2312-600  Nike Alphafly 3 SE (hombre)       — nike.com.ar
+
+  - name: "adidas Adizero Adios Pro 4"
+    brand: adidas
+    search_terms: ["adios pro 4"]
+    style_codes:
+      - JP6623   # Hombre — newsport
+      - JS2579   # Hombre — newsport
+      - KJ7036   # Hombre — newsport
+      - KH7343   # Hombre — newsport, dexter
+      - KI4780   # Hombre — dexter (en Dabra viene como ADKI4780)
+      - JQ1689   # Mujer  — newsport
+      - JQ1690   # Mujer  — newsport
+      - KI1471   # Mujer  — dexter, stockcenter
+      - JS2580   # Mujer  — dexter
+
+# Otros Adizero encontrados (Newsport/Dexter, 2026-12-15). Descomentá los que quieras seguir:
+#  - name: "adidas Adizero Adios Pro 5"
+#    brand: adidas
+#    search_terms: ["adios pro 5"]
+#    style_codes: [KI8294, KJ7040]          # Hombre; Mujer: KI8293, KJ7041, KJ7042
+#  - name: "adidas Adizero Boston 13"
+#    brand: adidas
+#    search_terms: ["boston 13"]
+#    style_codes: [JP9251]
+#  - name: "adidas Adizero Evo SL"
+#    brand: adidas
+#    search_terms: ["evo sl"]
+#    style_codes: [KI9945, KI4264, KI9873]
+#  - name: "adidas Adizero SL2"
+#    brand: adidas
+#    search_terms: ["adizero sl2"]
+#    style_codes: [JQ0354, JI2994, KH8853]

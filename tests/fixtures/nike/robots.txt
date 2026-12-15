@@ -1,0 +1,20 @@
+# www.nike.com.ar robots.txt -- just crawl it.
+
+# Disallow all crawlers access to certain pages
+User-agent: * 
+Disallow: /img/*
+Disallow: /account*
+Disallow: /login*
+Disallow: /checkout*
+Disallow: /busca/*
+Disallow: /quick-view/* 
+Disallow: /espiar/*
+
+# AdsBot
+User-agent: AdsBot-Google
+Allow: /
+Disallow: /checkout*
+Disallow: /account*
+Disallow: /login*
+
+Sitemap: https://www.nike.com.ar/sitemap.xml

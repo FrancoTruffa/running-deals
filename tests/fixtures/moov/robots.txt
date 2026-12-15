@@ -1,0 +1,36 @@
+User-Agent: *
+# Search refinement URL parameters
+    Disallow: /*pmin*
+    Disallow: /*pmax*
+    Disallow: /*prefn1*
+    Disallow: /*prefn2*
+    Disallow: /*prefn3*
+    Disallow: /*prefn4*
+    Disallow: /*prefv1*
+    Disallow: /*prefv2*
+    Disallow: /*prefv3*
+    Disallow: /*prefv4*
+    Disallow: /*srule*
+Disallow: /confirmacion-registracion
+Disallow: /carrito
+Disallow: /checkout
+Disallow: /checkout/confirmacion
+Disallow: /favoritos
+Disallow: /cuenta/password
+Disallow: /cuenta/editar-perfil
+Disallow: /nueva-contraseña
+Disallow: /cuenta
+Disallow: /cuenta/editar-direccion
+Disallow: /cuenta/direcciones
+Disallow: /checkout-login
+Disallow: /dataload
+Disallow: /mercadopago/confirm
+Disallow: /mercadopago/cart
+Disallow: /cuenta/pedido
+Disallow: /cuenta/pedidos
+Disallow: /cuenta/nuevo-metodo-pago
+Disallow: /cuenta/metodos-pago
+Disallow: /Wishlist-AddProduct
+Disallow: /compartir-favoritos
+Disallow: /on/demandware.store
+Sitemap: http://www.moov.com.ar/sitemap_index.xml

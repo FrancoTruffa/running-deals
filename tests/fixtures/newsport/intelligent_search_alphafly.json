@@ -1,0 +1,4347 @@
+{
+ "products": [
+  {
+   "cacheId": "sp-52458",
+   "productId": "52458",
+   "description": "Bill Bowerman, el innovador original de Nike. Inspiró los detalles de diseño de la colección Blueprint, como el logotipo Swoosh moteado y los bocetos de pies en la suela interior.\r\nMaterial exterior: malla.\r\nTipo de ajuste: cordones con muescas ofrecen un ajuste seguro, pero suave.\r\nMaterial entresuela: dos unidades Air Zoom en el antepié se combinan con la espuma ZoomX Foam para almacenar y devolverte la energía, impulsando cada paso.\r\nUna placa de largo completo de fibra de carbono brinda una sensación de propulsión que te ayuda a realizar una transición suave en cada pisada y abordar los giros con confianza.\r\nLa espuma ZoomX Foam totalmente conectada crea una sensación ultraligera y acolchada.\r\nLa lengüeta tejida integrada con acolchado elevado ayuda a aliviar la presión de la agujeta.\r\nOrigen: China.",
+   "productName": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+   "productReference": "HF7357900",
+   "linkText": "zapatillas-nike-running-air-zoom-alphafly-3-hombre-hf7357900",
+   "brand": "NIKE",
+   "brandId": 38,
+   "link": "/zapatillas-nike-running-air-zoom-alphafly-3-hombre-hf7357900/p",
+   "categories": [
+    "/Newsport/CALZADO/ZAPATILLAS/",
+    "/Newsport/CALZADO/",
+    "/Newsport/"
+   ],
+   "categoryId": "47",
+   "priceRange": {
+    "sellingPrice": {
+     "highPrice": 519999,
+     "lowPrice": 519999
+    },
+    "listPrice": {
+     "highPrice": 519999,
+     "lowPrice": 519999
+    }
+   },
+   "specificationGroups": [
+    {
+     "originalName": "Newsport/Templo",
+     "name": "Newsport/Templo",
+     "specifications": [
+      {
+       "originalName": "Deporte",
+       "name": "Deporte",
+       "values": [
+        "RUNNING"
+       ]
+      },
+      {
+       "originalName": "Silueta",
+       "name": "Silueta",
+       "values": [
+        "ZAPATILLAS"
+       ]
+      },
+      {
+       "originalName": "crossselling",
+       "name": "crossselling",
+       "values": [
+        "1105"
+       ]
+      },
+      {
+       "originalName": "Género",
+       "name": "Género",
+       "values": [
+        "HOMBRE"
+       ]
+      },
+      {
+       "originalName": "Color",
+       "name": "Color",
+       "values": [
+        "BLANCO"
+       ]
+      },
+      {
+       "originalName": "Codigo",
+       "name": "Codigo",
+       "values": [
+        "HF7357900"
+       ]
+      }
+     ]
+    },
+    {
+     "originalName": "allSpecifications",
+     "name": "allSpecifications",
+     "specifications": [
+      {
+       "originalName": "Deporte",
+       "name": "Deporte",
+       "values": [
+        "RUNNING"
+       ]
+      },
+      {
+       "originalName": "Silueta",
+       "name": "Silueta",
+       "values": [
+        "ZAPATILLAS"
+       ]
+      },
+      {
+       "originalName": "crossselling",
+       "name": "crossselling",
+       "values": [
+        "1105"
+       ]
+      },
+      {
+       "originalName": "Género",
+       "name": "Género",
+       "values": [
+        "HOMBRE"
+       ]
+      },
+      {
+       "originalName": "Color",
+       "name": "Color",
+       "values": [
+        "BLANCO"
+       ]
+      },
+      {
+       "originalName": "Codigo",
+       "name": "Codigo",
+       "values": [
+        "HF7357900"
+       ]
+      },
+      {
+       "originalName": "Talle",
+       "name": "Talle",
+       "values": [
+        "39"
+       ]
+      },
+      {
+       "originalName": "sellerId",
+       "name": "sellerId",
+       "values": [
+        "1"
+       ]
+      }
+     ]
+    }
+   ],
+   "skuSpecifications": [
+    {
+     "field": {
+      "name": "Talle",
+      "originalName": "Talle"
+     },
+     "values": [
+      {
+       "name": "39",
+       "originalName": "39"
+      }
+     ]
+    }
+   ],
+   "productClusters": [
+    {
+     "id": "146",
+     "name": "Lepra"
+    },
+    {
+     "id": "147",
+     "name": "New Products"
+    },
+    {
+     "id": "205",
+     "name": "Test, sale bien?"
+    },
+    {
+     "id": "252",
+     "name": "Catalogo completo"
+    },
+    {
+     "id": "306",
+     "name": "REBAJAS NIKE"
+    },
+    {
+     "id": "541",
+     "name": "SAFARI GLAM"
+    },
+    {
+     "id": "715",
+     "name": "Todos los productos"
+    },
+    {
+     "id": "1062",
+     "name": "CUPON FLASH10000"
+    },
+    {
+     "id": "1086",
+     "name": "CUPON ENVIOHS"
+    },
+    {
+     "id": "1129",
+     "name": "Catálogo Nike"
+    }
+   ],
+   "clusterHighlights": [
+    {
+     "id": "306",
+     "name": "REBAJAS NIKE"
+    }
+   ],
+   "properties": [
+    {
+     "name": "Deporte",
+     "originalName": "Deporte",
+     "values": [
+      "RUNNING"
+     ]
+    },
+    {
+     "name": "Silueta",
+     "originalName": "Silueta",
+     "values": [
+      "ZAPATILLAS"
+     ]
+    },
+    {
+     "name": "crossselling",
+     "originalName": "crossselling",
+     "values": [
+      "1105"
+     ]
+    },
+    {
+     "name": "Género",
+     "originalName": "Género",
+     "values": [
+      "HOMBRE"
+     ]
+    },
+    {
+     "name": "Color",
+     "originalName": "Color",
+     "values": [
+      "BLANCO"
+     ]
+    },
+    {
+     "name": "Codigo",
+     "originalName": "Codigo",
+     "values": [
+      "HF7357900"
+     ]
+    },
+    {
+     "name": "Talle",
+     "originalName": "Talle",
+     "values": [
+      "39"
+     ]
+    },
+    {
+     "name": "sellerId",
+     "originalName": "sellerId",
+     "values": [
+      "1"
+     ]
+    }
+   ],
+   "items": [
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545660",
+       "cacheId": "19545660",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545660/HF7357900-A.jpg?v=638652170510530000"
+      },
+      {
+       "imageId": "19545661",
+       "cacheId": "19545661",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545661/HF7357900-B.jpg?v=638652170513330000"
+      },
+      {
+       "imageId": "19545662",
+       "cacheId": "19545662",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545662/HF7357900-C.jpg?v=638652170515900000"
+      },
+      {
+       "imageId": "19545663",
+       "cacheId": "19545663",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545663/HF7357900-D.jpg?v=638652170520430000"
+      },
+      {
+       "imageId": "19545664",
+       "cacheId": "19545664",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545664/HF7357900-E.jpg?v=638652170524400000"
+      }
+     ],
+     "itemId": "315650",
+     "name": "43",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 43",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 100"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "43"
+       ]
+      }
+     ],
+     "ean": "197594667839",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "43"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545665",
+       "cacheId": "19545665",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545665/HF7357900-A.jpg?v=638652170556100000"
+      },
+      {
+       "imageId": "19545666",
+       "cacheId": "19545666",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545666/HF7357900-B.jpg?v=638652170560500000"
+      },
+      {
+       "imageId": "19545667",
+       "cacheId": "19545667",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545667/HF7357900-C.jpg?v=638652170564100000"
+      },
+      {
+       "imageId": "19545668",
+       "cacheId": "19545668",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545668/HF7357900-D.jpg?v=638652170566830000"
+      },
+      {
+       "imageId": "19545669",
+       "cacheId": "19545669",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545669/HF7357900-E.jpg?v=638652170568700000"
+      }
+     ],
+     "itemId": "315651",
+     "name": "43,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 43,5",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 105"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "43,5"
+       ]
+      }
+     ],
+     "ean": "197594667334",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "43,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:35:14Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545670",
+       "cacheId": "19545670",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545670/HF7357900-A.jpg?v=638652170599370000"
+      },
+      {
+       "imageId": "19545671",
+       "cacheId": "19545671",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545671/HF7357900-B.jpg?v=638652170603030000"
+      },
+      {
+       "imageId": "19545672",
+       "cacheId": "19545672",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545672/HF7357900-C.jpg?v=638652170605370000"
+      },
+      {
+       "imageId": "19545673",
+       "cacheId": "19545673",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545673/HF7357900-D.jpg?v=638652170608500000"
+      },
+      {
+       "imageId": "19545674",
+       "cacheId": "19545674",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545674/HF7357900-E.jpg?v=638652170610300000"
+      }
+     ],
+     "itemId": "315652",
+     "name": "44",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 44",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 110"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "44"
+       ]
+      }
+     ],
+     "ean": "197594667389",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "44"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:30:41Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545675",
+       "cacheId": "19545675",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545675/HF7357900-A.jpg?v=638652170647000000"
+      },
+      {
+       "imageId": "19545676",
+       "cacheId": "19545676",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545676/HF7357900-B.jpg?v=638652170648870000"
+      },
+      {
+       "imageId": "19545677",
+       "cacheId": "19545677",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545677/HF7357900-C.jpg?v=638652170651070000"
+      },
+      {
+       "imageId": "19545678",
+       "cacheId": "19545678",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545678/HF7357900-D.jpg?v=638652170654100000"
+      },
+      {
+       "imageId": "19545679",
+       "cacheId": "19545679",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545679/HF7357900-E.jpg?v=638652170658200000"
+      }
+     ],
+     "itemId": "315653",
+     "name": "44,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 44,5",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 115"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "44,5"
+       ]
+      }
+     ],
+     "ean": "197594667532",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "44,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545680",
+       "cacheId": "19545680",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545680/HF7357900-A.jpg?v=638652170690170000"
+      },
+      {
+       "imageId": "19545681",
+       "cacheId": "19545681",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545681/HF7357900-B.jpg?v=638652170692030000"
+      },
+      {
+       "imageId": "19545682",
+       "cacheId": "19545682",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545682/HF7357900-C.jpg?v=638652170695000000"
+      },
+      {
+       "imageId": "19545683",
+       "cacheId": "19545683",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545683/HF7357900-D.jpg?v=638652170697100000"
+      },
+      {
+       "imageId": "19545684",
+       "cacheId": "19545684",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545684/HF7357900-E.jpg?v=638652170700700000"
+      }
+     ],
+     "itemId": "315654",
+     "name": "45",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 45",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 120"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "45"
+       ]
+      }
+     ],
+     "ean": "197594667266",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "45"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:35:14Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545685",
+       "cacheId": "19545685",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545685/HF7357900-A.jpg?v=638652170731300000"
+      },
+      {
+       "imageId": "19545686",
+       "cacheId": "19545686",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545686/HF7357900-B.jpg?v=638652170733900000"
+      },
+      {
+       "imageId": "19545687",
+       "cacheId": "19545687",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545687/HF7357900-C.jpg?v=638652170736400000"
+      },
+      {
+       "imageId": "19545688",
+       "cacheId": "19545688",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545688/HF7357900-D.jpg?v=638652170739500000"
+      },
+      {
+       "imageId": "19545689",
+       "cacheId": "19545689",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545689/HF7357900-E.jpg?v=638652170741070000"
+      }
+     ],
+     "itemId": "315655",
+     "name": "46",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 46",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 125"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "46"
+       ]
+      }
+     ],
+     "ean": "197594666993",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "46"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545690",
+       "cacheId": "19545690",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545690/HF7357900-A.jpg?v=638652170771600000"
+      },
+      {
+       "imageId": "19545691",
+       "cacheId": "19545691",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545691/HF7357900-B.jpg?v=638652170774100000"
+      },
+      {
+       "imageId": "19545692",
+       "cacheId": "19545692",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545692/HF7357900-C.jpg?v=638652170776730000"
+      },
+      {
+       "imageId": "19545693",
+       "cacheId": "19545693",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545693/HF7357900-D.jpg?v=638652170779770000"
+      },
+      {
+       "imageId": "19545694",
+       "cacheId": "19545694",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545694/HF7357900-E.jpg?v=638652170782270000"
+      }
+     ],
+     "itemId": "315656",
+     "name": "46,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 46,5",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 130"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "46,5"
+       ]
+      }
+     ],
+     "ean": "197594667778",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "46,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545695",
+       "cacheId": "19545695",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545695/HF7357900-A.jpg?v=638652170813600000"
+      },
+      {
+       "imageId": "19545696",
+       "cacheId": "19545696",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545696/HF7357900-B.jpg?v=638652170816600000"
+      },
+      {
+       "imageId": "19545697",
+       "cacheId": "19545697",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545697/HF7357900-C.jpg?v=638652170818770000"
+      },
+      {
+       "imageId": "19545698",
+       "cacheId": "19545698",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545698/HF7357900-D.jpg?v=638652170820500000"
+      },
+      {
+       "imageId": "19545699",
+       "cacheId": "19545699",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545699/HF7357900-E.jpg?v=638652170822670000"
+      }
+     ],
+     "itemId": "315657",
+     "name": "37,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 37,5",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 60"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "37,5"
+       ]
+      }
+     ],
+     "ean": "197594665866",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "37,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545700",
+       "cacheId": "19545700",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545700/HF7357900-A.jpg?v=638652170855030000"
+      },
+      {
+       "imageId": "19545701",
+       "cacheId": "19545701",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545701/HF7357900-B.jpg?v=638652170857530000"
+      },
+      {
+       "imageId": "19545702",
+       "cacheId": "19545702",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545702/HF7357900-C.jpg?v=638652170860400000"
+      },
+      {
+       "imageId": "19545703",
+       "cacheId": "19545703",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545703/HF7357900-D.jpg?v=638652170862600000"
+      },
+      {
+       "imageId": "19545704",
+       "cacheId": "19545704",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545704/HF7357900-E.jpg?v=638652170864770000"
+      }
+     ],
+     "itemId": "315658",
+     "name": "38",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 38",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 65"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "38"
+       ]
+      }
+     ],
+     "ean": "197594668973",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "38"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 10000,
+        "discountHighlights": [],
+        "Installments": [
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express à vista"
+         },
+         {
+          "Value": 173333,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 3 vezes sem juros"
+         },
+         {
+          "Value": 99666.47,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 597998.82,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 6 vezes com juros"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa à vista"
+         },
+         {
+          "Value": 173333,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 3 vezes sem juros"
+         },
+         {
+          "Value": 86666.5,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 6 vezes sem juros"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard à vista"
+         },
+         {
+          "Value": 173333,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 3 vezes sem juros"
+         },
+         {
+          "Value": 86666.5,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 6 vezes sem juros"
+         },
+         {
+          "Value": 57777.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 9 vezes sem juros"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa Electron",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Visa Electron à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Vale",
+          "PaymentSystemGroupName": "giftCardPaymentGroup",
+          "Name": "Vale à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal à vista"
+         },
+         {
+          "Value": 173333,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal 3 vezes sem juros"
+         },
+         {
+          "Value": 99666.47,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 597998.82,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal 6 vezes com juros"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja à vista"
+         },
+         {
+          "Value": 103999.8,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 5,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 5 vezes sem juros"
+         },
+         {
+          "Value": 86666.5,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 6 vezes sem juros"
+         },
+         {
+          "Value": 58465.22,
+          "InterestRate": 2.91,
+          "TotalValuePlusInterestRate": 701582.64,
+          "NumberOfInstallments": 12,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 12 vezes com juros"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Maestro",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Maestro à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard Debit",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Mastercard Debit à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoPro",
+          "PaymentSystemGroupName": "MercadoPagoProPaymentGroup",
+          "Name": "MercadoPagoPro à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoOff",
+          "PaymentSystemGroupName": "MercadoPagoOffPaymentGroup",
+          "Name": "MercadoPagoOff à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "GOcuotas",
+          "PaymentSystemGroupName": "GOcuotasPaymentGroup",
+          "Name": "GOcuotas à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Modo Payment",
+          "PaymentSystemGroupName": "Modo PaymentPaymentGroup",
+          "Name": "Modo Payment à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mercado Credito",
+          "PaymentSystemGroupName": "MercadoCreditoPaymentGroup",
+          "Name": "Mercado Credito à vista"
+         },
+         {
+          "Value": 519999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay à vista"
+         },
+         {
+          "Value": 173333,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 519999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 3 vezes sem juros"
+         },
+         {
+          "Value": 99666.47,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 597998.82,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 6 vezes com juros"
+         }
+        ],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545705",
+       "cacheId": "19545705",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545705/HF7357900-A.jpg?v=638652170896600000"
+      },
+      {
+       "imageId": "19545706",
+       "cacheId": "19545706",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545706/HF7357900-B.jpg?v=638652170899100000"
+      },
+      {
+       "imageId": "19545707",
+       "cacheId": "19545707",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545707/HF7357900-C.jpg?v=638652170902670000"
+      },
+      {
+       "imageId": "19545708",
+       "cacheId": "19545708",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545708/HF7357900-D.jpg?v=638652170905500000"
+      },
+      {
+       "imageId": "19545709",
+       "cacheId": "19545709",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545709/HF7357900-E.jpg?v=638652170907670000"
+      }
+     ],
+     "itemId": "315659",
+     "name": "39",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 39",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 70"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "39"
+       ]
+      }
+     ],
+     "ean": "197594667488",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "39"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:30:41Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545710",
+       "cacheId": "19545710",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545710/HF7357900-A.jpg?v=638652170938100000"
+      },
+      {
+       "imageId": "19545711",
+       "cacheId": "19545711",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545711/HF7357900-B.jpg?v=638652170940600000"
+      },
+      {
+       "imageId": "19545712",
+       "cacheId": "19545712",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545712/HF7357900-C.jpg?v=638652170943700000"
+      },
+      {
+       "imageId": "19545713",
+       "cacheId": "19545713",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545713/HF7357900-D.jpg?v=638652170945730000"
+      },
+      {
+       "imageId": "19545714",
+       "cacheId": "19545714",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545714/HF7357900-E.jpg?v=638652170947470000"
+      }
+     ],
+     "itemId": "315660",
+     "name": "39,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 39,5",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 75"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "39,5"
+       ]
+      }
+     ],
+     "ean": "197594666207",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "39,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545715",
+       "cacheId": "19545715",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545715/HF7357900-A.jpg?v=638652170977830000"
+      },
+      {
+       "imageId": "19545716",
+       "cacheId": "19545716",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545716/HF7357900-B.jpg?v=638652170980470000"
+      },
+      {
+       "imageId": "19545717",
+       "cacheId": "19545717",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545717/HF7357900-C.jpg?v=638652170982600000"
+      },
+      {
+       "imageId": "19545718",
+       "cacheId": "19545718",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545718/HF7357900-D.jpg?v=638652170984100000"
+      },
+      {
+       "imageId": "19545719",
+       "cacheId": "19545719",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545719/HF7357900-E.jpg?v=638652170986330000"
+      }
+     ],
+     "itemId": "315661",
+     "name": "40",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 40",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 80"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "40"
+       ]
+      }
+     ],
+     "ean": "197594668522",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "40"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545720",
+       "cacheId": "19545720",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545720/HF7357900-A.jpg?v=638652171017770000"
+      },
+      {
+       "imageId": "19545721",
+       "cacheId": "19545721",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545721/HF7357900-B.jpg?v=638652171019330000"
+      },
+      {
+       "imageId": "19545722",
+       "cacheId": "19545722",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545722/HF7357900-C.jpg?v=638652171022600000"
+      },
+      {
+       "imageId": "19545723",
+       "cacheId": "19545723",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545723/HF7357900-D.jpg?v=638652171026730000"
+      },
+      {
+       "imageId": "19545724",
+       "cacheId": "19545724",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545724/HF7357900-E.jpg?v=638652171028830000"
+      }
+     ],
+     "itemId": "315662",
+     "name": "41",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 41",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 85"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "41"
+       ]
+      }
+     ],
+     "ean": "197594667167",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "41"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19545725",
+       "cacheId": "19545725",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545725/HF7357900-A.jpg?v=638652171060170000"
+      },
+      {
+       "imageId": "19545726",
+       "cacheId": "19545726",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545726/HF7357900-B.jpg?v=638652171062900000"
+      },
+      {
+       "imageId": "19545727",
+       "cacheId": "19545727",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545727/HF7357900-C.jpg?v=638652171064930000"
+      },
+      {
+       "imageId": "19545728",
+       "cacheId": "19545728",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545728/HF7357900-D.jpg?v=638652171068600000"
+      },
+      {
+       "imageId": "19545729",
+       "cacheId": "19545729",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19545729/HF7357900-E.jpg?v=638652171070300000"
+      }
+     ],
+     "itemId": "315663",
+     "name": "41,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 41,5",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 90"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "41,5"
+       ]
+      }
+     ],
+     "ean": "197594669208",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "41,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 519999,
+        "ListPrice": 519999,
+        "spotPrice": 519999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 519999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "19614318",
+       "cacheId": "19614318",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19614318/HF7357900-A.jpg?v=638667620796230000"
+      },
+      {
+       "imageId": "19614319",
+       "cacheId": "19614319",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19614319/HF7357900-B.jpg?v=638667620798430000"
+      },
+      {
+       "imageId": "19614320",
+       "cacheId": "19614320",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19614320/HF7357900-C.jpg?v=638667620800300000"
+      },
+      {
+       "imageId": "19614321",
+       "cacheId": "19614321",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19614321/HF7357900-D.jpg?v=638667620804370000"
+      },
+      {
+       "imageId": "19614322",
+       "cacheId": "19614322",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/19614322/HF7357900-E.jpg?v=638667620806700000"
+      }
+     ],
+     "itemId": "315664",
+     "name": "42",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly 3 Hombre 42",
+     "complementName": "EF",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "HF7357900 - 95"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "42"
+       ]
+      }
+     ],
+     "ean": "197594665514",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "42"
+     ]
+    }
+   ],
+   "categoriesIds": [
+    "/1/46/47/",
+    "/1/46/",
+    "/1/"
+   ],
+   "releaseDate": 1729555200000,
+   "metaTagDescription": "",
+   "origin": "intelligent-search",
+   "productTitle": ""
+  },
+  {
+   "cacheId": "sp-36855",
+   "productId": "36855",
+   "description": "Material exterior: malla de alta resistencia Nike Flyknit.\r\nMaterial entresuela: Nike Air Zoom.\r\nMaterial de la suela: goma.\r\nTipo de ajuste: cordones.\r\nLogotipo de diseño circular en el medio y el Swoosh en zig-zag a lo largo del lateral.\r\nFabricado con al menos un 50 % de materiales reciclados.",
+   "productName": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+   "productReference": "DB0129001",
+   "linkText": "zapatillas-nike-running-air-zoom-alphafly-next-nature-unisex-db0129001",
+   "brand": "NIKE",
+   "brandId": 38,
+   "link": "/zapatillas-nike-running-air-zoom-alphafly-next-nature-unisex-db0129001/p",
+   "categories": [
+    "/Newsport/CALZADO/ZAPATILLAS/",
+    "/Newsport/CALZADO/",
+    "/Newsport/"
+   ],
+   "categoryId": "47",
+   "priceRange": {
+    "sellingPrice": {
+     "highPrice": 524999,
+     "lowPrice": 524999
+    },
+    "listPrice": {
+     "highPrice": 524999,
+     "lowPrice": 524999
+    }
+   },
+   "specificationGroups": [
+    {
+     "originalName": "Newsport/Templo",
+     "name": "Newsport/Templo",
+     "specifications": [
+      {
+       "originalName": "Deporte",
+       "name": "Deporte",
+       "values": [
+        "RUNNING"
+       ]
+      },
+      {
+       "originalName": "Silueta",
+       "name": "Silueta",
+       "values": [
+        "ZAPATILLAS"
+       ]
+      },
+      {
+       "originalName": "crossselling",
+       "name": "crossselling",
+       "values": [
+        "1105"
+       ]
+      },
+      {
+       "originalName": "Género",
+       "name": "Género",
+       "values": [
+        "UNISEX"
+       ]
+      },
+      {
+       "originalName": "Color",
+       "name": "Color",
+       "values": [
+        "GRIS"
+       ]
+      },
+      {
+       "originalName": "Codigo",
+       "name": "Codigo",
+       "values": [
+        "DB0129001"
+       ]
+      },
+      {
+       "originalName": "Sustentable",
+       "name": "Sustentable",
+       "values": [
+        "SUSTENTABLE"
+       ]
+      }
+     ]
+    },
+    {
+     "originalName": "allSpecifications",
+     "name": "allSpecifications",
+     "specifications": [
+      {
+       "originalName": "Deporte",
+       "name": "Deporte",
+       "values": [
+        "RUNNING"
+       ]
+      },
+      {
+       "originalName": "Silueta",
+       "name": "Silueta",
+       "values": [
+        "ZAPATILLAS"
+       ]
+      },
+      {
+       "originalName": "crossselling",
+       "name": "crossselling",
+       "values": [
+        "1105"
+       ]
+      },
+      {
+       "originalName": "Género",
+       "name": "Género",
+       "values": [
+        "UNISEX"
+       ]
+      },
+      {
+       "originalName": "Color",
+       "name": "Color",
+       "values": [
+        "GRIS"
+       ]
+      },
+      {
+       "originalName": "Codigo",
+       "name": "Codigo",
+       "values": [
+        "DB0129001"
+       ]
+      },
+      {
+       "originalName": "Sustentable",
+       "name": "Sustentable",
+       "values": [
+        "SUSTENTABLE"
+       ]
+      },
+      {
+       "originalName": "Talle",
+       "name": "Talle",
+       "values": [
+        "37",
+        "38"
+       ]
+      },
+      {
+       "originalName": "sellerId",
+       "name": "sellerId",
+       "values": [
+        "1"
+       ]
+      }
+     ]
+    }
+   ],
+   "skuSpecifications": [
+    {
+     "field": {
+      "name": "Talle",
+      "originalName": "Talle"
+     },
+     "values": [
+      {
+       "name": "37",
+       "originalName": "37"
+      },
+      {
+       "name": "38",
+       "originalName": "38"
+      }
+     ]
+    }
+   ],
+   "productClusters": [
+    {
+     "id": "146",
+     "name": "Lepra"
+    },
+    {
+     "id": "147",
+     "name": "New Products"
+    },
+    {
+     "id": "205",
+     "name": "Test, sale bien?"
+    },
+    {
+     "id": "252",
+     "name": "Catalogo completo"
+    },
+    {
+     "id": "303",
+     "name": "SUSTENTABLE"
+    },
+    {
+     "id": "306",
+     "name": "REBAJAS NIKE"
+    },
+    {
+     "id": "541",
+     "name": "SAFARI GLAM"
+    },
+    {
+     "id": "715",
+     "name": "Todos los productos"
+    },
+    {
+     "id": "1129",
+     "name": "Catálogo Nike"
+    }
+   ],
+   "clusterHighlights": [
+    {
+     "id": "306",
+     "name": "REBAJAS NIKE"
+    }
+   ],
+   "properties": [
+    {
+     "name": "Deporte",
+     "originalName": "Deporte",
+     "values": [
+      "RUNNING"
+     ]
+    },
+    {
+     "name": "Silueta",
+     "originalName": "Silueta",
+     "values": [
+      "ZAPATILLAS"
+     ]
+    },
+    {
+     "name": "crossselling",
+     "originalName": "crossselling",
+     "values": [
+      "1105"
+     ]
+    },
+    {
+     "name": "Género",
+     "originalName": "Género",
+     "values": [
+      "UNISEX"
+     ]
+    },
+    {
+     "name": "Color",
+     "originalName": "Color",
+     "values": [
+      "GRIS"
+     ]
+    },
+    {
+     "name": "Codigo",
+     "originalName": "Codigo",
+     "values": [
+      "DB0129001"
+     ]
+    },
+    {
+     "name": "Sustentable",
+     "originalName": "Sustentable",
+     "values": [
+      "SUSTENTABLE"
+     ]
+    },
+    {
+     "name": "Talle",
+     "originalName": "Talle",
+     "values": [
+      "37",
+      "38"
+     ]
+    },
+    {
+     "name": "sellerId",
+     "originalName": "sellerId",
+     "values": [
+      "1"
+     ]
+    }
+   ],
+   "items": [
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "18557538",
+       "cacheId": "18557538",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18557538/DB0129001-A.jpg?v=638415329010700000"
+      },
+      {
+       "imageId": "18557539",
+       "cacheId": "18557539",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18557539/DB0129001-B.jpg?v=638415329013500000"
+      },
+      {
+       "imageId": "18557540",
+       "cacheId": "18557540",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18557540/DB0129001-C.jpg?v=638415329016630000"
+      },
+      {
+       "imageId": "18557541",
+       "cacheId": "18557541",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18557541/DB0129001-D.jpg?v=638415329018430000"
+      },
+      {
+       "imageId": "18557542",
+       "cacheId": "18557542",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18557542/DB0129001-E.jpg?v=638415329020930000"
+      }
+     ],
+     "itemId": "212715",
+     "name": "36,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 36,5",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 50"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "36,5"
+       ]
+      }
+     ],
+     "ean": "195866311442",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "36,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 10000,
+        "discountHighlights": [],
+        "Installments": [
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 3 vezes sem juros"
+         },
+         {
+          "Value": 100624.8,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 603748.8,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 6 vezes com juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 3 vezes sem juros"
+         },
+         {
+          "Value": 87499.83,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 6 vezes sem juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 3 vezes sem juros"
+         },
+         {
+          "Value": 87499.83,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 6 vezes sem juros"
+         },
+         {
+          "Value": 58333.22,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 9 vezes sem juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa Electron",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Visa Electron à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Vale",
+          "PaymentSystemGroupName": "giftCardPaymentGroup",
+          "Name": "Vale à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal 3 vezes sem juros"
+         },
+         {
+          "Value": 100624.8,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 603748.8,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal 6 vezes com juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja à vista"
+         },
+         {
+          "Value": 104999.8,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 5,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 5 vezes sem juros"
+         },
+         {
+          "Value": 87499.83,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 6 vezes sem juros"
+         },
+         {
+          "Value": 59027.38,
+          "InterestRate": 2.91,
+          "TotalValuePlusInterestRate": 708328.56,
+          "NumberOfInstallments": 12,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 12 vezes com juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Maestro",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Maestro à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard Debit",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Mastercard Debit à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoPro",
+          "PaymentSystemGroupName": "MercadoPagoProPaymentGroup",
+          "Name": "MercadoPagoPro à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoOff",
+          "PaymentSystemGroupName": "MercadoPagoOffPaymentGroup",
+          "Name": "MercadoPagoOff à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "GOcuotas",
+          "PaymentSystemGroupName": "GOcuotasPaymentGroup",
+          "Name": "GOcuotas à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Modo Payment",
+          "PaymentSystemGroupName": "Modo PaymentPaymentGroup",
+          "Name": "Modo Payment à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mercado Credito",
+          "PaymentSystemGroupName": "MercadoCreditoPaymentGroup",
+          "Name": "Mercado Credito à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 3 vezes sem juros"
+         },
+         {
+          "Value": 100624.8,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 603748.8,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 6 vezes com juros"
+         }
+        ],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "17919240",
+       "cacheId": "17919240",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17919240/DB0129001-A.jpg?v=638376762504370000"
+      },
+      {
+       "imageId": "17919241",
+       "cacheId": "17919241",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17919241/DB0129001-B.jpg?v=638376762507400000"
+      },
+      {
+       "imageId": "17919242",
+       "cacheId": "17919242",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17919242/DB0129001-C.jpg?v=638376762509430000"
+      },
+      {
+       "imageId": "17919243",
+       "cacheId": "17919243",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17919243/DB0129001-D.jpg?v=638376762512900000"
+      },
+      {
+       "imageId": "17919244",
+       "cacheId": "17919244",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17919244/DB0129001-E.jpg?v=638376762517600000"
+      }
+     ],
+     "itemId": "212716",
+     "name": "37",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 37",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 55"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "37"
+       ]
+      }
+     ],
+     "ean": "195866311459",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "37"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "16490691",
+       "cacheId": "16490691",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490691/DB0129001-A.jpg?v=638272960856300000"
+      },
+      {
+       "imageId": "16490692",
+       "cacheId": "16490692",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490692/DB0129001-B.jpg?v=638272960858800000"
+      },
+      {
+       "imageId": "16490693",
+       "cacheId": "16490693",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490693/DB0129001-C.jpg?v=638272960862070000"
+      },
+      {
+       "imageId": "16490694",
+       "cacheId": "16490694",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490694/DB0129001-D.jpg?v=638272960864870000"
+      },
+      {
+       "imageId": "16490695",
+       "cacheId": "16490695",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490695/DB0129001-E.jpg?v=638272960867670000"
+      }
+     ],
+     "itemId": "212717",
+     "name": "37,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 37,5",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 60"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "37,5"
+       ]
+      }
+     ],
+     "ean": "195866311466",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "37,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 10000,
+        "discountHighlights": [],
+        "Installments": [
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 3 vezes sem juros"
+         },
+         {
+          "Value": 100624.8,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 603748.8,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 6 vezes com juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 3 vezes sem juros"
+         },
+         {
+          "Value": 87499.83,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 6 vezes sem juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 3 vezes sem juros"
+         },
+         {
+          "Value": 87499.83,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 6 vezes sem juros"
+         },
+         {
+          "Value": 58333.22,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 9 vezes sem juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa Electron",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Visa Electron à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Vale",
+          "PaymentSystemGroupName": "giftCardPaymentGroup",
+          "Name": "Vale à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal 3 vezes sem juros"
+         },
+         {
+          "Value": 100624.8,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 603748.8,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Cabal",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Cabal 6 vezes com juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja à vista"
+         },
+         {
+          "Value": 104999.8,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 5,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 5 vezes sem juros"
+         },
+         {
+          "Value": 87499.83,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 6 vezes sem juros"
+         },
+         {
+          "Value": 59027.38,
+          "InterestRate": 2.91,
+          "TotalValuePlusInterestRate": 708328.56,
+          "NumberOfInstallments": 12,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 12 vezes com juros"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Maestro",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Maestro à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard Debit",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Mastercard Debit à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoPro",
+          "PaymentSystemGroupName": "MercadoPagoProPaymentGroup",
+          "Name": "MercadoPagoPro à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoOff",
+          "PaymentSystemGroupName": "MercadoPagoOffPaymentGroup",
+          "Name": "MercadoPagoOff à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "GOcuotas",
+          "PaymentSystemGroupName": "GOcuotasPaymentGroup",
+          "Name": "GOcuotas à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Modo Payment",
+          "PaymentSystemGroupName": "Modo PaymentPaymentGroup",
+          "Name": "Modo Payment à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mercado Credito",
+          "PaymentSystemGroupName": "MercadoCreditoPaymentGroup",
+          "Name": "Mercado Credito à vista"
+         },
+         {
+          "Value": 524999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay à vista"
+         },
+         {
+          "Value": 174999.66,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 524999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 3 vezes sem juros"
+         },
+         {
+          "Value": 100624.8,
+          "InterestRate": 2.5,
+          "TotalValuePlusInterestRate": 603748.8,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 6 vezes com juros"
+         }
+        ],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "18409940",
+       "cacheId": "18409940",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18409940/DB0129001-A.jpg?v=638396342542270000"
+      },
+      {
+       "imageId": "18409949",
+       "cacheId": "18409949",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18409949/DB0129001-B.jpg?v=638396342545530000"
+      },
+      {
+       "imageId": "18409955",
+       "cacheId": "18409955",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18409955/DB0129001-C.jpg?v=638396342549170000"
+      },
+      {
+       "imageId": "18409958",
+       "cacheId": "18409958",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18409958/DB0129001-D.jpg?v=638396342551200000"
+      },
+      {
+       "imageId": "18409959",
+       "cacheId": "18409959",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18409959/DB0129001-E.jpg?v=638396342553600000"
+      }
+     ],
+     "itemId": "212718",
+     "name": "38",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 38",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 65"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "38"
+       ]
+      }
+     ],
+     "ean": "195866311473",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "38"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "16490711",
+       "cacheId": "16490711",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490711/DB0129001-A.jpg?v=638272960956000000"
+      },
+      {
+       "imageId": "16490712",
+       "cacheId": "16490712",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490712/DB0129001-B.jpg?v=638272960958500000"
+      },
+      {
+       "imageId": "16490713",
+       "cacheId": "16490713",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490713/DB0129001-C.jpg?v=638272960960970000"
+      },
+      {
+       "imageId": "16490714",
+       "cacheId": "16490714",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490714/DB0129001-D.jpg?v=638272960963730000"
+      },
+      {
+       "imageId": "16490715",
+       "cacheId": "16490715",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490715/DB0129001-E.jpg?v=638272960966030000"
+      }
+     ],
+     "itemId": "212719",
+     "name": "40",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 40",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 80"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "40"
+       ]
+      }
+     ],
+     "ean": "195866311503",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "40"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "16490722",
+       "cacheId": "16490722",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490722/DB0129001-A.jpg?v=638272961003830000"
+      },
+      {
+       "imageId": "16490724",
+       "cacheId": "16490724",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490724/DB0129001-B.jpg?v=638272961006200000"
+      },
+      {
+       "imageId": "16490727",
+       "cacheId": "16490727",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490727/DB0129001-C.jpg?v=638272961008900000"
+      },
+      {
+       "imageId": "16490729",
+       "cacheId": "16490729",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490729/DB0129001-D.jpg?v=638272961011800000"
+      },
+      {
+       "imageId": "16490730",
+       "cacheId": "16490730",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490730/DB0129001-E.jpg?v=638272961013670000"
+      }
+     ],
+     "itemId": "212720",
+     "name": "41,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 41,5",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 90"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "41,5"
+       ]
+      }
+     ],
+     "ean": "195866311527",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "41,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "16490731",
+       "cacheId": "16490731",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490731/DB0129001-A.jpg?v=638272961053370000"
+      },
+      {
+       "imageId": "16490732",
+       "cacheId": "16490732",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490732/DB0129001-B.jpg?v=638272961055900000"
+      },
+      {
+       "imageId": "16490733",
+       "cacheId": "16490733",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490733/DB0129001-C.jpg?v=638272961058230000"
+      },
+      {
+       "imageId": "16490736",
+       "cacheId": "16490736",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490736/DB0129001-D.jpg?v=638272961060430000"
+      },
+      {
+       "imageId": "16490739",
+       "cacheId": "16490739",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490739/DB0129001-E.jpg?v=638272961062470000"
+      }
+     ],
+     "itemId": "212721",
+     "name": "42",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 42",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 95"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "42"
+       ]
+      }
+     ],
+     "ean": "195866311534",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "42"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:32:39Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "16490746",
+       "cacheId": "16490746",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490746/DB0129001-A.jpg?v=638272961100570000"
+      },
+      {
+       "imageId": "16490747",
+       "cacheId": "16490747",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490747/DB0129001-B.jpg?v=638272961103000000"
+      },
+      {
+       "imageId": "16490748",
+       "cacheId": "16490748",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490748/DB0129001-C.jpg?v=638272961106430000"
+      },
+      {
+       "imageId": "16490749",
+       "cacheId": "16490749",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490749/DB0129001-D.jpg?v=638272961108930000"
+      },
+      {
+       "imageId": "16490750",
+       "cacheId": "16490750",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490750/DB0129001-E.jpg?v=638272961111600000"
+      }
+     ],
+     "itemId": "212722",
+     "name": "43",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 43",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 100"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "43"
+       ]
+      }
+     ],
+     "ean": "195866311541",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "43"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "16490761",
+       "cacheId": "16490761",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490761/DB0129001-A.jpg?v=638272961150170000"
+      },
+      {
+       "imageId": "16490762",
+       "cacheId": "16490762",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490762/DB0129001-B.jpg?v=638272961152500000"
+      },
+      {
+       "imageId": "16490763",
+       "cacheId": "16490763",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490763/DB0129001-C.jpg?v=638272961155170000"
+      },
+      {
+       "imageId": "16490764",
+       "cacheId": "16490764",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490764/DB0129001-D.jpg?v=638272961157500000"
+      },
+      {
+       "imageId": "16490765",
+       "cacheId": "16490765",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490765/DB0129001-E.jpg?v=638272961159700000"
+      }
+     ],
+     "itemId": "212723",
+     "name": "43,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 43,5",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 105"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "43,5"
+       ]
+      }
+     ],
+     "ean": "195866311558",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "43,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:32:39Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "18566364",
+       "cacheId": "18566364",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18566364/DB0129001-A.jpg?v=638416672635170000"
+      },
+      {
+       "imageId": "18566366",
+       "cacheId": "18566366",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18566366/DB0129001-B.jpg?v=638416672637630000"
+      },
+      {
+       "imageId": "18566367",
+       "cacheId": "18566367",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18566367/DB0129001-C.jpg?v=638416672640470000"
+      },
+      {
+       "imageId": "18566369",
+       "cacheId": "18566369",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18566369/DB0129001-D.jpg?v=638416672643900000"
+      },
+      {
+       "imageId": "18566371",
+       "cacheId": "18566371",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18566371/DB0129001-E.jpg?v=638416672646400000"
+      }
+     ],
+     "itemId": "212724",
+     "name": "44",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 44",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 110"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "44"
+       ]
+      }
+     ],
+     "ean": "195866311565",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "44"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "18974919",
+       "cacheId": "18974919",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18974919/DB0129001-A.jpg?v=638507694192830000"
+      },
+      {
+       "imageId": "18974924",
+       "cacheId": "18974924",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18974924/DB0129001-B.jpg?v=638507694195330000"
+      },
+      {
+       "imageId": "18974926",
+       "cacheId": "18974926",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18974926/DB0129001-C.jpg?v=638507694197370000"
+      },
+      {
+       "imageId": "18974929",
+       "cacheId": "18974929",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18974929/DB0129001-D.jpg?v=638507694198770000"
+      },
+      {
+       "imageId": "18974932",
+       "cacheId": "18974932",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/18974932/DB0129001-E.jpg?v=638507694200330000"
+      }
+     ],
+     "itemId": "212725",
+     "name": "44,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 44,5",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 115"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "44,5"
+       ]
+      }
+     ],
+     "ean": "195866311572",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "44,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "17303657",
+       "cacheId": "17303657",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17303657/DB0129001-A.jpg?v=638339275696800000"
+      },
+      {
+       "imageId": "17303661",
+       "cacheId": "17303661",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17303661/DB0129001-B.jpg?v=638339275700400000"
+      },
+      {
+       "imageId": "17303662",
+       "cacheId": "17303662",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17303662/DB0129001-C.jpg?v=638339275702400000"
+      },
+      {
+       "imageId": "17303665",
+       "cacheId": "17303665",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17303665/DB0129001-D.jpg?v=638339275705530000"
+      },
+      {
+       "imageId": "17303668",
+       "cacheId": "17303668",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/17303668/DB0129001-E.jpg?v=638339275707400000"
+      }
+     ],
+     "itemId": "212726",
+     "name": "45",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 45",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 120"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "45"
+       ]
+      }
+     ],
+     "ean": "195866311589",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "45"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "16490826",
+       "cacheId": "16490826",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490826/DB0129001-A.jpg?v=638272961396200000"
+      },
+      {
+       "imageId": "16490827",
+       "cacheId": "16490827",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490827/DB0129001-B.jpg?v=638272961399570000"
+      },
+      {
+       "imageId": "16490828",
+       "cacheId": "16490828",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490828/DB0129001-C.jpg?v=638272961402030000"
+      },
+      {
+       "imageId": "16490829",
+       "cacheId": "16490829",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490829/DB0129001-D.jpg?v=638272961404200000"
+      },
+      {
+       "imageId": "16490830",
+       "cacheId": "16490830",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490830/DB0129001-E.jpg?v=638272961407900000"
+      }
+     ],
+     "itemId": "212727",
+     "name": "46,5",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 46,5",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 130"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "46,5"
+       ]
+      }
+     ],
+     "ean": "195866396135",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "46,5"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Newsport",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 524999,
+        "ListPrice": 524999,
+        "spotPrice": 524999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 524999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:36:07Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "16490811",
+       "cacheId": "16490811",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490811/DB0129001-A.jpg?v=638272961349200000"
+      },
+      {
+       "imageId": "16490812",
+       "cacheId": "16490812",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490812/DB0129001-B.jpg?v=638272961352100000"
+      },
+      {
+       "imageId": "16490813",
+       "cacheId": "16490813",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490813/DB0129001-C.jpg?v=638272961354300000"
+      },
+      {
+       "imageId": "16490814",
+       "cacheId": "16490814",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490814/DB0129001-D.jpg?v=638272961357100000"
+      },
+      {
+       "imageId": "16490815",
+       "cacheId": "16490815",
+       "imageTag": "",
+       "imageLabel": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageText": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex",
+       "imageUrl": "https://newsport.vtexassets.com/arquivos/ids/16490815/DB0129001-E.jpg?v=638272961359130000"
+      }
+     ],
+     "itemId": "213703",
+     "name": "46",
+     "nameComplete": "Zapatillas Nike Running Air Zoom Alphafly Next Nature Unisex 46",
+     "complementName": "ZAPATILLAS NIKE RUNNING AIR ZOOM",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "DB0129001 - 125"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "Talle",
+       "values": [
+        "46"
+       ]
+      }
+     ],
+     "ean": "195866396128",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "Talle": [
+      "46"
+     ]
+    }
+   ],
+   "categoriesIds": [
+    "/1/46/47/",
+    "/1/46/",
+    "/1/"
+   ],
+   "releaseDate": 1684108800000,
+   "metaTagDescription": "",
+   "origin": "intelligent-search",
+   "productTitle": ""
+  }
+ ],
+ "recordsFiltered": 2,
+ "correction": {
+  "misspelled": false
+ },
+ "fuzzy": "0",
+ "operator": "and",
+ "translated": false,
+ "pagination": {
+  "count": 1,
+  "current": {
+   "index": 1,
+   "proxyUrl": "search/trade-policy/1?an=newsport&query=alphafly&count=50&page=1&locale=es-AR&hide-unavailable-items=false&operator=and&fuzzy=0"
+  },
+  "before": [],
+  "after": [],
+  "perPage": 50,
+  "next": {
+   "index": 0
+  },
+  "previous": {
+   "index": 0
+  },
+  "first": {
+   "index": 0
+  },
+  "last": {
+   "index": 0
+  }
+ },
+ "options": {
+  "sorts": [],
+  "counts": [],
+  "deliveryPromisesEnabled": false,
+  "dpStatus": "not_requested"
+ },
+ "searchId": "7594ea6d84884ce29f9659c9c2580997"
+}

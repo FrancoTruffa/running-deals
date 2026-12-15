@@ -1,0 +1,6156 @@
+{
+ "products": [
+  {
+   "cacheId": "sp-16417",
+   "productId": "16417",
+   "description": "<p><b></b></p><br><p>Perfeccionados para la velocidad de un maratón, los Alphafly 3 te ayudan a ir más allá de lo que creías posible. Tres tecnologías innovadoras impulsan tu carrera: una dosis doble de unidades Air Zoom te ayuda a lanzarte a tu siguiente etapa",
+   "productName": "Nike Alphafly 3",
+   "productReference": "FD8311-800",
+   "linkText": "nike-alphafly-3-fd8311-800",
+   "brand": "Nike",
+   "brandId": 2000001,
+   "link": "/nike-alphafly-3-fd8311-800/p",
+   "categories": [
+    "/nike/Hombre/Calzado/",
+    "/nike/Hombre/",
+    "/nike/"
+   ],
+   "categoryId": "49",
+   "priceRange": {
+    "sellingPrice": {
+     "highPrice": 529999,
+     "lowPrice": 529999
+    },
+    "listPrice": {
+     "highPrice": 529999,
+     "lowPrice": 529999
+    }
+   },
+   "specificationGroups": [
+    {
+     "originalName": "Especificaciones",
+     "name": "Especificaciones",
+     "specifications": [
+      {
+       "originalName": "mensaje_Shlef_Product_Mobile",
+       "name": "mensaje_Shlef_Product_Mobile",
+       "values": [
+        "SALE"
+       ]
+      },
+      {
+       "originalName": "pdp_message",
+       "name": "pdp_message",
+       "values": [
+        "cuotas12"
+       ]
+      },
+      {
+       "originalName": "cuotas",
+       "name": "cuotas",
+       "values": [
+        "6"
+       ]
+      },
+      {
+       "originalName": "mensaje_Shlef_Product",
+       "name": "mensaje_Shlef_Product",
+       "values": [
+        "SALE"
+       ]
+      },
+      {
+       "originalName": "Superficie",
+       "name": "Superficie",
+       "values": [
+        "Asfalto"
+       ]
+      },
+      {
+       "originalName": "Color PDP",
+       "name": "Color PDP",
+       "values": [
+        "Naranja láser/Limón pulso/Hielo volt/Explosión índigo"
+       ]
+      },
+      {
+       "originalName": "Disciplina Extendida",
+       "name": "Disciplina Extendida",
+       "values": [
+        "Running"
+       ]
+      },
+      {
+       "originalName": "Altura de Bota",
+       "name": "Altura de Bota",
+       "values": [
+        "Baja"
+       ]
+      },
+      {
+       "originalName": "SALE",
+       "name": "SALE",
+       "values": [
+        "30% - 40%"
+       ]
+      },
+      {
+       "originalName": "Categorías",
+       "name": "Categorías",
+       "values": [
+        "Calzado"
+       ]
+      },
+      {
+       "originalName": "Descripción Larga",
+       "name": "Descripción Larga",
+       "values": [
+        "<p><b></b></p><br><p>Perfeccionados para la velocidad de un maratón, los Alphafly 3 te ayudan a ir más allá de lo que creías posible. Tres tecnologías innovadoras impulsan tu carrera: una dosis doble de unidades Air Zoom te ayuda a lanzarte a tu siguiente etapa"
+       ]
+      },
+      {
+       "originalName": "Tipo de producto",
+       "name": "Tipo de producto",
+       "values": [
+        "Calzado"
+       ]
+      },
+      {
+       "originalName": "Género",
+       "name": "Género",
+       "values": [
+        "Hombre"
+       ]
+      },
+      {
+       "originalName": "Colecciones",
+       "name": "Colecciones",
+       "values": [
+        "Running"
+       ]
+      },
+      {
+       "originalName": "Marca",
+       "name": "Marca",
+       "values": [
+        "Nike"
+       ]
+      },
+      {
+       "originalName": "Icono",
+       "name": "Icono",
+       "values": [
+        "Alphafly"
+       ]
+      },
+      {
+       "originalName": "guiadetalles",
+       "name": "guiadetalles",
+       "values": [
+        "calzado-hombre"
+       ]
+      },
+      {
+       "originalName": "Tecnología",
+       "name": "Tecnología",
+       "values": [
+        "Flyknit",
+        "ZoomX",
+        "Zoom Air"
+       ]
+      },
+      {
+       "originalName": "Origen del producto",
+       "name": "Origen del producto",
+       "values": [
+        "Importado"
+       ]
+      }
+     ]
+    },
+    {
+     "originalName": "allSpecifications",
+     "name": "allSpecifications",
+     "specifications": [
+      {
+       "originalName": "mensaje_Shlef_Product_Mobile",
+       "name": "mensaje_Shlef_Product_Mobile",
+       "values": [
+        "SALE"
+       ]
+      },
+      {
+       "originalName": "pdp_message",
+       "name": "pdp_message",
+       "values": [
+        "cuotas12"
+       ]
+      },
+      {
+       "originalName": "cuotas",
+       "name": "cuotas",
+       "values": [
+        "6"
+       ]
+      },
+      {
+       "originalName": "mensaje_Shlef_Product",
+       "name": "mensaje_Shlef_Product",
+       "values": [
+        "SALE"
+       ]
+      },
+      {
+       "originalName": "Superficie",
+       "name": "Superficie",
+       "values": [
+        "Asfalto"
+       ]
+      },
+      {
+       "originalName": "Color PDP",
+       "name": "Color PDP",
+       "values": [
+        "Naranja láser/Limón pulso/Hielo volt/Explosión índigo"
+       ]
+      },
+      {
+       "originalName": "Disciplina Extendida",
+       "name": "Disciplina Extendida",
+       "values": [
+        "Running"
+       ]
+      },
+      {
+       "originalName": "Altura de Bota",
+       "name": "Altura de Bota",
+       "values": [
+        "Baja"
+       ]
+      },
+      {
+       "originalName": "SALE",
+       "name": "SALE",
+       "values": [
+        "30% - 40%"
+       ]
+      },
+      {
+       "originalName": "Categorías",
+       "name": "Categorías",
+       "values": [
+        "Calzado"
+       ]
+      },
+      {
+       "originalName": "Descripción Larga",
+       "name": "Descripción Larga",
+       "values": [
+        "<p><b></b></p><br><p>Perfeccionados para la velocidad de un maratón, los Alphafly 3 te ayudan a ir más allá de lo que creías posible. Tres tecnologías innovadoras impulsan tu carrera: una dosis doble de unidades Air Zoom te ayuda a lanzarte a tu siguiente etapa"
+       ]
+      },
+      {
+       "originalName": "Tipo de producto",
+       "name": "Tipo de producto",
+       "values": [
+        "Calzado"
+       ]
+      },
+      {
+       "originalName": "Género",
+       "name": "Género",
+       "values": [
+        "Hombre"
+       ]
+      },
+      {
+       "originalName": "Colecciones",
+       "name": "Colecciones",
+       "values": [
+        "Running"
+       ]
+      },
+      {
+       "originalName": "Marca",
+       "name": "Marca",
+       "values": [
+        "Nike"
+       ]
+      },
+      {
+       "originalName": "Icono",
+       "name": "Icono",
+       "values": [
+        "Alphafly"
+       ]
+      },
+      {
+       "originalName": "guiadetalles",
+       "name": "guiadetalles",
+       "values": [
+        "calzado-hombre"
+       ]
+      },
+      {
+       "originalName": "Tecnología",
+       "name": "Tecnología",
+       "values": [
+        "Flyknit",
+        "ZoomX",
+        "Zoom Air"
+       ]
+      },
+      {
+       "originalName": "Origen del producto",
+       "name": "Origen del producto",
+       "values": [
+        "Importado"
+       ]
+      },
+      {
+       "originalName": "talle",
+       "name": "talle",
+       "values": [
+        "8.5",
+        "9.5",
+        "11"
+       ]
+      },
+      {
+       "originalName": "color",
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      },
+      {
+       "originalName": "sellerId",
+       "name": "sellerId",
+       "values": [
+        "1"
+       ]
+      }
+     ]
+    }
+   ],
+   "skuSpecifications": [
+    {
+     "field": {
+      "name": "talle",
+      "originalName": "talle"
+     },
+     "values": [
+      {
+       "name": "8.5",
+       "originalName": "8.5"
+      },
+      {
+       "name": "9.5",
+       "originalName": "9.5"
+      },
+      {
+       "name": "11",
+       "originalName": "11"
+      }
+     ]
+    },
+    {
+     "field": {
+      "name": "color",
+      "originalName": "color"
+     },
+     "values": [
+      {
+       "name": "Naranja",
+       "originalName": "Naranja"
+      }
+     ]
+    }
+   ],
+   "productClusters": [
+    {
+     "id": "147",
+     "name": "all-products"
+    },
+    {
+     "id": "193",
+     "name": "Oportunidades"
+    },
+    {
+     "id": "194",
+     "name": "Sale"
+    },
+    {
+     "id": "287",
+     "name": "35 % OFF"
+    },
+    {
+     "id": "316",
+     "name": "Carreras de Competencia"
+    },
+    {
+     "id": "472",
+     "name": "Running Footwear"
+    }
+   ],
+   "clusterHighlights": [],
+   "properties": [
+    {
+     "name": "mensaje_Shlef_Product_Mobile",
+     "originalName": "mensaje_Shlef_Product_Mobile",
+     "values": [
+      "SALE"
+     ]
+    },
+    {
+     "name": "pdp_message",
+     "originalName": "pdp_message",
+     "values": [
+      "cuotas12"
+     ]
+    },
+    {
+     "name": "cuotas",
+     "originalName": "cuotas",
+     "values": [
+      "6"
+     ]
+    },
+    {
+     "name": "mensaje_Shlef_Product",
+     "originalName": "mensaje_Shlef_Product",
+     "values": [
+      "SALE"
+     ]
+    },
+    {
+     "name": "Superficie",
+     "originalName": "Superficie",
+     "values": [
+      "Asfalto"
+     ]
+    },
+    {
+     "name": "Color PDP",
+     "originalName": "Color PDP",
+     "values": [
+      "Naranja láser/Limón pulso/Hielo volt/Explosión índigo"
+     ]
+    },
+    {
+     "name": "Disciplina Extendida",
+     "originalName": "Disciplina Extendida",
+     "values": [
+      "Running"
+     ]
+    },
+    {
+     "name": "Altura de Bota",
+     "originalName": "Altura de Bota",
+     "values": [
+      "Baja"
+     ]
+    },
+    {
+     "name": "SALE",
+     "originalName": "SALE",
+     "values": [
+      "30% - 40%"
+     ]
+    },
+    {
+     "name": "Categorías",
+     "originalName": "Categorías",
+     "values": [
+      "Calzado"
+     ]
+    },
+    {
+     "name": "Descripción Larga",
+     "originalName": "Descripción Larga",
+     "values": [
+      "<p><b></b></p><br><p>Perfeccionados para la velocidad de un maratón, los Alphafly 3 te ayudan a ir más allá de lo que creías posible. Tres tecnologías innovadoras impulsan tu carrera: una dosis doble de unidades Air Zoom te ayuda a lanzarte a tu siguiente etapa"
+     ]
+    },
+    {
+     "name": "Tipo de producto",
+     "originalName": "Tipo de producto",
+     "values": [
+      "Calzado"
+     ]
+    },
+    {
+     "name": "Género",
+     "originalName": "Género",
+     "values": [
+      "Hombre"
+     ]
+    },
+    {
+     "name": "Colecciones",
+     "originalName": "Colecciones",
+     "values": [
+      "Running"
+     ]
+    },
+    {
+     "name": "Marca",
+     "originalName": "Marca",
+     "values": [
+      "Nike"
+     ]
+    },
+    {
+     "name": "Icono",
+     "originalName": "Icono",
+     "values": [
+      "Alphafly"
+     ]
+    },
+    {
+     "name": "guiadetalles",
+     "originalName": "guiadetalles",
+     "values": [
+      "calzado-hombre"
+     ]
+    },
+    {
+     "name": "Tecnología",
+     "originalName": "Tecnología",
+     "values": [
+      "Flyknit",
+      "ZoomX",
+      "Zoom Air"
+     ]
+    },
+    {
+     "name": "Origen del producto",
+     "originalName": "Origen del producto",
+     "values": [
+      "Importado"
+     ]
+    },
+    {
+     "name": "talle",
+     "originalName": "talle",
+     "values": [
+      "8.5",
+      "9.5",
+      "11"
+     ]
+    },
+    {
+     "name": "color",
+     "originalName": "color",
+     "values": [
+      "Naranja"
+     ]
+    },
+    {
+     "name": "sellerId",
+     "originalName": "sellerId",
+     "values": [
+      "1"
+     ]
+    }
+   ],
+   "items": [
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:03Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1771165",
+       "cacheId": "1771165",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1771165/FD8311-800_A_PREM.jpg?v=639130774786500000"
+      },
+      {
+       "imageId": "1771839",
+       "cacheId": "1771839",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1771839/FD8311-800_B_PREM.jpg?v=639130776691630000"
+      },
+      {
+       "imageId": "1772513",
+       "cacheId": "1772513",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1772513/FD8311-800_C_PREM.jpg?v=639130787551030000"
+      },
+      {
+       "imageId": "1773177",
+       "cacheId": "1773177",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1773177/FD8311-800_D_PREM.jpg?v=639130789747730000"
+      },
+      {
+       "imageId": "1773837",
+       "cacheId": "1773837",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1773837/FD8311-800_E_PREM.jpg?v=639130792546470000"
+      },
+      {
+       "imageId": "1774423",
+       "cacheId": "1774423",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1774423/FD8311-800_F_PREM.jpg?v=639130795371470000"
+      },
+      {
+       "imageId": "1775397",
+       "cacheId": "1775397",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1775397/FD8311-800_G_PREM.jpg?v=639264833267100000"
+      },
+      {
+       "imageId": "1775845",
+       "cacheId": "1775845",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1775845/FD8311-800_H_PREM.jpg?v=639264833267100000"
+      },
+      {
+       "imageId": "1776186",
+       "cacheId": "1776186",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1776186/FD8311-800_I_PREM.jpg?v=639264833267100000"
+      }
+     ],
+     "itemId": "183673",
+     "name": "Talle: 7 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 7 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726640607"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "7"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726640607",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "7"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969452",
+       "cacheId": "1969452",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969452/FD8311-800_A_PREM.jpg?v=639264833267730000"
+      },
+      {
+       "imageId": "1969453",
+       "cacheId": "1969453",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969453/FD8311-800_B_PREM.jpg?v=639264833267730000"
+      },
+      {
+       "imageId": "1969454",
+       "cacheId": "1969454",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969454/FD8311-800_C_PREM.jpg?v=639264833267900000"
+      },
+      {
+       "imageId": "1969455",
+       "cacheId": "1969455",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969455/FD8311-800_D_PREM.jpg?v=639264833268030000"
+      },
+      {
+       "imageId": "1969456",
+       "cacheId": "1969456",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969456/FD8311-800_E_PREM.jpg?v=639264833268030000"
+      },
+      {
+       "imageId": "1969457",
+       "cacheId": "1969457",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969457/FD8311-800_F_PREM.jpg?v=639264833268030000"
+      },
+      {
+       "imageId": "1969458",
+       "cacheId": "1969458",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969458/FD8311-800_G_PREM.jpg?v=639264833268200000"
+      },
+      {
+       "imageId": "1969459",
+       "cacheId": "1969459",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969459/FD8311-800_H_PREM.jpg?v=639264833268200000"
+      },
+      {
+       "imageId": "1969460",
+       "cacheId": "1969460",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969460/FD8311-800_I_PREM.jpg?v=639264833268370000"
+      }
+     ],
+     "itemId": "183674",
+     "name": "Talle: 7.5 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 7.5 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726650590"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "7.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726650590",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "7.5"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969461",
+       "cacheId": "1969461",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969461/FD8311-800_A_PREM.jpg?v=639264833268730000"
+      },
+      {
+       "imageId": "1969462",
+       "cacheId": "1969462",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969462/FD8311-800_B_PREM.jpg?v=639264833268730000"
+      },
+      {
+       "imageId": "1969463",
+       "cacheId": "1969463",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969463/FD8311-800_C_PREM.jpg?v=639264833268730000"
+      },
+      {
+       "imageId": "1969464",
+       "cacheId": "1969464",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969464/FD8311-800_D_PREM.jpg?v=639264833268900000"
+      },
+      {
+       "imageId": "1969465",
+       "cacheId": "1969465",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969465/FD8311-800_E_PREM.jpg?v=639264833268900000"
+      },
+      {
+       "imageId": "1969466",
+       "cacheId": "1969466",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969466/FD8311-800_F_PREM.jpg?v=639264833268900000"
+      },
+      {
+       "imageId": "1969467",
+       "cacheId": "1969467",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969467/FD8311-800_G_PREM.jpg?v=639264833268900000"
+      },
+      {
+       "imageId": "1969468",
+       "cacheId": "1969468",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969468/FD8311-800_H_PREM.jpg?v=639264833269070000"
+      },
+      {
+       "imageId": "1969469",
+       "cacheId": "1969469",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969469/FD8311-800_I_PREM.jpg?v=639264833269070000"
+      }
+     ],
+     "itemId": "183675",
+     "name": "Talle: 8 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 8 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726634651"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "8"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726634651",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "8"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 10000,
+        "discountHighlights": [],
+        "Installments": [
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 6 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 6 vezes sem juros"
+         },
+         {
+          "Value": 38278,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 9 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 6 vezes sem juros"
+         },
+         {
+          "Value": 38278,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 9 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa Electron",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Visa Electron à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 6 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Maestro",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Maestro à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Venda Direta Debito",
+          "PaymentSystemGroupName": "debitDirectSalePaymentGroup",
+          "Name": "Venda Direta Debito à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Venda Direta Credito",
+          "PaymentSystemGroupName": "creditDirectSalePaymentGroup",
+          "Name": "Venda Direta Credito à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard Debit",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Mastercard Debit à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoPro",
+          "PaymentSystemGroupName": "MercadoPagoProPaymentGroup",
+          "Name": "MercadoPagoPro à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "GOcuotas",
+          "PaymentSystemGroupName": "GOcuotasPaymentGroup",
+          "Name": "GOcuotas à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Modo Payment",
+          "PaymentSystemGroupName": "Modo PaymentPaymentGroup",
+          "Name": "Modo Payment à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 6 vezes sem juros"
+         }
+        ],
+        "Price": 344499,
+        "ListPrice": 529999,
+        "spotPrice": 344499,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969470",
+       "cacheId": "1969470",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969470/FD8311-800_A_PREM.jpg?v=639264833269370000"
+      },
+      {
+       "imageId": "1969471",
+       "cacheId": "1969471",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969471/FD8311-800_B_PREM.jpg?v=639264833269370000"
+      },
+      {
+       "imageId": "1969472",
+       "cacheId": "1969472",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969472/FD8311-800_C_PREM.jpg?v=639264833269370000"
+      },
+      {
+       "imageId": "1969473",
+       "cacheId": "1969473",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969473/FD8311-800_D_PREM.jpg?v=639264833269370000"
+      },
+      {
+       "imageId": "1969474",
+       "cacheId": "1969474",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969474/FD8311-800_E_PREM.jpg?v=639264833269370000"
+      },
+      {
+       "imageId": "1969475",
+       "cacheId": "1969475",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969475/FD8311-800_F_PREM.jpg?v=639264833269530000"
+      },
+      {
+       "imageId": "1969476",
+       "cacheId": "1969476",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969476/FD8311-800_G_PREM.jpg?v=639264833269530000"
+      },
+      {
+       "imageId": "1969477",
+       "cacheId": "1969477",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969477/FD8311-800_H_PREM.jpg?v=639264833269530000"
+      },
+      {
+       "imageId": "1969478",
+       "cacheId": "1969478",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969478/FD8311-800_I_PREM.jpg?v=639264833269530000"
+      }
+     ],
+     "itemId": "183676",
+     "name": "Talle: 8.5 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 8.5 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726656882"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "8.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726656882",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "8.5"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969479",
+       "cacheId": "1969479",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969479/FD8311-800_A_PREM.jpg?v=639264833269900000"
+      },
+      {
+       "imageId": "1969480",
+       "cacheId": "1969480",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969480/FD8311-800_B_PREM.jpg?v=639264833269900000"
+      },
+      {
+       "imageId": "1969481",
+       "cacheId": "1969481",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969481/FD8311-800_C_PREM.jpg?v=639264833269900000"
+      },
+      {
+       "imageId": "1969482",
+       "cacheId": "1969482",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969482/FD8311-800_D_PREM.jpg?v=639264833269900000"
+      },
+      {
+       "imageId": "1969483",
+       "cacheId": "1969483",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969483/FD8311-800_E_PREM.jpg?v=639264833270070000"
+      },
+      {
+       "imageId": "1969484",
+       "cacheId": "1969484",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969484/FD8311-800_F_PREM.jpg?v=639264833270070000"
+      },
+      {
+       "imageId": "1969485",
+       "cacheId": "1969485",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969485/FD8311-800_G_PREM.jpg?v=639264833270070000"
+      },
+      {
+       "imageId": "1969486",
+       "cacheId": "1969486",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969486/FD8311-800_H_PREM.jpg?v=639264833270070000"
+      },
+      {
+       "imageId": "1969487",
+       "cacheId": "1969487",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969487/FD8311-800_I_PREM.jpg?v=639264833270200000"
+      }
+     ],
+     "itemId": "183677",
+     "name": "Talle: 9 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 9 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726635313"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "9"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726635313",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "9"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 10000,
+        "discountHighlights": [],
+        "Installments": [
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 6 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 6 vezes sem juros"
+         },
+         {
+          "Value": 38278,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 9 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 6 vezes sem juros"
+         },
+         {
+          "Value": 38278,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 9 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa Electron",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Visa Electron à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 6 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Maestro",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Maestro à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Venda Direta Debito",
+          "PaymentSystemGroupName": "debitDirectSalePaymentGroup",
+          "Name": "Venda Direta Debito à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Venda Direta Credito",
+          "PaymentSystemGroupName": "creditDirectSalePaymentGroup",
+          "Name": "Venda Direta Credito à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard Debit",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Mastercard Debit à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoPro",
+          "PaymentSystemGroupName": "MercadoPagoProPaymentGroup",
+          "Name": "MercadoPagoPro à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "GOcuotas",
+          "PaymentSystemGroupName": "GOcuotasPaymentGroup",
+          "Name": "GOcuotas à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Modo Payment",
+          "PaymentSystemGroupName": "Modo PaymentPaymentGroup",
+          "Name": "Modo Payment à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 6 vezes sem juros"
+         }
+        ],
+        "Price": 344499,
+        "ListPrice": 529999,
+        "spotPrice": 344499,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969488",
+       "cacheId": "1969488",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969488/FD8311-800_A_PREM.jpg?v=639264833270370000"
+      },
+      {
+       "imageId": "1969489",
+       "cacheId": "1969489",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969489/FD8311-800_B_PREM.jpg?v=639264833270530000"
+      },
+      {
+       "imageId": "1969490",
+       "cacheId": "1969490",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969490/FD8311-800_C_PREM.jpg?v=639264833270530000"
+      },
+      {
+       "imageId": "1969491",
+       "cacheId": "1969491",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969491/FD8311-800_D_PREM.jpg?v=639264833270530000"
+      },
+      {
+       "imageId": "1969492",
+       "cacheId": "1969492",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969492/FD8311-800_E_PREM.jpg?v=639264833270530000"
+      },
+      {
+       "imageId": "1969493",
+       "cacheId": "1969493",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969493/FD8311-800_F_PREM.jpg?v=639264833270530000"
+      },
+      {
+       "imageId": "1969494",
+       "cacheId": "1969494",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969494/FD8311-800_G_PREM.jpg?v=639264833270700000"
+      },
+      {
+       "imageId": "1969495",
+       "cacheId": "1969495",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969495/FD8311-800_H_PREM.jpg?v=639264833270700000"
+      },
+      {
+       "imageId": "1969496",
+       "cacheId": "1969496",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969496/FD8311-800_I_PREM.jpg?v=639264833270700000"
+      }
+     ],
+     "itemId": "183678",
+     "name": "Talle: 9.5 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 9.5 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726636969"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "9.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726636969",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "9.5"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969497",
+       "cacheId": "1969497",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969497/FD8311-800_A_PREM.jpg?v=639264833271000000"
+      },
+      {
+       "imageId": "1969498",
+       "cacheId": "1969498",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969498/FD8311-800_B_PREM.jpg?v=639264833271000000"
+      },
+      {
+       "imageId": "1969499",
+       "cacheId": "1969499",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969499/FD8311-800_C_PREM.jpg?v=639264833271000000"
+      },
+      {
+       "imageId": "1969500",
+       "cacheId": "1969500",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969500/FD8311-800_D_PREM.jpg?v=639264833271000000"
+      },
+      {
+       "imageId": "1969501",
+       "cacheId": "1969501",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969501/FD8311-800_E_PREM.jpg?v=639264833271000000"
+      },
+      {
+       "imageId": "1969502",
+       "cacheId": "1969502",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969502/FD8311-800_F_PREM.jpg?v=639264833271170000"
+      },
+      {
+       "imageId": "1969503",
+       "cacheId": "1969503",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969503/FD8311-800_G_PREM.jpg?v=639264833271170000"
+      },
+      {
+       "imageId": "1969504",
+       "cacheId": "1969504",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969504/FD8311-800_H_PREM.jpg?v=639264833271170000"
+      },
+      {
+       "imageId": "1969505",
+       "cacheId": "1969505",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969505/FD8311-800_I_PREM.jpg?v=639264833271170000"
+      }
+     ],
+     "itemId": "183679",
+     "name": "Talle: 10 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 10 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726650972"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "10"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726650972",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "10"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969506",
+       "cacheId": "1969506",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969506/FD8311-800_A_PREM.jpg?v=639264833271470000"
+      },
+      {
+       "imageId": "1969507",
+       "cacheId": "1969507",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969507/FD8311-800_B_PREM.jpg?v=639264833271470000"
+      },
+      {
+       "imageId": "1969508",
+       "cacheId": "1969508",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969508/FD8311-800_C_PREM.jpg?v=639264833271630000"
+      },
+      {
+       "imageId": "1969509",
+       "cacheId": "1969509",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969509/FD8311-800_D_PREM.jpg?v=639264833271630000"
+      },
+      {
+       "imageId": "1969510",
+       "cacheId": "1969510",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969510/FD8311-800_E_PREM.jpg?v=639264833271770000"
+      },
+      {
+       "imageId": "1969511",
+       "cacheId": "1969511",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969511/FD8311-800_F_PREM.jpg?v=639264833271770000"
+      },
+      {
+       "imageId": "1969512",
+       "cacheId": "1969512",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969512/FD8311-800_G_PREM.jpg?v=639264833271770000"
+      },
+      {
+       "imageId": "1969513",
+       "cacheId": "1969513",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969513/FD8311-800_H_PREM.jpg?v=639264833271770000"
+      },
+      {
+       "imageId": "1969514",
+       "cacheId": "1969514",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969514/FD8311-800_I_PREM.jpg?v=639264833271770000"
+      }
+     ],
+     "itemId": "183680",
+     "name": "Talle: 10.5 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 10.5 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726655441"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "10.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726655441",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "10.5"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 10000,
+        "discountHighlights": [],
+        "Installments": [
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 6 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 6 vezes sem juros"
+         },
+         {
+          "Value": 38278,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 9 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 6 vezes sem juros"
+         },
+         {
+          "Value": 38278,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 9 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa Electron",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Visa Electron à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 6 vezes sem juros"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Maestro",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Maestro à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Venda Direta Debito",
+          "PaymentSystemGroupName": "debitDirectSalePaymentGroup",
+          "Name": "Venda Direta Debito à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Venda Direta Credito",
+          "PaymentSystemGroupName": "creditDirectSalePaymentGroup",
+          "Name": "Venda Direta Credito à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard Debit",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Mastercard Debit à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoPro",
+          "PaymentSystemGroupName": "MercadoPagoProPaymentGroup",
+          "Name": "MercadoPagoPro à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "GOcuotas",
+          "PaymentSystemGroupName": "GOcuotasPaymentGroup",
+          "Name": "GOcuotas à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Modo Payment",
+          "PaymentSystemGroupName": "Modo PaymentPaymentGroup",
+          "Name": "Modo Payment à vista"
+         },
+         {
+          "Value": 344499,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay à vista"
+         },
+         {
+          "Value": 172250,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 2 vezes sem juros"
+         },
+         {
+          "Value": 114833,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 3 vezes sem juros"
+         },
+         {
+          "Value": 57417,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 344499,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 6 vezes sem juros"
+         }
+        ],
+        "Price": 344499,
+        "ListPrice": 529999,
+        "spotPrice": 344499,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969515",
+       "cacheId": "1969515",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969515/FD8311-800_A_PREM.jpg?v=639264833272100000"
+      },
+      {
+       "imageId": "1969516",
+       "cacheId": "1969516",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969516/FD8311-800_B_PREM.jpg?v=639264833272100000"
+      },
+      {
+       "imageId": "1969517",
+       "cacheId": "1969517",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969517/FD8311-800_C_PREM.jpg?v=639264833272230000"
+      },
+      {
+       "imageId": "1969518",
+       "cacheId": "1969518",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969518/FD8311-800_D_PREM.jpg?v=639264833272230000"
+      },
+      {
+       "imageId": "1969519",
+       "cacheId": "1969519",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969519/FD8311-800_E_PREM.jpg?v=639264833272230000"
+      },
+      {
+       "imageId": "1969520",
+       "cacheId": "1969520",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969520/FD8311-800_F_PREM.jpg?v=639264833272230000"
+      },
+      {
+       "imageId": "1969521",
+       "cacheId": "1969521",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969521/FD8311-800_G_PREM.jpg?v=639264833272400000"
+      },
+      {
+       "imageId": "1969522",
+       "cacheId": "1969522",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969522/FD8311-800_H_PREM.jpg?v=639264833272400000"
+      },
+      {
+       "imageId": "1969523",
+       "cacheId": "1969523",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969523/FD8311-800_I_PREM.jpg?v=639264833272400000"
+      }
+     ],
+     "itemId": "183681",
+     "name": "Talle: 11 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 11 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726645855"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "11"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726645855",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "11"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:43Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969524",
+       "cacheId": "1969524",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969524/FD8311-800_A_PREM.jpg?v=639264833272700000"
+      },
+      {
+       "imageId": "1969525",
+       "cacheId": "1969525",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969525/FD8311-800_B_PREM.jpg?v=639264833272700000"
+      },
+      {
+       "imageId": "1969526",
+       "cacheId": "1969526",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969526/FD8311-800_C_PREM.jpg?v=639264833272700000"
+      },
+      {
+       "imageId": "1969527",
+       "cacheId": "1969527",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969527/FD8311-800_D_PREM.jpg?v=639264833272700000"
+      },
+      {
+       "imageId": "1969528",
+       "cacheId": "1969528",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969528/FD8311-800_E_PREM.jpg?v=639264833272870000"
+      },
+      {
+       "imageId": "1969529",
+       "cacheId": "1969529",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969529/FD8311-800_F_PREM.jpg?v=639264833272870000"
+      },
+      {
+       "imageId": "1969530",
+       "cacheId": "1969530",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969530/FD8311-800_G_PREM.jpg?v=639264833272870000"
+      },
+      {
+       "imageId": "1969531",
+       "cacheId": "1969531",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969531/FD8311-800_H_PREM.jpg?v=639264833272870000"
+      },
+      {
+       "imageId": "1969532",
+       "cacheId": "1969532",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969532/FD8311-800_I_PREM.jpg?v=639264833272870000"
+      }
+     ],
+     "itemId": "183682",
+     "name": "Talle: 11.5 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 11.5 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726638307"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "11.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726638307",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "11.5"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:38:53Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1969533",
+       "cacheId": "1969533",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969533/FD8311-800_A_PREM.jpg?v=639264833273200000"
+      },
+      {
+       "imageId": "1969534",
+       "cacheId": "1969534",
+       "imageTag": "",
+       "imageLabel": "atras",
+       "imageText": "atras",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969534/FD8311-800_B_PREM.jpg?v=639264833273200000"
+      },
+      {
+       "imageId": "1969535",
+       "cacheId": "1969535",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969535/FD8311-800_C_PREM.jpg?v=639264833273200000"
+      },
+      {
+       "imageId": "1969536",
+       "cacheId": "1969536",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969536/FD8311-800_D_PREM.jpg?v=639264833273330000"
+      },
+      {
+       "imageId": "1969537",
+       "cacheId": "1969537",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969537/FD8311-800_E_PREM.jpg?v=639264833273330000"
+      },
+      {
+       "imageId": "1969538",
+       "cacheId": "1969538",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969538/FD8311-800_F_PREM.jpg?v=639264833273330000"
+      },
+      {
+       "imageId": "1969539",
+       "cacheId": "1969539",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969539/FD8311-800_G_PREM.jpg?v=639264833273330000"
+      },
+      {
+       "imageId": "1969540",
+       "cacheId": "1969540",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969540/FD8311-800_H_PREM.jpg?v=639264833273330000"
+      },
+      {
+       "imageId": "1969541",
+       "cacheId": "1969541",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1969541/FD8311-800_I_PREM.jpg?v=639264833273330000"
+      }
+     ],
+     "itemId": "183683",
+     "name": "Talle: 12 Color: Naranja",
+     "nameComplete": "Nike Alphafly 3 Talle: 12 Color: Naranja",
+     "complementName": "Zapatillas de Running para Hombre",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "198726650071"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "12"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Naranja"
+       ]
+      }
+     ],
+     "ean": "198726650071",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "12"
+     ],
+     "color": [
+      "Naranja"
+     ]
+    }
+   ],
+   "categoriesIds": [
+    "/2/48/49/",
+    "/2/48/",
+    "/2/"
+   ],
+   "releaseDate": 1626134400000,
+   "metaTagDescription": "",
+   "origin": "intelligent-search",
+   "productTitle": ""
+  },
+  {
+   "cacheId": "sp-9079",
+   "productId": "9079",
+   "description": "</b></p><br><p>Perfeccionados para la velocidad de un maratón, los Alphafly 3 te ayudan a ir más allá de lo que creías posible. Tres tecnologías innovadoras impulsan tu carrera: una dosis doble de unidades Air Zoom te ayuda a lanzarte a tu siguiente etapa; una placa de fibra de carbono de largo completo te ayuda a impulsarte hacia adelante con facilidad; y una entresuela de espuma ZoomX Foam del talón a la punta te ayuda a mantener la frescura desde la largada hasta el kilómetro 42. Es hora de dejar atrás tus viejos récords.</p><br><p><b>Retorno de energía para tu maratón</b></p><p>Dos unidades Air Zoom en el antepié se combinan con la espuma ZoomX Foam para almacenar y devolverte la energía, impulsando así cada paso.</p><br><p><b>Sensación propulsora</b></p><p>Una placa de largo completo de fibra de carbono brinda una sensación de propulsión que te ayuda a realizar una transición suave en cada pisada y abordar los giros con confianza.</p><br><p><b>Pisada amortiguada</b></p><p>La espuma ZoomX Foam totalmente conectada crea una sensación ultraligera y acolchada, lo que te ayuda a mantener la frescura y la comodidad desde el kilómetro 1 hasta el 42.</p><br><p><b>¿Qué novedades tienen los Alphafly 3?</b></p><p>Los Alphafly 3 son nuestro modelo Alphafly más ligero hasta la fecha, con una placa de fibra de carbono ligeramente más ancha para una mayor estabilidad, una entresuela de espuma ZoomX Foam totalmente conectada para transiciones más suaves y una parte superior Atomknit completamente nueva diseñada para mejorar la contención multidireccional y la transpirabilidad.</p><br><p><b>Más beneficios</b></p><ul><li>los cordoness con muescas ofrecen un ajuste seguro pero suave.</li><li>Una lengüeta tejida integrada con acolchado elevado ayuda a aliviar la presión de los cordoness.</li></ul><br><p><b>Datos del producto</b></p><ul><li>Peso aproximado: 174 g (talla 8 US para mujer)</li><li>Caída del talón a la punta: 8 mm</li></ul></div></div>",
+   "productName": "Nike Alphafly 3",
+   "productReference": "FD8315-100",
+   "linkText": "nike-alphafly-3-fd8315-100",
+   "brand": "Nike",
+   "brandId": 2000001,
+   "link": "/nike-alphafly-3-fd8315-100/p",
+   "categories": [
+    "/nike/Mujer/Calzado/",
+    "/nike/Mujer/",
+    "/nike/",
+    "/nike/Hombre/",
+    "/nike/Hombre/Calzado/",
+    "/nike/Unisex/",
+    "/nike/Unisex/Calzado/"
+   ],
+   "categoryId": "32",
+   "priceRange": {
+    "sellingPrice": {
+     "highPrice": 529999,
+     "lowPrice": 529999
+    },
+    "listPrice": {
+     "highPrice": 529999,
+     "lowPrice": 529999
+    }
+   },
+   "specificationGroups": [
+    {
+     "originalName": "Especificaciones",
+     "name": "Especificaciones",
+     "specifications": [
+      {
+       "originalName": "mensaje_Shlef_Product_Mobile",
+       "name": "mensaje_Shlef_Product_Mobile",
+       "values": [
+        "SALE"
+       ]
+      },
+      {
+       "originalName": "pdp_message",
+       "name": "pdp_message",
+       "values": [
+        "cuotas12"
+       ]
+      },
+      {
+       "originalName": "cuotas",
+       "name": "cuotas",
+       "values": [
+        "6"
+       ]
+      },
+      {
+       "originalName": "Video",
+       "name": "Video",
+       "values": [
+        "https://static.nike.com/a/videos/q_90/09e1cefc-5425-4bb8-846d-00d683437b7a/video.mp4"
+       ]
+      },
+      {
+       "originalName": "mensaje_Shlef_Product",
+       "name": "mensaje_Shlef_Product",
+       "values": [
+        "SALE"
+       ]
+      },
+      {
+       "originalName": "Superficie",
+       "name": "Superficie",
+       "values": [
+        "Asfalto"
+       ]
+      },
+      {
+       "originalName": "Color PDP",
+       "name": "Color PDP",
+       "values": [
+        "Gris"
+       ]
+      },
+      {
+       "originalName": "País de Origen",
+       "name": "País de Origen",
+       "values": [
+        "Importado"
+       ]
+      },
+      {
+       "originalName": "Disciplina Extendida",
+       "name": "Disciplina Extendida",
+       "values": [
+        "Running"
+       ]
+      },
+      {
+       "originalName": "Altura de Bota",
+       "name": "Altura de Bota",
+       "values": [
+        "Baja"
+       ]
+      },
+      {
+       "originalName": "SALE",
+       "name": "SALE",
+       "values": [
+        "40% - 50%",
+        "30% - 40%"
+       ]
+      },
+      {
+       "originalName": "Categorías",
+       "name": "Categorías",
+       "values": [
+        "Calzado"
+       ]
+      },
+      {
+       "originalName": "Descripción Larga",
+       "name": "Descripción Larga",
+       "values": [
+        "</b></p><br><p>Perfeccionados para la velocidad de un maratón, los Alphafly 3 te ayudan a ir más allá de lo que creías posible. Tres tecnologías innovadoras impulsan tu carrera: una dosis doble de unidades Air Zoom te ayuda a lanzarte a tu siguiente etapa; una placa de fibra de carbono de largo completo te ayuda a impulsarte hacia adelante con facilidad; y una entresuela de espuma ZoomX Foam del talón a la punta te ayuda a mantener la frescura desde la largada hasta el kilómetro 42. Es hora de dejar atrás tus viejos récords.</p><br><p><b>Retorno de energía para tu maratón</b></p><p>Dos unidades Air Zoom en el antepié se combinan con la espuma ZoomX Foam para almacenar y devolverte la energía, impulsando así cada paso.</p><br><p><b>Sensación propulsora</b></p><p>Una placa de largo completo de fibra de carbono brinda una sensación de propulsión que te ayuda a realizar una transición suave en cada pisada y abordar los giros con confianza.</p><br><p><b>Pisada amortiguada</b></p><p>La espuma ZoomX Foam totalmente conectada crea una sensación ultraligera y acolchada, lo que te ayuda a mantener la frescura y la comodidad desde el kilómetro 1 hasta el 42.</p><br><p><b>¿Qué novedades tienen los Alphafly 3?</b></p><p>Los Alphafly 3 son nuestro modelo Alphafly más ligero hasta la fecha, con una placa de fibra de carbono ligeramente más ancha para una mayor estabilidad, una entresuela de espuma ZoomX Foam totalmente conectada para transiciones más suaves y una parte superior Atomknit completamente nueva diseñada para mejorar la contención multidireccional y la transpirabilidad.</p><br><p><b>Más beneficios</b></p><ul><li>los cordoness con muescas ofrecen un ajuste seguro pero suave.</li><li>Una lengüeta tejida integrada con acolchado elevado ayuda a aliviar la presión de los cordoness.</li></ul><br><p><b>Datos del producto</b></p><ul><li>Peso aproximado: 174 g (talla 8 US para mujer)</li><li>Caída del talón a la punta: 8 mm</li></ul></div></div>"
+       ]
+      },
+      {
+       "originalName": "Tipo de producto",
+       "name": "Tipo de producto",
+       "values": [
+        "Calzado"
+       ]
+      },
+      {
+       "originalName": "Género",
+       "name": "Género",
+       "values": [
+        "Hombre",
+        "Unisex",
+        "Mujer"
+       ]
+      },
+      {
+       "originalName": "Colecciones",
+       "name": "Colecciones",
+       "values": [
+        "Running"
+       ]
+      },
+      {
+       "originalName": "Marca",
+       "name": "Marca",
+       "values": [
+        "Nike"
+       ]
+      },
+      {
+       "originalName": "guiadetalles",
+       "name": "guiadetalles",
+       "values": [
+        "calzado-mujer"
+       ]
+      },
+      {
+       "originalName": "Tecnología",
+       "name": "Tecnología",
+       "values": [
+        "Flyknit",
+        "Zoom Air",
+        "ZoomX"
+       ]
+      },
+      {
+       "originalName": "Origen del producto",
+       "name": "Origen del producto",
+       "values": [
+        "Importado"
+       ]
+      }
+     ]
+    },
+    {
+     "originalName": "allSpecifications",
+     "name": "allSpecifications",
+     "specifications": [
+      {
+       "originalName": "mensaje_Shlef_Product_Mobile",
+       "name": "mensaje_Shlef_Product_Mobile",
+       "values": [
+        "SALE"
+       ]
+      },
+      {
+       "originalName": "pdp_message",
+       "name": "pdp_message",
+       "values": [
+        "cuotas12"
+       ]
+      },
+      {
+       "originalName": "cuotas",
+       "name": "cuotas",
+       "values": [
+        "6"
+       ]
+      },
+      {
+       "originalName": "Video",
+       "name": "Video",
+       "values": [
+        "https://static.nike.com/a/videos/q_90/09e1cefc-5425-4bb8-846d-00d683437b7a/video.mp4"
+       ]
+      },
+      {
+       "originalName": "mensaje_Shlef_Product",
+       "name": "mensaje_Shlef_Product",
+       "values": [
+        "SALE"
+       ]
+      },
+      {
+       "originalName": "Superficie",
+       "name": "Superficie",
+       "values": [
+        "Asfalto"
+       ]
+      },
+      {
+       "originalName": "Color PDP",
+       "name": "Color PDP",
+       "values": [
+        "Gris"
+       ]
+      },
+      {
+       "originalName": "País de Origen",
+       "name": "País de Origen",
+       "values": [
+        "Importado"
+       ]
+      },
+      {
+       "originalName": "Disciplina Extendida",
+       "name": "Disciplina Extendida",
+       "values": [
+        "Running"
+       ]
+      },
+      {
+       "originalName": "Altura de Bota",
+       "name": "Altura de Bota",
+       "values": [
+        "Baja"
+       ]
+      },
+      {
+       "originalName": "SALE",
+       "name": "SALE",
+       "values": [
+        "40% - 50%",
+        "30% - 40%"
+       ]
+      },
+      {
+       "originalName": "Categorías",
+       "name": "Categorías",
+       "values": [
+        "Calzado"
+       ]
+      },
+      {
+       "originalName": "Descripción Larga",
+       "name": "Descripción Larga",
+       "values": [
+        "</b></p><br><p>Perfeccionados para la velocidad de un maratón, los Alphafly 3 te ayudan a ir más allá de lo que creías posible. Tres tecnologías innovadoras impulsan tu carrera: una dosis doble de unidades Air Zoom te ayuda a lanzarte a tu siguiente etapa; una placa de fibra de carbono de largo completo te ayuda a impulsarte hacia adelante con facilidad; y una entresuela de espuma ZoomX Foam del talón a la punta te ayuda a mantener la frescura desde la largada hasta el kilómetro 42. Es hora de dejar atrás tus viejos récords.</p><br><p><b>Retorno de energía para tu maratón</b></p><p>Dos unidades Air Zoom en el antepié se combinan con la espuma ZoomX Foam para almacenar y devolverte la energía, impulsando así cada paso.</p><br><p><b>Sensación propulsora</b></p><p>Una placa de largo completo de fibra de carbono brinda una sensación de propulsión que te ayuda a realizar una transición suave en cada pisada y abordar los giros con confianza.</p><br><p><b>Pisada amortiguada</b></p><p>La espuma ZoomX Foam totalmente conectada crea una sensación ultraligera y acolchada, lo que te ayuda a mantener la frescura y la comodidad desde el kilómetro 1 hasta el 42.</p><br><p><b>¿Qué novedades tienen los Alphafly 3?</b></p><p>Los Alphafly 3 son nuestro modelo Alphafly más ligero hasta la fecha, con una placa de fibra de carbono ligeramente más ancha para una mayor estabilidad, una entresuela de espuma ZoomX Foam totalmente conectada para transiciones más suaves y una parte superior Atomknit completamente nueva diseñada para mejorar la contención multidireccional y la transpirabilidad.</p><br><p><b>Más beneficios</b></p><ul><li>los cordoness con muescas ofrecen un ajuste seguro pero suave.</li><li>Una lengüeta tejida integrada con acolchado elevado ayuda a aliviar la presión de los cordoness.</li></ul><br><p><b>Datos del producto</b></p><ul><li>Peso aproximado: 174 g (talla 8 US para mujer)</li><li>Caída del talón a la punta: 8 mm</li></ul></div></div>"
+       ]
+      },
+      {
+       "originalName": "Tipo de producto",
+       "name": "Tipo de producto",
+       "values": [
+        "Calzado"
+       ]
+      },
+      {
+       "originalName": "Género",
+       "name": "Género",
+       "values": [
+        "Hombre",
+        "Unisex",
+        "Mujer"
+       ]
+      },
+      {
+       "originalName": "Colecciones",
+       "name": "Colecciones",
+       "values": [
+        "Running"
+       ]
+      },
+      {
+       "originalName": "Marca",
+       "name": "Marca",
+       "values": [
+        "Nike"
+       ]
+      },
+      {
+       "originalName": "guiadetalles",
+       "name": "guiadetalles",
+       "values": [
+        "calzado-mujer"
+       ]
+      },
+      {
+       "originalName": "Tecnología",
+       "name": "Tecnología",
+       "values": [
+        "Flyknit",
+        "Zoom Air",
+        "ZoomX"
+       ]
+      },
+      {
+       "originalName": "Origen del producto",
+       "name": "Origen del producto",
+       "values": [
+        "Importado"
+       ]
+      },
+      {
+       "originalName": "talle",
+       "name": "talle",
+       "values": [
+        "H 6 / M 7.5"
+       ]
+      },
+      {
+       "originalName": "color",
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      },
+      {
+       "originalName": "sellerId",
+       "name": "sellerId",
+       "values": [
+        "1"
+       ]
+      }
+     ]
+    }
+   ],
+   "skuSpecifications": [
+    {
+     "field": {
+      "name": "talle",
+      "originalName": "talle"
+     },
+     "values": [
+      {
+       "name": "H 6 / M 7.5",
+       "originalName": "H 6 / M 7.5"
+      }
+     ]
+    },
+    {
+     "field": {
+      "name": "color",
+      "originalName": "color"
+     },
+     "values": [
+      {
+       "name": "Blanco",
+       "originalName": "Blanco"
+      }
+     ]
+    }
+   ],
+   "productClusters": [
+    {
+     "id": "147",
+     "name": "all-products"
+    },
+    {
+     "id": "193",
+     "name": "Oportunidades"
+    },
+    {
+     "id": "194",
+     "name": "Sale"
+    },
+    {
+     "id": "210",
+     "name": "40% OFF"
+    },
+    {
+     "id": "262",
+     "name": "Andá más rápido"
+    },
+    {
+     "id": "266",
+     "name": "Rápido y ligero"
+    },
+    {
+     "id": "280",
+     "name": "Destacados"
+    },
+    {
+     "id": "284",
+     "name": "Cyber Monday"
+    },
+    {
+     "id": "293",
+     "name": "40% Cyber Monday"
+    },
+    {
+     "id": "295",
+     "name": "Envío gratis"
+    },
+    {
+     "id": "311",
+     "name": "Womens Anthem"
+    },
+    {
+     "id": "316",
+     "name": "Carreras de Competencia"
+    },
+    {
+     "id": "343",
+     "name": "Temporada de Nike"
+    },
+    {
+     "id": "362",
+     "name": "Productos Running"
+    },
+    {
+     "id": "363",
+     "name": "Running"
+    }
+   ],
+   "clusterHighlights": [],
+   "properties": [
+    {
+     "name": "mensaje_Shlef_Product_Mobile",
+     "originalName": "mensaje_Shlef_Product_Mobile",
+     "values": [
+      "SALE"
+     ]
+    },
+    {
+     "name": "pdp_message",
+     "originalName": "pdp_message",
+     "values": [
+      "cuotas12"
+     ]
+    },
+    {
+     "name": "cuotas",
+     "originalName": "cuotas",
+     "values": [
+      "6"
+     ]
+    },
+    {
+     "name": "Video",
+     "originalName": "Video",
+     "values": [
+      "https://static.nike.com/a/videos/q_90/09e1cefc-5425-4bb8-846d-00d683437b7a/video.mp4"
+     ]
+    },
+    {
+     "name": "mensaje_Shlef_Product",
+     "originalName": "mensaje_Shlef_Product",
+     "values": [
+      "SALE"
+     ]
+    },
+    {
+     "name": "Superficie",
+     "originalName": "Superficie",
+     "values": [
+      "Asfalto"
+     ]
+    },
+    {
+     "name": "Color PDP",
+     "originalName": "Color PDP",
+     "values": [
+      "Gris"
+     ]
+    },
+    {
+     "name": "País de Origen",
+     "originalName": "País de Origen",
+     "values": [
+      "Importado"
+     ]
+    },
+    {
+     "name": "Disciplina Extendida",
+     "originalName": "Disciplina Extendida",
+     "values": [
+      "Running"
+     ]
+    },
+    {
+     "name": "Altura de Bota",
+     "originalName": "Altura de Bota",
+     "values": [
+      "Baja"
+     ]
+    },
+    {
+     "name": "SALE",
+     "originalName": "SALE",
+     "values": [
+      "40% - 50%",
+      "30% - 40%"
+     ]
+    },
+    {
+     "name": "Categorías",
+     "originalName": "Categorías",
+     "values": [
+      "Calzado"
+     ]
+    },
+    {
+     "name": "Descripción Larga",
+     "originalName": "Descripción Larga",
+     "values": [
+      "</b></p><br><p>Perfeccionados para la velocidad de un maratón, los Alphafly 3 te ayudan a ir más allá de lo que creías posible. Tres tecnologías innovadoras impulsan tu carrera: una dosis doble de unidades Air Zoom te ayuda a lanzarte a tu siguiente etapa; una placa de fibra de carbono de largo completo te ayuda a impulsarte hacia adelante con facilidad; y una entresuela de espuma ZoomX Foam del talón a la punta te ayuda a mantener la frescura desde la largada hasta el kilómetro 42. Es hora de dejar atrás tus viejos récords.</p><br><p><b>Retorno de energía para tu maratón</b></p><p>Dos unidades Air Zoom en el antepié se combinan con la espuma ZoomX Foam para almacenar y devolverte la energía, impulsando así cada paso.</p><br><p><b>Sensación propulsora</b></p><p>Una placa de largo completo de fibra de carbono brinda una sensación de propulsión que te ayuda a realizar una transición suave en cada pisada y abordar los giros con confianza.</p><br><p><b>Pisada amortiguada</b></p><p>La espuma ZoomX Foam totalmente conectada crea una sensación ultraligera y acolchada, lo que te ayuda a mantener la frescura y la comodidad desde el kilómetro 1 hasta el 42.</p><br><p><b>¿Qué novedades tienen los Alphafly 3?</b></p><p>Los Alphafly 3 son nuestro modelo Alphafly más ligero hasta la fecha, con una placa de fibra de carbono ligeramente más ancha para una mayor estabilidad, una entresuela de espuma ZoomX Foam totalmente conectada para transiciones más suaves y una parte superior Atomknit completamente nueva diseñada para mejorar la contención multidireccional y la transpirabilidad.</p><br><p><b>Más beneficios</b></p><ul><li>los cordoness con muescas ofrecen un ajuste seguro pero suave.</li><li>Una lengüeta tejida integrada con acolchado elevado ayuda a aliviar la presión de los cordoness.</li></ul><br><p><b>Datos del producto</b></p><ul><li>Peso aproximado: 174 g (talla 8 US para mujer)</li><li>Caída del talón a la punta: 8 mm</li></ul></div></div>"
+     ]
+    },
+    {
+     "name": "Tipo de producto",
+     "originalName": "Tipo de producto",
+     "values": [
+      "Calzado"
+     ]
+    },
+    {
+     "name": "Género",
+     "originalName": "Género",
+     "values": [
+      "Hombre",
+      "Unisex",
+      "Mujer"
+     ]
+    },
+    {
+     "name": "Colecciones",
+     "originalName": "Colecciones",
+     "values": [
+      "Running"
+     ]
+    },
+    {
+     "name": "Marca",
+     "originalName": "Marca",
+     "values": [
+      "Nike"
+     ]
+    },
+    {
+     "name": "guiadetalles",
+     "originalName": "guiadetalles",
+     "values": [
+      "calzado-mujer"
+     ]
+    },
+    {
+     "name": "Tecnología",
+     "originalName": "Tecnología",
+     "values": [
+      "Flyknit",
+      "Zoom Air",
+      "ZoomX"
+     ]
+    },
+    {
+     "name": "Origen del producto",
+     "originalName": "Origen del producto",
+     "values": [
+      "Importado"
+     ]
+    },
+    {
+     "name": "talle",
+     "originalName": "talle",
+     "values": [
+      "H 6 / M 7.5"
+     ]
+    },
+    {
+     "name": "color",
+     "originalName": "color",
+     "values": [
+      "Blanco"
+     ]
+    },
+    {
+     "name": "sellerId",
+     "originalName": "sellerId",
+     "values": [
+      "1"
+     ]
+    }
+   ],
+   "items": [
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195662",
+       "cacheId": "1195662",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195662/FD8315_100_A_1_PREM.jpg?v=638657341673700000"
+      },
+      {
+       "imageId": "1196702",
+       "cacheId": "1196702",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196702/FD8315_100_B_2_PREM.jpg?v=638657357200700000"
+      },
+      {
+       "imageId": "1197742",
+       "cacheId": "1197742",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197742/FD8315_100_C_3_PREM.jpg?v=638657397682600000"
+      },
+      {
+       "imageId": "1198782",
+       "cacheId": "1198782",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198782/FD8315_100_D_4_PREM.jpg?v=638657429098570000"
+      },
+      {
+       "imageId": "1199822",
+       "cacheId": "1199822",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199822/FD8315_100_E_5_PREM.jpg?v=638657455559830000"
+      },
+      {
+       "imageId": "1200833",
+       "cacheId": "1200833",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200833/FD8315_100_F_6_PREM.jpg?v=638658019609200000"
+      },
+      {
+       "imageId": "1201810",
+       "cacheId": "1201810",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201810/FD8315_100_H_7_PREM.jpg?v=638658038843800000"
+      },
+      {
+       "imageId": "1202780",
+       "cacheId": "1202780",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202780/FD8315_100_K_8_PREM.jpg?v=638658057001330000"
+      },
+      {
+       "imageId": "1203311",
+       "cacheId": "1203311",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203311/FD8315_100_P_9_PREM.jpg?v=638658065493630000"
+      },
+      {
+       "imageId": "1203628",
+       "cacheId": "1203628",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203628/FD8315_100_Q_10_PREM.jpg?v=638658072537630000"
+      }
+     ],
+     "itemId": "115616",
+     "name": "Talle: H 4 / M 5.5 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 4 / M 5.5 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597082714"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 4 / M 5.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597082714",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 4 / M 5.5"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:28Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195663",
+       "cacheId": "1195663",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195663/FD8315_100_A_1_PREM.jpg?v=638657341687070000"
+      },
+      {
+       "imageId": "1196703",
+       "cacheId": "1196703",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196703/FD8315_100_B_2_PREM.jpg?v=638657357216200000"
+      },
+      {
+       "imageId": "1197743",
+       "cacheId": "1197743",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197743/FD8315_100_C_3_PREM.jpg?v=638657397696770000"
+      },
+      {
+       "imageId": "1198783",
+       "cacheId": "1198783",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198783/FD8315_100_D_4_PREM.jpg?v=638657429113070000"
+      },
+      {
+       "imageId": "1199823",
+       "cacheId": "1199823",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199823/FD8315_100_E_5_PREM.jpg?v=638657455576770000"
+      },
+      {
+       "imageId": "1200834",
+       "cacheId": "1200834",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200834/FD8315_100_F_6_PREM.jpg?v=638658019623030000"
+      },
+      {
+       "imageId": "1201811",
+       "cacheId": "1201811",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201811/FD8315_100_H_7_PREM.jpg?v=638658038858670000"
+      },
+      {
+       "imageId": "1202781",
+       "cacheId": "1202781",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202781/FD8315_100_K_8_PREM.jpg?v=638658057017970000"
+      },
+      {
+       "imageId": "1203312",
+       "cacheId": "1203312",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203312/FD8315_100_P_9_PREM.jpg?v=638658065506000000"
+      },
+      {
+       "imageId": "1203629",
+       "cacheId": "1203629",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203629/FD8315_100_Q_10_PREM.jpg?v=638658072553930000"
+      }
+     ],
+     "itemId": "115617",
+     "name": "Talle: H 3.5 / M 5 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 3.5 / M 5 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597072258"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 3.5 / M 5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597072258",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 3.5 / M 5"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:38:26Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195664",
+       "cacheId": "1195664",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195664/FD8315_100_A_1_PREM.jpg?v=638657341700570000"
+      },
+      {
+       "imageId": "1196704",
+       "cacheId": "1196704",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196704/FD8315_100_B_2_PREM.jpg?v=638657357230730000"
+      },
+      {
+       "imageId": "1197744",
+       "cacheId": "1197744",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197744/FD8315_100_C_3_PREM.jpg?v=638657397711300000"
+      },
+      {
+       "imageId": "1198784",
+       "cacheId": "1198784",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198784/FD8315_100_D_4_PREM.jpg?v=638657429126900000"
+      },
+      {
+       "imageId": "1199824",
+       "cacheId": "1199824",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199824/FD8315_100_E_5_PREM.jpg?v=638657455590400000"
+      },
+      {
+       "imageId": "1200835",
+       "cacheId": "1200835",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200835/FD8315_100_F_6_PREM.jpg?v=638658019637370000"
+      },
+      {
+       "imageId": "1201812",
+       "cacheId": "1201812",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201812/FD8315_100_H_7_PREM.jpg?v=638658038875570000"
+      },
+      {
+       "imageId": "1202782",
+       "cacheId": "1202782",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202782/FD8315_100_K_8_PREM.jpg?v=638658057033530000"
+      },
+      {
+       "imageId": "1203313",
+       "cacheId": "1203313",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203313/FD8315_100_P_9_PREM.jpg?v=638658065518130000"
+      },
+      {
+       "imageId": "1203630",
+       "cacheId": "1203630",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203630/FD8315_100_Q_10_PREM.jpg?v=638658072568670000"
+      }
+     ],
+     "itemId": "115618",
+     "name": "Talle: H 8 / M 9.5 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 8 / M 9.5 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597088419"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 8 / M 9.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597088419",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 8 / M 9.5"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195665",
+       "cacheId": "1195665",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195665/FD8315_100_A_1_PREM.jpg?v=638657341714470000"
+      },
+      {
+       "imageId": "1196705",
+       "cacheId": "1196705",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196705/FD8315_100_B_2_PREM.jpg?v=638657357244900000"
+      },
+      {
+       "imageId": "1197745",
+       "cacheId": "1197745",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197745/FD8315_100_C_3_PREM.jpg?v=638657397723270000"
+      },
+      {
+       "imageId": "1198785",
+       "cacheId": "1198785",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198785/FD8315_100_D_4_PREM.jpg?v=638657429140300000"
+      },
+      {
+       "imageId": "1199825",
+       "cacheId": "1199825",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199825/FD8315_100_E_5_PREM.jpg?v=638657455604470000"
+      },
+      {
+       "imageId": "1200836",
+       "cacheId": "1200836",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200836/FD8315_100_F_6_PREM.jpg?v=638658019651030000"
+      },
+      {
+       "imageId": "1201813",
+       "cacheId": "1201813",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201813/FD8315_100_H_7_PREM.jpg?v=638658038891500000"
+      },
+      {
+       "imageId": "1202783",
+       "cacheId": "1202783",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202783/FD8315_100_K_8_PREM.jpg?v=638658057048730000"
+      },
+      {
+       "imageId": "1203314",
+       "cacheId": "1203314",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203314/FD8315_100_P_9_PREM.jpg?v=638658065529370000"
+      },
+      {
+       "imageId": "1203631",
+       "cacheId": "1203631",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203631/FD8315_100_Q_10_PREM.jpg?v=638658072583530000"
+      }
+     ],
+     "itemId": "115619",
+     "name": "Talle: H 7.5 / M 9 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 7.5 / M 9 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597076157"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 7.5 / M 9"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597076157",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 7.5 / M 9"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195666",
+       "cacheId": "1195666",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195666/FD8315_100_A_1_PREM.jpg?v=638657341729700000"
+      },
+      {
+       "imageId": "1196706",
+       "cacheId": "1196706",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196706/FD8315_100_B_2_PREM.jpg?v=638657357259700000"
+      },
+      {
+       "imageId": "1197746",
+       "cacheId": "1197746",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197746/FD8315_100_C_3_PREM.jpg?v=638657397736670000"
+      },
+      {
+       "imageId": "1198786",
+       "cacheId": "1198786",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198786/FD8315_100_D_4_PREM.jpg?v=638657429154930000"
+      },
+      {
+       "imageId": "1199826",
+       "cacheId": "1199826",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199826/FD8315_100_E_5_PREM.jpg?v=638657455617300000"
+      },
+      {
+       "imageId": "1200837",
+       "cacheId": "1200837",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200837/FD8315_100_F_6_PREM.jpg?v=638658019665300000"
+      },
+      {
+       "imageId": "1201814",
+       "cacheId": "1201814",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201814/FD8315_100_H_7_PREM.jpg?v=638658038907000000"
+      },
+      {
+       "imageId": "1202784",
+       "cacheId": "1202784",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202784/FD8315_100_K_8_PREM.jpg?v=638658057064570000"
+      },
+      {
+       "imageId": "1203315",
+       "cacheId": "1203315",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203315/FD8315_100_P_9_PREM.jpg?v=638658065542600000"
+      },
+      {
+       "imageId": "1203632",
+       "cacheId": "1203632",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203632/FD8315_100_Q_10_PREM.jpg?v=638658072599230000"
+      }
+     ],
+     "itemId": "115620",
+     "name": "Talle: H 7 / M 8.5 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 7 / M 8.5 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597080055"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 7 / M 8.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597080055",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 7 / M 8.5"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:42:56Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195667",
+       "cacheId": "1195667",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195667/FD8315_100_A_1_PREM.jpg?v=638657341743000000"
+      },
+      {
+       "imageId": "1196707",
+       "cacheId": "1196707",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196707/FD8315_100_B_2_PREM.jpg?v=638657357276330000"
+      },
+      {
+       "imageId": "1197747",
+       "cacheId": "1197747",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197747/FD8315_100_C_3_PREM.jpg?v=638657397751800000"
+      },
+      {
+       "imageId": "1198787",
+       "cacheId": "1198787",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198787/FD8315_100_D_4_PREM.jpg?v=638657429167970000"
+      },
+      {
+       "imageId": "1199827",
+       "cacheId": "1199827",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199827/FD8315_100_E_5_PREM.jpg?v=638657455630430000"
+      },
+      {
+       "imageId": "1200838",
+       "cacheId": "1200838",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200838/FD8315_100_F_6_PREM.jpg?v=638658019680870000"
+      },
+      {
+       "imageId": "1201815",
+       "cacheId": "1201815",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201815/FD8315_100_H_7_PREM.jpg?v=638658038923200000"
+      },
+      {
+       "imageId": "1202785",
+       "cacheId": "1202785",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202785/FD8315_100_K_8_PREM.jpg?v=638658057079200000"
+      },
+      {
+       "imageId": "1203316",
+       "cacheId": "1203316",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203316/FD8315_100_P_9_PREM.jpg?v=638658065554300000"
+      },
+      {
+       "imageId": "1203633",
+       "cacheId": "1203633",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203633/FD8315_100_Q_10_PREM.jpg?v=638658072615570000"
+      }
+     ],
+     "itemId": "115621",
+     "name": "Talle: H 6.5 / M 8 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 6.5 / M 8 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597076386"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 6.5 / M 8"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597076386",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 6.5 / M 8"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": true,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 10000,
+        "discountHighlights": [],
+        "Installments": [
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express à vista"
+         },
+         {
+          "Value": 159000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 2 vezes sem juros"
+         },
+         {
+          "Value": 106000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 3 vezes sem juros"
+         },
+         {
+          "Value": 53000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "American Express",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "American Express 6 vezes sem juros"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa à vista"
+         },
+         {
+          "Value": 159000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 2 vezes sem juros"
+         },
+         {
+          "Value": 106000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 3 vezes sem juros"
+         },
+         {
+          "Value": 53000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 6 vezes sem juros"
+         },
+         {
+          "Value": 35334,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Visa",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Visa 9 vezes sem juros"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard à vista"
+         },
+         {
+          "Value": 159000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 2 vezes sem juros"
+         },
+         {
+          "Value": 106000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 3 vezes sem juros"
+         },
+         {
+          "Value": 53000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 6 vezes sem juros"
+         },
+         {
+          "Value": 35334,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 9,
+          "PaymentSystemName": "Mastercard",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Mastercard 9 vezes sem juros"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Visa Electron",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Visa Electron à vista"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja à vista"
+         },
+         {
+          "Value": 159000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 2 vezes sem juros"
+         },
+         {
+          "Value": 106000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 3 vezes sem juros"
+         },
+         {
+          "Value": 53000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "Naranja",
+          "PaymentSystemGroupName": "creditCardPaymentGroup",
+          "Name": "Naranja 6 vezes sem juros"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Maestro",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Maestro à vista"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Venda Direta Debito",
+          "PaymentSystemGroupName": "debitDirectSalePaymentGroup",
+          "Name": "Venda Direta Debito à vista"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Venda Direta Credito",
+          "PaymentSystemGroupName": "creditDirectSalePaymentGroup",
+          "Name": "Venda Direta Credito à vista"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Mastercard Debit",
+          "PaymentSystemGroupName": "debitCardPaymentGroup",
+          "Name": "Mastercard Debit à vista"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "MercadoPagoPro",
+          "PaymentSystemGroupName": "MercadoPagoProPaymentGroup",
+          "Name": "MercadoPagoPro à vista"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "GOcuotas",
+          "PaymentSystemGroupName": "GOcuotasPaymentGroup",
+          "Name": "GOcuotas à vista"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "Modo Payment",
+          "PaymentSystemGroupName": "Modo PaymentPaymentGroup",
+          "Name": "Modo Payment à vista"
+         },
+         {
+          "Value": 317999,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 1,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay à vista"
+         },
+         {
+          "Value": 159000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 2,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 2 vezes sem juros"
+         },
+         {
+          "Value": 106000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 3,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 3 vezes sem juros"
+         },
+         {
+          "Value": 53000,
+          "InterestRate": 0,
+          "TotalValuePlusInterestRate": 317999,
+          "NumberOfInstallments": 6,
+          "PaymentSystemName": "WH Google Pay",
+          "PaymentSystemGroupName": "WH Google PayPaymentGroup",
+          "Name": "WH Google Pay 6 vezes sem juros"
+         }
+        ],
+        "Price": 317999,
+        "ListPrice": 529999,
+        "spotPrice": 317999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195668",
+       "cacheId": "1195668",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195668/FD8315_100_A_1_PREM.jpg?v=638657341756030000"
+      },
+      {
+       "imageId": "1196708",
+       "cacheId": "1196708",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196708/FD8315_100_B_2_PREM.jpg?v=638657357292070000"
+      },
+      {
+       "imageId": "1197748",
+       "cacheId": "1197748",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197748/FD8315_100_C_3_PREM.jpg?v=638657397768770000"
+      },
+      {
+       "imageId": "1198788",
+       "cacheId": "1198788",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198788/FD8315_100_D_4_PREM.jpg?v=638657429182500000"
+      },
+      {
+       "imageId": "1199828",
+       "cacheId": "1199828",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199828/FD8315_100_E_5_PREM.jpg?v=638657455645900000"
+      },
+      {
+       "imageId": "1200839",
+       "cacheId": "1200839",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200839/FD8315_100_F_6_PREM.jpg?v=638658019694600000"
+      },
+      {
+       "imageId": "1201816",
+       "cacheId": "1201816",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201816/FD8315_100_H_7_PREM.jpg?v=638658038938100000"
+      },
+      {
+       "imageId": "1202786",
+       "cacheId": "1202786",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202786/FD8315_100_K_8_PREM.jpg?v=638658057095000000"
+      },
+      {
+       "imageId": "1203317",
+       "cacheId": "1203317",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203317/FD8315_100_P_9_PREM.jpg?v=638658065566570000"
+      },
+      {
+       "imageId": "1203634",
+       "cacheId": "1203634",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203634/FD8315_100_Q_10_PREM.jpg?v=638658072633300000"
+      }
+     ],
+     "itemId": "115622",
+     "name": "Talle: H 6 / M 7.5 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 6 / M 7.5 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597085715"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 6 / M 7.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597085715",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 6 / M 7.5"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195669",
+       "cacheId": "1195669",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195669/FD8315_100_A_1_PREM.jpg?v=638657341770000000"
+      },
+      {
+       "imageId": "1196709",
+       "cacheId": "1196709",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196709/FD8315_100_B_2_PREM.jpg?v=638657357308200000"
+      },
+      {
+       "imageId": "1197749",
+       "cacheId": "1197749",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197749/FD8315_100_C_3_PREM.jpg?v=638657397783870000"
+      },
+      {
+       "imageId": "1198789",
+       "cacheId": "1198789",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198789/FD8315_100_D_4_PREM.jpg?v=638657429197770000"
+      },
+      {
+       "imageId": "1199829",
+       "cacheId": "1199829",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199829/FD8315_100_E_5_PREM.jpg?v=638657455669570000"
+      },
+      {
+       "imageId": "1200840",
+       "cacheId": "1200840",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200840/FD8315_100_F_6_PREM.jpg?v=638658019707230000"
+      },
+      {
+       "imageId": "1201817",
+       "cacheId": "1201817",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201817/FD8315_100_H_7_PREM.jpg?v=638658038952830000"
+      },
+      {
+       "imageId": "1202787",
+       "cacheId": "1202787",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202787/FD8315_100_K_8_PREM.jpg?v=638658057111130000"
+      },
+      {
+       "imageId": "1203318",
+       "cacheId": "1203318",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203318/FD8315_100_P_9_PREM.jpg?v=638658065578730000"
+      },
+      {
+       "imageId": "1203635",
+       "cacheId": "1203635",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203635/FD8315_100_Q_10_PREM.jpg?v=638658072648830000"
+      }
+     ],
+     "itemId": "115623",
+     "name": "Talle: H 5.5 / M 7 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 5.5 / M 7 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597080208"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 5.5 / M 7"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597080208",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 5.5 / M 7"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195670",
+       "cacheId": "1195670",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195670/FD8315_100_A_1_PREM.jpg?v=638657341784000000"
+      },
+      {
+       "imageId": "1196710",
+       "cacheId": "1196710",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196710/FD8315_100_B_2_PREM.jpg?v=638657357324100000"
+      },
+      {
+       "imageId": "1197750",
+       "cacheId": "1197750",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197750/FD8315_100_C_3_PREM.jpg?v=638657397801270000"
+      },
+      {
+       "imageId": "1198790",
+       "cacheId": "1198790",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198790/FD8315_100_D_4_PREM.jpg?v=638657429211970000"
+      },
+      {
+       "imageId": "1199830",
+       "cacheId": "1199830",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199830/FD8315_100_E_5_PREM.jpg?v=638657455681270000"
+      },
+      {
+       "imageId": "1200841",
+       "cacheId": "1200841",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200841/FD8315_100_F_6_PREM.jpg?v=638658019720900000"
+      },
+      {
+       "imageId": "1201818",
+       "cacheId": "1201818",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201818/FD8315_100_H_7_PREM.jpg?v=638658038967230000"
+      },
+      {
+       "imageId": "1202788",
+       "cacheId": "1202788",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202788/FD8315_100_K_8_PREM.jpg?v=638658057127470000"
+      },
+      {
+       "imageId": "1203319",
+       "cacheId": "1203319",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203319/FD8315_100_P_9_PREM.jpg?v=638658065592430000"
+      },
+      {
+       "imageId": "1203636",
+       "cacheId": "1203636",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203636/FD8315_100_Q_10_PREM.jpg?v=638658072665300000"
+      }
+     ],
+     "itemId": "115624",
+     "name": "Talle: H 5 / M 6.5 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 5 / M 6.5 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597074597"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 5 / M 6.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597074597",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 5 / M 6.5"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:42:56Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195671",
+       "cacheId": "1195671",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195671/FD8315_100_A_1_PREM.jpg?v=638657341798130000"
+      },
+      {
+       "imageId": "1196711",
+       "cacheId": "1196711",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196711/FD8315_100_B_2_PREM.jpg?v=638657357339000000"
+      },
+      {
+       "imageId": "1197751",
+       "cacheId": "1197751",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197751/FD8315_100_C_3_PREM.jpg?v=638657397820770000"
+      },
+      {
+       "imageId": "1198791",
+       "cacheId": "1198791",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198791/FD8315_100_D_4_PREM.jpg?v=638657429225830000"
+      },
+      {
+       "imageId": "1199831",
+       "cacheId": "1199831",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199831/FD8315_100_E_5_PREM.jpg?v=638657455695030000"
+      },
+      {
+       "imageId": "1200842",
+       "cacheId": "1200842",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200842/FD8315_100_F_6_PREM.jpg?v=638658019734100000"
+      },
+      {
+       "imageId": "1201819",
+       "cacheId": "1201819",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201819/FD8315_100_H_7_PREM.jpg?v=638658038981130000"
+      },
+      {
+       "imageId": "1202789",
+       "cacheId": "1202789",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202789/FD8315_100_K_8_PREM.jpg?v=638658057144900000"
+      },
+      {
+       "imageId": "1203320",
+       "cacheId": "1203320",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203320/FD8315_100_P_9_PREM.jpg?v=638658065605270000"
+      },
+      {
+       "imageId": "1203637",
+       "cacheId": "1203637",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203637/FD8315_100_Q_10_PREM.jpg?v=638658072681430000"
+      }
+     ],
+     "itemId": "115625",
+     "name": "Talle: H 4.5 / M 6 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 4.5 / M 6 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597078465"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 4.5 / M 6"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597078465",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 4.5 / M 6"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195672",
+       "cacheId": "1195672",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195672/FD8315_100_A_1_PREM.jpg?v=638657341811630000"
+      },
+      {
+       "imageId": "1196712",
+       "cacheId": "1196712",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196712/FD8315_100_B_2_PREM.jpg?v=638657357355900000"
+      },
+      {
+       "imageId": "1197752",
+       "cacheId": "1197752",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197752/FD8315_100_C_3_PREM.jpg?v=638657397836800000"
+      },
+      {
+       "imageId": "1198792",
+       "cacheId": "1198792",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198792/FD8315_100_D_4_PREM.jpg?v=638657429240200000"
+      },
+      {
+       "imageId": "1199832",
+       "cacheId": "1199832",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199832/FD8315_100_E_5_PREM.jpg?v=638657455708630000"
+      },
+      {
+       "imageId": "1200843",
+       "cacheId": "1200843",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200843/FD8315_100_F_6_PREM.jpg?v=638658019747830000"
+      },
+      {
+       "imageId": "1201820",
+       "cacheId": "1201820",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201820/FD8315_100_H_7_PREM.jpg?v=638658038996430000"
+      },
+      {
+       "imageId": "1202790",
+       "cacheId": "1202790",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202790/FD8315_100_K_8_PREM.jpg?v=638658057163130000"
+      },
+      {
+       "imageId": "1203321",
+       "cacheId": "1203321",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203321/FD8315_100_P_9_PREM.jpg?v=638658065618330000"
+      },
+      {
+       "imageId": "1203638",
+       "cacheId": "1203638",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203638/FD8315_100_Q_10_PREM.jpg?v=638658072699130000"
+      }
+     ],
+     "itemId": "115626",
+     "name": "Talle: H 10.5 / M 12 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 10.5 / M 12 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597088105"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 10.5 / M 12"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597088105",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 10.5 / M 12"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195673",
+       "cacheId": "1195673",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195673/FD8315_100_A_1_PREM.jpg?v=638657341826300000"
+      },
+      {
+       "imageId": "1196713",
+       "cacheId": "1196713",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196713/FD8315_100_B_2_PREM.jpg?v=638657357371800000"
+      },
+      {
+       "imageId": "1197753",
+       "cacheId": "1197753",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197753/FD8315_100_C_3_PREM.jpg?v=638657397849570000"
+      },
+      {
+       "imageId": "1198793",
+       "cacheId": "1198793",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198793/FD8315_100_D_4_PREM.jpg?v=638657429253870000"
+      },
+      {
+       "imageId": "1199833",
+       "cacheId": "1199833",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199833/FD8315_100_E_5_PREM.jpg?v=638657455721930000"
+      },
+      {
+       "imageId": "1200844",
+       "cacheId": "1200844",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200844/FD8315_100_F_6_PREM.jpg?v=638658019760770000"
+      },
+      {
+       "imageId": "1201821",
+       "cacheId": "1201821",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201821/FD8315_100_H_7_PREM.jpg?v=638658039013570000"
+      },
+      {
+       "imageId": "1202791",
+       "cacheId": "1202791",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202791/FD8315_100_K_8_PREM.jpg?v=638658057180630000"
+      },
+      {
+       "imageId": "1203322",
+       "cacheId": "1203322",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203322/FD8315_100_P_9_PREM.jpg?v=638658065631270000"
+      },
+      {
+       "imageId": "1203639",
+       "cacheId": "1203639",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203639/FD8315_100_Q_10_PREM.jpg?v=638658072715900000"
+      }
+     ],
+     "itemId": "115627",
+     "name": "Talle: H 10 / M 11.5 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 10 / M 11.5 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597068848"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 10 / M 11.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597068848",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 10 / M 11.5"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195674",
+       "cacheId": "1195674",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195674/FD8315_100_A_1_PREM.jpg?v=638657341841030000"
+      },
+      {
+       "imageId": "1196714",
+       "cacheId": "1196714",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196714/FD8315_100_B_2_PREM.jpg?v=638657357387200000"
+      },
+      {
+       "imageId": "1197754",
+       "cacheId": "1197754",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197754/FD8315_100_C_3_PREM.jpg?v=638657397864670000"
+      },
+      {
+       "imageId": "1198794",
+       "cacheId": "1198794",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198794/FD8315_100_D_4_PREM.jpg?v=638657429267600000"
+      },
+      {
+       "imageId": "1199834",
+       "cacheId": "1199834",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199834/FD8315_100_E_5_PREM.jpg?v=638657455735800000"
+      },
+      {
+       "imageId": "1200845",
+       "cacheId": "1200845",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200845/FD8315_100_F_6_PREM.jpg?v=638658019774370000"
+      },
+      {
+       "imageId": "1201822",
+       "cacheId": "1201822",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201822/FD8315_100_H_7_PREM.jpg?v=638658039028400000"
+      },
+      {
+       "imageId": "1202792",
+       "cacheId": "1202792",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202792/FD8315_100_K_8_PREM.jpg?v=638658057196400000"
+      },
+      {
+       "imageId": "1203323",
+       "cacheId": "1203323",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203323/FD8315_100_P_9_PREM.jpg?v=638658065643600000"
+      },
+      {
+       "imageId": "1203640",
+       "cacheId": "1203640",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203640/FD8315_100_Q_10_PREM.jpg?v=638658072732570000"
+      }
+     ],
+     "itemId": "115628",
+     "name": "Talle: H 9.5 / M 11 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 9.5 / M 11 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597091655"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 9.5 / M 11"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597091655",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 9.5 / M 11"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:41:42Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195675",
+       "cacheId": "1195675",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195675/FD8315_100_A_1_PREM.jpg?v=638657341855000000"
+      },
+      {
+       "imageId": "1196715",
+       "cacheId": "1196715",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196715/FD8315_100_B_2_PREM.jpg?v=638657357403730000"
+      },
+      {
+       "imageId": "1197755",
+       "cacheId": "1197755",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197755/FD8315_100_C_3_PREM.jpg?v=638657397881170000"
+      },
+      {
+       "imageId": "1198795",
+       "cacheId": "1198795",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198795/FD8315_100_D_4_PREM.jpg?v=638657429281600000"
+      },
+      {
+       "imageId": "1199835",
+       "cacheId": "1199835",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199835/FD8315_100_E_5_PREM.jpg?v=638657455749700000"
+      },
+      {
+       "imageId": "1200846",
+       "cacheId": "1200846",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200846/FD8315_100_F_6_PREM.jpg?v=638658019794100000"
+      },
+      {
+       "imageId": "1201823",
+       "cacheId": "1201823",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201823/FD8315_100_H_7_PREM.jpg?v=638658039043700000"
+      },
+      {
+       "imageId": "1202793",
+       "cacheId": "1202793",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202793/FD8315_100_K_8_PREM.jpg?v=638658057211000000"
+      },
+      {
+       "imageId": "1203324",
+       "cacheId": "1203324",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203324/FD8315_100_P_9_PREM.jpg?v=638658065656330000"
+      },
+      {
+       "imageId": "1203641",
+       "cacheId": "1203641",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203641/FD8315_100_Q_10_PREM.jpg?v=638658072749500000"
+      }
+     ],
+     "itemId": "115629",
+     "name": "Talle: H 9 / M 10.5 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 9 / M 10.5 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597093246"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 9 / M 10.5"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597093246",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 9 / M 10.5"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    },
+    {
+     "sellers": [
+      {
+       "sellerId": "1",
+       "sellerName": "Nike Argentina",
+       "addToCartLink": "",
+       "sellerDefault": false,
+       "commertialOffer": {
+        "DeliverySlaSamplesPerRegion": {},
+        "DeliverySlaSamples": [],
+        "AvailableQuantity": 0,
+        "discountHighlights": [],
+        "Installments": [],
+        "Price": 529999,
+        "ListPrice": 529999,
+        "spotPrice": 529999,
+        "taxPercentage": 0,
+        "PriceWithoutDiscount": 529999,
+        "Tax": 0,
+        "GiftSkuIds": [],
+        "BuyTogether": [],
+        "ItemMetadataAttachment": [],
+        "RewardValue": 0,
+        "PriceValidUntil": "2027-12-15T14:42:56Z",
+        "GetInfoErrorMessage": null,
+        "CacheVersionUsedToCallCheckout": "",
+        "teasers": []
+       }
+      }
+     ],
+     "images": [
+      {
+       "imageId": "1195676",
+       "cacheId": "1195676",
+       "imageTag": "",
+       "imageLabel": "frente",
+       "imageText": "frente",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1195676/FD8315_100_A_1_PREM.jpg?v=638657341868800000"
+      },
+      {
+       "imageId": "1196716",
+       "cacheId": "1196716",
+       "imageTag": "",
+       "imageLabel": "atrás",
+       "imageText": "atrás",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1196716/FD8315_100_B_2_PREM.jpg?v=638657357418870000"
+      },
+      {
+       "imageId": "1197756",
+       "cacheId": "1197756",
+       "imageTag": "",
+       "imageLabel": "detalle1",
+       "imageText": "detalle1",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1197756/FD8315_100_C_3_PREM.jpg?v=638657397893800000"
+      },
+      {
+       "imageId": "1198796",
+       "cacheId": "1198796",
+       "imageTag": "",
+       "imageLabel": "detalle2",
+       "imageText": "detalle2",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1198796/FD8315_100_D_4_PREM.jpg?v=638657429295300000"
+      },
+      {
+       "imageId": "1199836",
+       "cacheId": "1199836",
+       "imageTag": "",
+       "imageLabel": "detalle3",
+       "imageText": "detalle3",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1199836/FD8315_100_E_5_PREM.jpg?v=638657455763630000"
+      },
+      {
+       "imageId": "1200847",
+       "cacheId": "1200847",
+       "imageTag": "",
+       "imageLabel": "detalle4",
+       "imageText": "detalle4",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1200847/FD8315_100_F_6_PREM.jpg?v=638658019807370000"
+      },
+      {
+       "imageId": "1201824",
+       "cacheId": "1201824",
+       "imageTag": "",
+       "imageLabel": "detalle5",
+       "imageText": "detalle5",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1201824/FD8315_100_H_7_PREM.jpg?v=638658039058870000"
+      },
+      {
+       "imageId": "1202794",
+       "cacheId": "1202794",
+       "imageTag": "",
+       "imageLabel": "detalle6",
+       "imageText": "detalle6",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1202794/FD8315_100_K_8_PREM.jpg?v=638658057226800000"
+      },
+      {
+       "imageId": "1203325",
+       "cacheId": "1203325",
+       "imageTag": "",
+       "imageLabel": "detalle7",
+       "imageText": "detalle7",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203325/FD8315_100_P_9_PREM.jpg?v=638658065669230000"
+      },
+      {
+       "imageId": "1203642",
+       "cacheId": "1203642",
+       "imageTag": "",
+       "imageLabel": "detalle8",
+       "imageText": "detalle8",
+       "imageUrl": "https://nikearprod.vtexassets.com/arquivos/ids/1203642/FD8315_100_Q_10_PREM.jpg?v=638658072766600000"
+      }
+     ],
+     "itemId": "115630",
+     "name": "Talle: H 8.5 / M 10 Color: Blanco",
+     "nameComplete": "Nike Alphafly 3 Talle: H 8.5 / M 10 Color: Blanco",
+     "complementName": "Zapatillas de Running para Mujer",
+     "referenceId": [
+      {
+       "Key": "RefId",
+       "Value": "197597090443"
+      }
+     ],
+     "measurementUnit": "un",
+     "unitMultiplier": 1,
+     "variations": [
+      {
+       "name": "talle",
+       "values": [
+        "H 8.5 / M 10"
+       ]
+      },
+      {
+       "name": "color",
+       "values": [
+        "Blanco"
+       ]
+      }
+     ],
+     "ean": "197597090443",
+     "modalType": "",
+     "videos": [],
+     "attachments": [],
+     "isKit": false,
+     "attributes": [],
+     "talle": [
+      "H 8.5 / M 10"
+     ],
+     "color": [
+      "Blanco"
+     ]
+    }
+   ],
+   "categoriesIds": [
+    "/2/31/32/",
+    "/2/31/",
+    "/2/",
+    "/2/48/",
+    "/2/48/49/",
+    "/2/63/",
+    "/2/63/64/"
+   ],
+   "releaseDate": 1483228800000,
+   "metaTagDescription": "",
+   "origin": "intelligent-search",
+   "productTitle": ""
+  }
+ ],
+ "recordsFiltered": 5,
+ "correction": {
+  "misspelled": false
+ },
+ "fuzzy": "0",
+ "operator": "and",
+ "translated": false,
+ "pagination": {
+  "count": 1,
+  "current": {
+   "index": 1,
+   "proxyUrl": "search/trade-policy/1?an=nikearprod&query=alphafly&count=50&page=1&locale=es-AR&hide-unavailable-items=false&operator=and&fuzzy=0"
+  },
+  "before": [],
+  "after": [],
+  "perPage": 50,
+  "next": {
+   "index": 0
+  },
+  "previous": {
+   "index": 0
+  },
+  "first": {
+   "index": 0
+  },
+  "last": {
+   "index": 0
+  }
+ },
+ "options": {
+  "sorts": [],
+  "counts": [],
+  "deliveryPromisesEnabled": true,
+  "dpStatus": "missing_hash"
+ },
+ "searchId": "b1223c3cb62144f59a9633fc747f3719"
+}

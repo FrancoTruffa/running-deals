@@ -1,0 +1,120 @@
+# Fase 0: discovery (2026-12-15)
+
+Relevamiento hecho con Playwright usando el Google Chrome local (`channel="chrome"`), en modo visible, con un perfil temporal limpio y desde una IP residencial. La navegación fue secuencial, con 3 a 6 s de jitter. Lo complementé con requests directos (curl) solo a endpoints que robots.txt permite. El script está en `scripts/discovery.py`. Las respuestas crudas quedaron en `discovery-out/` (ignorado por git) y las representativas en `tests/fixtures/`.
+
+## Resumen
+
+| Tienda | Plataforma | Estado | Estrategia recomendada para el collector |
+|---|---|---|---|
+| newsport.com.ar | VTEX (IO) | ✅ ok, sin anti-bot | **httpx** directo a `/api/catalog_system/pub/products/search` |
+| nike.com.ar | **VTEX (IO)** detrás de **Cloudflare** | ✅ ok con navegador / ❌ 403 con curl | **Playwright**: se abre la home y la API VTEX se llama con `fetch()` desde la página |
+| adidas.com.ar | SFCC + Akamai | ❌ **blocked**, incluso con Chrome real | Marcar `blocked`. Alternativa: tomar el precio de adidas de los revendedores o de Mercado Libre (Fase 5) |
+| dexter.com.ar | SFCC (grupo Dabra) | ✅ ok, sin anti-bot | **httpx** sobre el HTML: búsqueda `/buscar?q=` y página de producto (JSON-LD + markup de talles) |
+| moov / stockcenter | SFCC (mismo código que Dexter) | ✅ ok | El mismo collector que Dexter, parametrizado por dominio |
+
+## Discrepancias con lo que suponía el prompt
+
+1. **Nike no es una plataforma desconocida: es VTEX.** Tiene la misma API pública que Newsport, pero detrás de Cloudflare: curl recibe 403 hasta en `robots.txt` y Chrome con Playwright pasa sin challenge. *Propuesta:* collector VTEX compartido con dos "transportes": httpx para Newsport y `page.evaluate(fetch)` en Playwright para Nike.
+2. **adidas está bloqueado por Akamai incluso con un navegador real visible**, tanto en la home como en una URL directa de producto (`/zapatillas-adizero-adios-pro-4/JP6623.html`). Hice un solo reintento, 60 s después. El bloqueo devuelve **HTTP 200** con una página de error ("Unfortunately we are unable to give you access…"), así que **la detección tiene que mirar el contenido además del status**. Además, robots.txt prohíbe `/search?*`, `/api/search/product/*` y `/api/products/*/availability`, así que aunque no hubiera bloqueo, la búsqueda y el stock no se podrían usar. *Propuesta:* dejar el collector de adidas implementado como "intento + `blocked`", que es lo que pide la Fase 2, y usar como referencia oficial de adidas el precio de los revendedores (hoy Newsport y Dexter tienen el Adios Pro 4 al mismo precio, $499.999) o Mercado Libre en la Fase 5.
+3. **Dexter: robots.txt prohíbe `/on/demandware.store`**, que es donde están los endpoints AJAX de SFCC (`Search-ShowAjax`, `Product-Variation`, etc.). No los voy a usar. Toda la información necesaria está en el HTML de páginas permitidas: `/buscar?q=` y `/{slug}/{CODE}.html`.
+4. **Dexter y Moov no venden Alphafly.** La búsqueda devuelve "No encontramos resultados para la palabra que ingresaste." y muestra productos genéricos de relleno. El collector tiene que detectar ese marcador para no tomar el relleno como resultado.
+5. **El precio puede variar por talle.** En Nike, FN7673-900 tiene un solo talle a $264.999 y el resto a $529.999. Esto confirma que el modelo `price_snapshots` por talle es necesario.
+6. **Existe Adios Pro 5** (KI8294, KJ7040, etc.) y también Alphafly 3 *Electric* y *SE*. Los dejé comentados en `config/tracked.yaml` para que elijas.
+
+---
+
+## newsport.com.ar: VTEX
+
+- **robots.txt:** prohíbe `/img/*`, `/account/*`, `/login/*`, `/checkout/*`, `/busca/*`, `/quick-view/*` y `/espiar/*`. **No prohíbe `/api/`.**
+- **Bloqueo:** ninguno, ni con curl ni con el navegador.
+- **Endpoints útiles:**
+  - Búsqueda: `GET /api/catalog_system/pub/products/search?ft={term}&_from=0&_to=49`. Devuelve una lista de productos con todos los SKU. Paginación con `_from`/`_to` (máximo 50).
+  - Por código: `GET /api/catalog_system/pub/products/search?fq=alternateIds_RefId:{code}` (lo probé en Nike, que tiene la misma API).
+  - Producto por slug: `GET /api/catalog_system/pub/products/search/{linkText}/p`. Es la que usa el sitio en la PDP.
+  - Intelligent Search: `GET /api/io/_v/api/intelligent-search/product_search/?query={term}&count=50&page=1&locale=es-AR&hideUnavailableItems=false`. Trae `priceRange` resumido y es útil para `discover`. Para el `snapshot` conviene `catalog_system`, porque trae el detalle por SKU.
+- **Campos** (por producto → `items[]` → `sellers[0].commertialOffer`):
+
+  | Concepto | Campo | Formato |
+  |---|---|---|
+  | precio de venta | `Price` | float en **pesos** (`519999.0`) → convertir a centavos con `Decimal` |
+  | precio de lista | `ListPrice` | float en pesos |
+  | stock | `AvailableQuantity` | int. **Parece tener tope en 10**, así que es un indicador y no un stock real |
+  | talle | `items[].name` / `items[].Talle[0]` | **AR** con coma decimal: `"43,5"` |
+  | código | `productReference` | `HF7357900` (Nike **sin guion**), `JS2579` (adidas) |
+  | código por talle | `items[].referenceId[0].Value` | `"HF7357900 - 100"`: el sufijo es un **código de talle = US × 10** (ver Talles) |
+  | otros | `link`, `productName`, `brand`, `Color`, `Género`, `items[].ean` | |
+
+- **Cuotas:** `commertialOffer.Installments[]` trae los planes por medio de pago. Puede servir para la regla 5.
+- **Fixtures:** `newsport/catalog_product_hf7357900.json`, `catalog_search_ft_alphafly.json`, `catalog_search_ft_adios_pro.json` (recortado a 3 productos) e `intelligent_search_alphafly.json`.
+
+## nike.com.ar: VTEX + Cloudflare (Southbay)
+
+- **robots.txt** (leído con el navegador): igual que Newsport (plantilla VTEX). **`/api/` está permitido.** Comentario: `# www.nike.com.ar robots.txt -- just crawl it.`
+- **Bloqueo:** **curl → 403 de Cloudflare** ("Attention Required! | Cloudflare"). Con Chrome y Playwright en modo visible: home, búsqueda, PDP y API respondieron 200 sin challenge.
+- **Endpoints:** los mismos de VTEX. Los probé con `fetch()` desde la página y todos dieron 200:
+  - `/api/catalog_system/pub/products/search?ft=alphafly` → 5 productos.
+  - `/api/catalog_system/pub/products/search?fq=alternateIds_RefId:FD8311-300` → 1 producto. **Sirve para `snapshot` por código.**
+  - `/api/io/_v/api/intelligent-search/product_search/?query=alphafly…`
+  - La búsqueda del sitio es `/{term}?_q={term}&map=ft`. La PDP es `/{slug}-{code}/p` y trae el estado VTEX embebido en `__STATE__`, pero no hace falta usarlo.
+- **Diferencias con Newsport:**
+  - `productReference` viene **con guion**: `FD8311-300`.
+  - Talle en `items[].talle[0]`, en **US**: `"9.5"`. En unisex viene `"H 5.5 / M 7"` (US hombre / US mujer). `items[].name` = `"Talle: 9.5 Color: Verde"`.
+  - `referenceId` es el **EAN**, no código+talle.
+  - Hay descuentos reales hoy: FD8311-800 a $344.499 (lista $529.999) y FN7673-900 en un solo talle a $264.999.
+- **Fixtures:** `nike/catalog_search_ft_alphafly.json` (3 productos), `catalog_search_fq_refid_fd8311-300.json`, `intelligent_search_alphafly_trimmed.json` y `blocked_cloudflare_403.html`.
+
+## adidas.com.ar: SFCC + Akamai → `blocked`
+
+- **robots.txt** (lo pude leer con el navegador en el primer request): prohíbe `/on/demandware.store/…`, `/search?*`, `/api/search/product/*`, `/api/products/*/availability`, `/_bm/_data`, `*/account/*`, etc. Permite `/*/*.html*` (PDP).
+- **Bloqueo:** curl → 403 con la página WAF de Akamai. Chrome visible → **HTTP 200 con la página de bloqueo** ("Reference Error: …"), tanto en la home como en la PDP directa de JP6623. No intenté nada más.
+- **Marcadores para detectar el bloqueo:** `unable to give you access to our site` y `Reference Error:`.
+- **Fixtures:** `adidas/robots.txt`, `blocked_akamai_200.html` y `blocked_akamai_curl_403.html`.
+
+## dexter.com.ar (y moov.com.ar / stockcenter.com.ar): SFCC, grupo Dabra
+
+- **robots.txt:** prohíbe `/on/demandware.store` (todos los controladores AJAX), los parámetros de refinamiento (`pmin`, `pmax`, `prefn*`, `prefv*`, `srule`), carrito, checkout y cuenta. **Permite `/buscar?q=` y las PDP.** Moov y Stockcenter tienen el mismo robots.txt.
+- **Bloqueo:** ninguno.
+- **Búsqueda:** `GET /buscar?q={term}` es HTML renderizado en el servidor.
+  - JSON-LD `ItemList` con las URL de producto.
+  - Tiles con `data-pid="{CODE}"` y precio en `<span class="value" content="499999.00">`.
+  - **Sin resultados:** el texto `No encontramos resultados para la palabra que ingresaste.` aparece junto con productos de relleno.
+- **Producto:** `GET /{slug}/{CODE}.html`.
+  - JSON-LD `Product`: `sku`, `mpn` (=CODE), `offers.price` (string `"499999.00"`), `priceCurrency: ARS` y `availability`.
+  - Precio en el markup: `.prices .sales .value[content]`. **El precio de lista tachado no aparece en ningún producto relevado hoy, porque ninguno estaba con descuento.** En SFCC suele ser `.strike-through.list .value[content]`. Queda **pendiente de verificar en la Fase 2** con un producto rebajado.
+  - Talles: `<li class="variation-attribute-size [disabled] wrapper" data-sku="{CODE}_{UK}_1" data-attr-value="{AR}">` con un tooltip `US / UK / EU / CM`.
+    - **Stock** = el `li` no tiene la clase `disabled`. No hay cantidad. `variation-available` indica si el talle está *seleccionado*, no la disponibilidad.
+    - **El talle del `data-sku` es UK** (adidas). Ejemplo: AR 41 → `data-sku=ADKI4780_8.5_1`, tooltip US 9 / UK 8.5 / EU 42 / CM 26.3.
+- **Código de artículo:** CODE = **prefijo de marca + código del fabricante**: `AD` + `KI4780` (adidas), `NI` + `HJ9198-003` (Nike), `PU` + … (Puma), `UA`, `ON`. Regex propuesto: `^(AD|NI|PU|UA|ON)([A-Z0-9]+(?:-[0-9]{3})?)$`.
+- **Fixtures:** `dexter/product_adki4780.html.gz`, `search_adios_pro.html.gz`, `search_no_results_alphafly.html.gz` y `stockcenter/product_adkj7042.html.gz`.
+
+---
+
+## Códigos de artículo: normalización propuesta
+
+| Origen | Ejemplo crudo | Canónico |
+|---|---|---|
+| nike.com.ar `productReference` / URL `…-fd8311-300/p` | `FD8311-300` | `FD8311-300` |
+| newsport (Nike) | `HF7357900`, URL `…-hf7357900/p` | `HF7357-900` (regex `^([A-Z]{2}\d{4})-?(\d{3})$`) |
+| newsport (adidas) | `JS2579` | `JS2579` |
+| Dabra | `ADKI4780`, `NIHJ9198-003` | sacar el prefijo de marca → `KI4780`, `HJ9198-003` |
+| adidas.com.ar URL | `/…/JP6623.html` | `JP6623` |
+
+Nike: `^[A-Z]{2}\d{4}-\d{3}$`. adidas: `^[A-Z]{2}\d{4}$`. Todo en mayúsculas.
+
+## Talles
+
+| Tienda | Sistema que expone | Cómo llegar a US |
+|---|---|---|
+| nike.com.ar | **US** directo (`"9.5"`, unisex `"H 9 / M 10.5"`) | directo. En unisex, tomar `H` |
+| newsport | **AR** (`"43,5"`) + sufijo del RefId | **sufijo/10 = US**. Validado en adidas contra la tabla de Dexter en 3 talles (AR 41 → 90 = US 9, AR 41,5 → 95 = US 9.5, AR 43 → 105 = US 10.5). En Nike es consistente con la tabla habitual (AR 43 → 100 = US 10), pero **falta validarlo contra la tabla oficial** |
+| dexter / stockcenter | **AR** + tooltip US/UK/EU/CM + UK en `data-sku` | US directo del tooltip |
+| adidas.com.ar | bloqueado | n/a |
+
+⚠️ El AR **no es comparable entre marcas**: Nike AR 43 = US 10 y adidas AR 42 = US 10. Por eso conviene normalizar con los datos que da cada tienda (sufijo o tooltip) y no con una tabla AR genérica. Si un talle no se puede derivar, `size_us = NULL`.
+
+## Pendientes para vos
+
+1. Completar `user.sizes` en `config/tracked.yaml`.
+2. Elegir si sumar Alphafly 3 Electric / SE, Adios Pro 5 y otros Adizero (están comentados).
+3. Aprobar el enfoque para Nike (Playwright + `fetch` a la API VTEX desde la página) y para adidas (`blocked` + precio de referencia desde revendedores o ML).
+4. Confirmar si Moov y Stockcenter entran como tiendas, ya que salen casi gratis con el collector de Dexter.

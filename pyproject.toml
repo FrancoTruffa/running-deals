@@ -1,0 +1,39 @@
+[project]
+name = "running-deals"
+version = "0.1.0"
+description = "Detector de ofertas reales en zapatillas de running (Argentina)"
+authors = [
+    { name = "Franco", email = "49839505+FrancoTruffa@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.29.0",
+    "playwright>=1.66.0",
+    "pyyaml>=6.0.5",
+]
+
+[project.scripts]
+running-deals = "running_deals:main"
+
+[build-system]
+requires = ["uv_build>=0.13.15,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/*" = ["E501", "SIM105"]  # scripts descartables de discovery

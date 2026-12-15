@@ -1,0 +1,101 @@
+# Tue, 15 Dec 2026 13:51:08 GMT (build: jaas-790)
+# AR
+
+User-agent: *
+Disallow: /on/demandware.store/Sites-adidas-AR-Site/es_AR/
+Disallow: /search?*
+Disallow: /personalizationengine
+Disallow: /api/consents/*
+Disallow: */account/*
+Disallow: /api/profanityList
+Disallow: /api/session-events
+Disallow: /_bm/_data
+Disallow: /api/ugc/models/*
+Disallow: /api/search/product/*
+Disallow: /api/pages/plp?path=/no-search-results
+Disallow: /api/chk/customer/baskets*
+Disallow: /api/products/*/availability
+Disallow: /*payment/*
+Disallow: /*session-expired*
+Disallow: *404_page_not_found*
+Disallow: /*|*
+Disallow: /*%7C*
+Disallow: */order-details
+Disallow: */confirmation
+ 
+Allow: /*-*-*-*-*.js*
+Allow: /*-*-*-*-*.json*
+Allow: /*-*-*-*-*.css*
+Allow: /*-*-*-*-*.svg*
+Allow: /*-*-*-*-*.png*
+Allow: /*-*-*-*-*.gif*
+Allow: /*-*-*-*-*.jpg*
+Allow: /*-*-*-*-*.jpeg*
+Allow: /*-*-*-*-*.webp*
+Allow: /*-*-*-*-*.woff2*
+Allow: /*-*-*-*-*.html*
+Allow: /*-*-*-*-*.xml*
+Allow: /*/*.html*
+Allow: /*size_charts/*-*-*-*-*
+Allow: /*storefront/*-*-*-*-*
+Allow: /*blog/*-*-*-*-*
+Allow: /*blogs/*-*-*-*-*
+Allow: /*api/*-*-*-*-*
+Allow: /ayuda/*
+Allow: /ayuda/*-*-*-*-*
+Allow: /*stores/*-*-*-*-*
+Allow: /static/*favicon
+
+Disallow: /*-*-*-*-*
+
+# Taxonomy Attributes
+Disallow: /*?*campaignplp*
+Disallow: /*?*hiddencampaign*
+Disallow: /*?*foottype*
+Disallow: /*?*collection*
+Disallow: /*?*sportsubsub*
+Disallow: /*?*age*
+Disallow: /*?*functions*
+Disallow: /*?*sportsub*
+Disallow: /*?*bestfor*
+Disallow: /*?*productlinestyle*
+Disallow: /*?*gender*
+Disallow: /*?*searchcolor*
+Disallow: /*?*features*
+Disallow: /*?*gendersub*
+Disallow: /*?*outlet*
+Disallow: /*?*surface*
+Disallow: /*?*partner*
+Disallow: /*?*division*
+Disallow: /*?*shoefinder*
+Disallow: /*?*producttype*
+Disallow: /*?*new_arrivals*
+Disallow: /*?*sport*
+Disallow: /*?*activity*
+Disallow: /*?*base_material*
+Disallow: /*?*pattern*
+Disallow: /*?*prefn*
+Disallow: /*?*prefv*
+Disallow: /*?*price*
+Disallow: /*?*rise*
+Disallow: /*?*sale*
+Disallow: /*?*sz*
+Disallow: /*?*v_size*
+Disallow: /*?_remoteinclude*
+Disallow: /*?itemselector*
+Disallow: /*?ref*
+Disallow: /*pmax*
+Disallow: /*pmin*
+Disallow: /*N4i>*
+Disallow: /*n4i>*
+
+User-Agent: AhrefsBot 
+Crawl-delay: 10 
+
+User-Agent: Pinterestbot 
+Crawl-delay: 10
+
+User-Agent: ClaudeBot
+Crawl-delay: 6
+
+Sitemap: https://www.adidas.com.ar/glass/sitemaps/adidas/AR/es/sitemap-index.xml
