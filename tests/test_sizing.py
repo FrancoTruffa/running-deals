@@ -78,8 +78,12 @@ def test_nike_proposal_exact(sizes: SizeNormalizer) -> None:
 
 
 def test_nike_sizes_not_used_until_confirmed(tracked: TrackedConfig) -> None:
-    assert tracked.user.sizes_for("adidas") == {Decimal("10.5")}
-    assert tracked.user.sizes_for("nike") == set()  # nike_confirmed: false
+    confirmed = tracked.user
+    assert confirmed.nike_confirmed
+    assert confirmed.sizes_for("nike") == {Decimal("10.5"), Decimal("11")}
+    unconfirmed = confirmed.model_copy(update={"nike_confirmed": False})
+    assert unconfirmed.sizes_for("nike") == set()
+    assert unconfirmed.sizes_for("nike", include_unconfirmed=True) == {Decimal("10.5"), Decimal("11")}
 
 
 # ---------- normalización por tienda ----------

@@ -10,7 +10,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 
 ## Estado
 - Fase 0 (discovery): hecha el 2026-12-15 → `docs/discovery.md`.
-- Fase 1 (esqueleto + VTEX Newsport/Nike + talles): hecha el 2026-12-15. **Esperando que confirmes los talles de Nike** (`docs/sizing.md`; propuesta US 10.5 y 11).
+- Fase 1 (esqueleto + VTEX Newsport/Nike + talles): hecha el 2026-12-15. Talles de Nike **confirmados**: US 10.5 y 11.
 - Próxima: Fase 2 (SFCC: Dexter, moov, stockcenter).
 
 ## Fases (v2)

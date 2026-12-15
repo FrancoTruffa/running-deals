@@ -11,8 +11,8 @@ user:
     labels: { ar: "43", uk: "10", us: "10.5" }
   target_sizes:
     adidas: { us: ["10.5"] }   # exacto, talle comprobado
-    nike: { us: [] }           # se completa con el procedimiento de docs/sizing.md
-  nike_confirmed: false        # hasta que lo confirmes, los talles de Nike no se usan en alertas
+    nike: { us: ["10.5", "11"] }   # largo de pie 27.6 cm entre US 10.5 y 11 (docs/sizing.md)
+  nike_confirmed: true         # confirmado por el usuario el 2026-12-15
   extra_half_sizes: false      # si true, sigue también medio número arriba y abajo
 
 models:

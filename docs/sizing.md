@@ -9,7 +9,7 @@ adidas Terrex Agravic Speed 2: etiqueta **AR 43 / UK 10 / US 10.5**.
 | Marca | Talle(s) US | Estado |
 |---|---|---|
 | adidas | **10.5** | exacto (talle comprobado) |
-| Nike | **propuesta: 10.5 y 11** | ⚠️ **pendiente de tu confirmación**: hasta entonces no se usa en alertas (`nike_confirmed: false`) |
+| Nike | **10.5 y 11** | ✅ confirmado el 2026-12-15 (`nike_confirmed: true`) |
 
 ## Cálculo para Nike
 
