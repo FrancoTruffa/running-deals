@@ -104,6 +104,50 @@ class SizeNormalizer:
             return SizeInfo(raw, SizeSystem.AR, us)
         return SizeInfo(raw, opts.size_system, None)
 
+    def sfcc(
+        self,
+        *,
+        brand: str | None,
+        label: str,
+        tooltip: Mapping[str, str],
+        mens: bool = True,
+        system: SizeSystem = SizeSystem.AR,
+    ) -> SizeInfo:
+        """Dabra: `label` = AR de `data-attr-value`; `tooltip` = US/UK/EU/CM de ese talle.
+
+        - adidas: match directo de etiqueta sobre el AR. Si el AR coincide pero el tooltip del
+          talle dice otro US/UK que la etiqueta del usuario, es ambiguo: NULL + reporte.
+        - Nike: el US que muestra el tooltip de cada talle. Sin US claro: NULL + reporte.
+        """
+        raw = label.strip()
+        b = (brand or "").lower()
+        target = self.label_targets.get(b)
+        if target is not None:
+            info = self.label_match(raw, system, target, mens=mens)
+            if info.size_us is None:
+                return info
+            clash = [
+                f"{k} {tooltip[k]}"
+                for k in ("US", "UK")
+                if k in tooltip
+                and target.labels_for(k)
+                and parse_number(tooltip[k]) not in {parse_number(x) for x in target.labels_for(k)}
+            ]
+            if clash:
+                issue = f"{system.value} {raw} coincide pero el tooltip dice {', '.join(clash)}"
+                return SizeInfo(raw, system, None, issue)
+            return info
+        if b == "nike":
+            if not mens:
+                return SizeInfo(raw, system, None, f"talle de mujer, no comparable: {raw!r}")
+            us = parse_number(tooltip.get("US", ""))
+            if us is None:
+                shown = tooltip.get("US")
+                issue = f"{system.value} {raw!r} sin equivalencia US clara (tooltip: {shown!r})"
+                return SizeInfo(raw, system, None, issue)
+            return SizeInfo(raw, system, us)
+        return SizeInfo(raw, system, None)
+
     @staticmethod
     def label_match(
         raw: str, system: SizeSystem, target: BrandTarget, *, mens: bool = True

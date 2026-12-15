@@ -114,6 +114,57 @@ def vtex_routes(store: str, by_term: dict[str, str]) -> Route:
     return route
 
 
+def html_response(store: str, name: str) -> RawResponse:
+    return RawResponse(200, "text/html; charset=utf-8", fixture_text(store, name))
+
+
+# Búsquedas de los modelos trackeados -> fixture de cada tienda Dabra (el resto: sin resultados).
+SFCC_SEARCHES: dict[str, dict[str, str]] = {
+    "dexter": {
+        "adios pro 4": "search_adios_pro.html.gz",
+        "adios pro 5": "search_adios_pro.html.gz",
+        "evo sl": "search_evo_sl.html.gz",
+        "vomero premium": "search_vomero_premium.html.gz",
+    },
+    "moov": {
+        "adios pro 4": "search_adios_pro.html.gz",
+        "adios pro 5": "search_adios_pro.html.gz",
+        "evo sl": "search_evo_sl.html.gz",
+    },
+    "stockcenter": {
+        "adios pro 4": "search_adios_pro.html.gz",
+        "adios pro 5": "search_adios_pro.html.gz",
+        "evo sl": "search_evo_sl.html.gz",
+    },
+}
+
+
+def sfcc_routes(store: str, by_term: dict[str, str] | None = None) -> Route:
+    """robots.txt, /buscar?q= (fixture o 'sin resultados') y las PDP que haya como fixture."""
+    searches = SFCC_SEARCHES[store] if by_term is None else by_term
+    products = {
+        f.name.removeprefix("product_").removesuffix(".html.gz").upper(): f.name
+        for f in (FIX / store).glob("product_*.html.gz")
+    }
+
+    def route(path: str) -> RawResponse | None:
+        if path == "/robots.txt":
+            return RawResponse(200, "text/plain", fixture_text(store, "robots.txt"))
+        u = urlparse(path)
+        if u.path == "/buscar":
+            q = parse_qs(u.query)
+            name = searches.get(q.get("q", [""])[0])
+            if name is None or "start" in q:
+                return html_response(store, "search_no_results_alphafly.html.gz")
+            return html_response(store, name)
+        pid = u.path.rsplit("/", 1)[-1].removesuffix(".html")
+        if pid in products:
+            return html_response(store, products[pid])
+        return None
+
+    return route
+
+
 class FakeTransport(BaseTransport):
     def __init__(self, route: Route, *, open_error: Exception | None = None) -> None:
         super().__init__("https://fake.example", no_wait_limiter(), backoff_s=0)

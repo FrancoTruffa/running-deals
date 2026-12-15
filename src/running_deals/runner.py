@@ -12,6 +12,7 @@ from datetime import UTC, datetime, timedelta
 import structlog
 
 from running_deals.collectors.base import Collector, CollectorError
+from running_deals.collectors.sfcc import SfccCollector
 from running_deals.collectors.vtex import VtexCollector
 from running_deals.config import StoreConfig, StoresConfig, TrackedConfig
 from running_deals.domain import (
@@ -62,6 +63,12 @@ def default_transport(
     raise ValueError(f"{store}: transporte sin collector ({cfg.transport})")
 
 
+COLLECTORS: dict[str, type[VtexCollector] | type[SfccCollector]] = {
+    "vtex": VtexCollector,
+    "sfcc": SfccCollector,
+}
+
+
 @dataclass
 class RunResult:
     store: str
@@ -101,7 +108,7 @@ class Runner:
         )
 
     def runnable_stores(self, only: str | None = None) -> list[str]:
-        keys = [k for k, c in self.stores.stores.items() if c.enabled and c.platform == "vtex"]
+        keys = [k for k, c in self.stores.stores.items() if c.enabled and c.platform in COLLECTORS]
         if only is not None:
             if only not in self.stores.stores:
                 raise KeyError(f"tienda desconocida: {only}")
@@ -154,7 +161,7 @@ class Runner:
         transport = self.transport_factory(store, cfg, self.limiter)
         try:
             async with transport:
-                collector = VtexCollector(
+                collector = COLLECTORS[cfg.platform](
                     store,
                     cfg,
                     transport,

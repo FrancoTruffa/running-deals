@@ -20,7 +20,7 @@ from running_deals.sizing import SizeNormalizer
 from running_deals.storage.raw import RawStore
 from running_deals.storage.sqlite import SqliteStorage
 from running_deals.tracked_edit import add_style_code
-from tests.conftest import TS, FakeTransport, fixture_text, vtex_routes
+from tests.conftest import TS, FakeTransport, fixture_text, sfcc_routes, vtex_routes
 
 NIKE_TERMS = {
     "alphafly": "catalog_search_ft_alphafly.json.gz",
@@ -64,6 +64,7 @@ def transports() -> dict[str, BaseTransport]:
     return {
         "nike": FakeTransport(vtex_routes("nike", NIKE_TERMS)),
         "newsport": FakeTransport(vtex_routes("newsport", NEWSPORT_TERMS)),
+        **{s: FakeTransport(sfcc_routes(s)) for s in ("dexter", "moov", "stockcenter")},
     }
 
 
@@ -78,8 +79,8 @@ def test_run_once_end_to_end(
     runner = _runner(tmp_path, storage, tracked, stores, sizes, transports)
     results = asyncio.run(runner.run_all())
     by = {r.store: r for r in results}
-    assert by["nike"].status is RunStatus.OK, by["nike"].error
-    assert by["newsport"].status is RunStatus.OK, by["newsport"].error
+    for store in ("nike", "newsport", "dexter", "moov", "stockcenter"):
+        assert by[store].status is RunStatus.OK, (store, by[store].error)
     assert by["nike"].n_listings == 8
     assert by["nike"].n_snapshots > 50
 
@@ -112,7 +113,9 @@ def test_run_once_end_to_end(
 
     # runs registradas
     runs = storage.last_runs()
-    assert {r.store: r.status for r in runs} == {"nike": "ok", "newsport": "ok"}
+    assert {r.store: r.status for r in runs} == dict.fromkeys(
+        ("nike", "newsport", "dexter", "moov", "stockcenter"), "ok"
+    )
     assert all(r.n_requests > 1 for r in runs)
 
 
@@ -230,12 +233,21 @@ def test_blocked_store_does_not_stop_others(
     ok = FakeTransport(vtex_routes("newsport", NEWSPORT_TERMS))
     res = asyncio.run(
         _runner(
-            tmp_path, storage, tracked, stores, sizes, {"nike": blocked, "newsport": ok}
+            tmp_path,
+            storage,
+            tracked,
+            stores,
+            sizes,
+            {
+                "nike": blocked,
+                "newsport": ok,
+                **{s: FakeTransport(sfcc_routes(s)) for s in ("dexter", "moov", "stockcenter")},
+            },
         ).run_all()
     )
     by = {r.store: r for r in res}
     assert by["nike"].status is RunStatus.BLOCKED
-    assert by["newsport"].status is RunStatus.OK
+    assert all(by[s].status is RunStatus.OK for s in ("newsport", "dexter", "moov", "stockcenter"))
     assert len(blocked.paths) == 1  # no reintenta ante bloqueo
     assert {r.store: r.status for r in storage.last_runs()}["nike"] == "blocked"
 

@@ -123,6 +123,15 @@ class VtexOptions(_Strict):
     refid_size_heuristic: bool = False
 
 
+class SfccOptions(_Strict):
+    """Grupo Dabra (SFCC). El HTML es idéntico en dexter/moov/stockcenter (docs/discovery.md):
+    acá solo va lo que podría cambiar por tienda."""
+
+    search_path: str = "/buscar"
+    no_results_marker: str = "No encontramos resultados para la palabra que ingresaste."
+    size_system: SizeSystem = SizeSystem.AR  # data-attr-value de li.variation-attribute-size
+
+
 class StoreConfig(_Strict):
     name: str
     platform: Literal["vtex", "sfcc", "manual"]
@@ -136,6 +145,15 @@ class StoreConfig(_Strict):
     # Durante una ventana de evento manda el intervalo de evento del scheduler (Fase 6).
     min_interval_hours: float | None = Field(default=None, gt=0)
     vtex: VtexOptions | None = None
+    sfcc: SfccOptions | None = None
+
+    @model_validator(mode="after")
+    def _platform_options(self) -> StoreConfig:
+        if self.platform == "vtex" and self.vtex is None:
+            raise ValueError(f"{self.name}: platform vtex requiere el bloque vtex")
+        if self.platform == "sfcc" and self.sfcc is None:
+            raise ValueError(f"{self.name}: platform sfcc requiere el bloque sfcc")
+        return self
 
 
 class StoreDefaults(_Strict):

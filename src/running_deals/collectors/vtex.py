@@ -6,14 +6,18 @@ color/código; sus `items` son los talles (SKU), cada uno con uno o más sellers
 
 from __future__ import annotations
 
-import unicodedata
-from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 from urllib.parse import quote, urlparse
 
 from running_deals.codes import normalize_code
 from running_deals.collectors.base import CollectorError, RawSink
+from running_deals.collectors.common import (
+    MEN_GENDERS,
+    ParsedProduct,
+    classify,
+)
+from running_deals.collectors.common import norm_text as _norm_text
 from running_deals.config import StoreConfig, TrackedConfig, TrackedModel, VtexOptions
 from running_deals.domain import CollectorReport, Listing, ListingStatus, PriceSnapshot
 from running_deals.http.transport import BaseTransport
@@ -21,31 +25,10 @@ from running_deals.money import to_cents
 from running_deals.sizing import SizeNormalizer
 
 PAGE_SIZE = 50
-MEN_GENDERS = {"hombre", "unisex"}
 OFFER_PROMO_KEYS = ("Teasers", "PromotionTeasers", "DiscountHighLight", "GiftSkuIds", "BuyTogether")
 
 
 # ---------------- parsing puro (testeable contra fixtures) ----------------
-
-
-@dataclass
-class ParsedProduct:
-    product_id: str
-    style_code: str | None
-    raw_code: str | None
-    title: str
-    brand: str | None
-    url: str
-    genders: list[str]
-    snapshots: list[PriceSnapshot] = field(default_factory=list)
-    seller_conflicts: list[str] = field(default_factory=list)
-    skipped_items: list[str] = field(default_factory=list)
-    size_issues: list[str] = field(default_factory=list)
-
-
-def _norm_text(s: str) -> str:
-    s = unicodedata.normalize("NFKD", s).encode("ascii", "ignore").decode()
-    return " ".join(s.lower().split())
 
 
 def _brand(raw: str | None) -> str | None:
@@ -172,50 +155,6 @@ def parse_product(
 
 
 # ---------------- clasificación (mapped / unmapped / descartado) ----------------
-
-
-def classify(
-    parsed: ParsedProduct,
-    *,
-    store: str,
-    tracked: TrackedConfig,
-    search_model: TrackedModel,
-    search_term: str,
-) -> tuple[Listing | None, str | None]:
-    """Devuelve (listing, motivo_descartado). El match es solo por código de artículo."""
-    by_code = tracked.model_by_code()
-    model = by_code.get(parsed.style_code) if parsed.style_code else None
-    if model is not None:
-        return _listing(parsed, store, model.name, ListingStatus.MAPPED, None), None
-
-    title = _norm_text(parsed.title)
-    who = f"{parsed.style_code or parsed.raw_code} «{parsed.title}»"
-    if parsed.genders and not (set(parsed.genders) & MEN_GENDERS):
-        return None, f"{who}: no es de hombre ({', '.join(parsed.genders)})"
-    if parsed.brand and parsed.brand != search_model.brand:
-        return None, f"{who}: otra marca ({parsed.brand})"
-    if not all(w in title for w in _norm_text(search_term).split()):
-        return None, f"{who}: el título no contiene «{search_term}»"
-    for term in search_model.exclude_terms:
-        if _norm_text(term) in title:
-            return None, f"{who}: excluido por «{term}»"
-    return _listing(parsed, store, None, ListingStatus.UNMAPPED, search_model.name), None
-
-
-def _listing(
-    p: ParsedProduct, store: str, model: str | None, status: ListingStatus, suggested: str | None
-) -> Listing:
-    return Listing(
-        store=store,
-        store_product_id=p.product_id,
-        url=p.url,
-        title=p.title,
-        style_code=p.style_code,
-        brand=p.brand,
-        model_name=model,
-        status=status,
-        suggested_model=suggested,
-    )
 
 
 # ---------------- collector ----------------

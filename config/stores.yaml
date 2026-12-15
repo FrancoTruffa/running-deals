@@ -4,7 +4,7 @@ defaults:
   jitter_s: 3            # se suma un aleatorio en [0, jitter_s]
   timeout_s: 30
   max_retries: 2         # solo ante timeout o 5xx; nunca ante bloqueo
-  max_pages: 3           # páginas de 50 productos por búsqueda VTEX
+  max_pages: 3           # páginas por búsqueda (VTEX: 50 productos; SFCC: lo que muestre la tienda)
 
 stores:
   newsport:
@@ -35,6 +35,34 @@ stores:
       size_field: talle          # "9.5" o "H 9 / M 10.5"
       size_system: US
       refid_size_heuristic: false
+
+  # Grupo Dabra (SFCC): HTML permitido solamente (/buscar?q= y PDP). Nunca /on/demandware.store.
+  dexter:
+    name: Dexter
+    platform: sfcc
+    kind: reseller
+    base_url: https://www.dexter.com.ar
+    transport: httpx
+    brands: [nike, adidas]
+    sfcc: {}                     # defaults: /buscar, marcador "No encontramos resultados…", AR
+
+  moov:
+    name: Moov
+    platform: sfcc
+    kind: reseller
+    base_url: https://www.moov.com.ar
+    transport: httpx
+    brands: [nike, adidas]
+    sfcc: {}
+
+  stockcenter:
+    name: Stock Center
+    platform: sfcc
+    kind: reseller
+    base_url: https://www.stockcenter.com.ar
+    transport: httpx
+    brands: [nike, adidas]
+    sfcc: {}
 
   adidas_manual:
     name: adidas.com.ar (captura manual)
