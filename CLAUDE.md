@@ -89,6 +89,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Arranque en frío (< 21 días de historia): descuento ≥ 30% sobre `list_price`, siempre que ese `list_price` coincida (±5%) con la referencia oficial o con otra tienda para el mismo código.
 - Mínimo histórico de 90 días; descuento ≥ 20% contra la mediana de 60 días; comparación contra la referencia oficial (con fuente); flag de descuento inflado; precio con banco mostrado aparte.
 - Cambio de generación (informativo): Pro 4 → Pro 5, Evo SL → Evo SL 2. Se marca cuando baja el modelo anterior desde que apareció el nuevo.
+- **Agrupación de alertas (pedido para la Fase 5, todavía sin implementar):** Dexter y stockcenter comparten catálogo y precios. Las alertas se agrupan por **código + talle + precio**. Si el mismo precio aparece en varias tiendas Dabra, se manda **una sola alerta** que lista las tiendas ("Dexter / stockcenter") con sus links.
 
 ## Convenciones de datos
 - Precios en **centavos enteros** (VTEX manda floats en pesos: convertir con `Decimal`). UTC en la base; se muestran en `America/Argentina/Cordoba`.
