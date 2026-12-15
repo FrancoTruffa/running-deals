@@ -12,21 +12,25 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Fase 0 (discovery): hecha el 2026-12-15 → `docs/discovery.md`.
 - Fase 1 (esqueleto + VTEX Newsport/Nike + talles): hecha el 2026-12-15. Talles de Nike **confirmados**: US 10.5 y 11.
 - Fase 2 (SFCC: Dexter, moov, stockcenter): hecha el 2026-12-15.
-- Próxima: Fase 3 (captura asistida de adidas).
+- Fase 2.5 (cloud gratis: Supabase + GitHub Actions + heartbeat): código hecho el 2026-12-15. Falta la puesta en marcha del usuario (`docs/cloud-setup.md`) y reescribir el autor de los commits a su noreply antes del primer push.
+- Próxima: Fase 3 (captura asistida de adidas), **a re-planificar**: el userscript inserta directo en una tabla `manual_captures` de Supabase (key anon, RLS solo INSERT, constraints de tamaño y campos), **sin capture-server**. La siguiente corrida cloud procesa las filas (parseo en Python, dedup URL+precio en 10 min, snapshots `manual_capture` en `adidas_manual`, estado procesada/error). Badge "✓ enviado (se procesa en la próxima corrida)" y comando `captures`.
 
 ## Fases (v2)
 1. Esqueleto + parser VTEX compartido + Newsport + Nike + módulo de talles. **Frenar para que confirme los talles de Nike.**
 2. SFCC: Dexter, moov y stockcenter (antes, discovery corto de moov y stockcenter).
-3. Captura asistida de adidas (userscript Tampermonkey + capture-server local).
-4. Mercado Libre: API oficial, solo tiendas oficiales (adidas, Nike, Dexter).
-5. Reglas + Telegram + antispam + promos bancarias + empujones.
-6. Scheduler adaptativo, health, stats, Docker, README.
+2.5. Cloud gratis: storage en Supabase (Postgres), scheduler en GitHub Actions, Nike local con LaunchAgent, bronze como artifacts y heartbeat diario por Telegram.
+3. Captura asistida de adidas (userscript Tampermonkey → tabla `manual_captures` de Supabase; sin server local).
+4. Mercado Libre: API oficial, solo tiendas oficiales (adidas, Nike, Dexter). En la nube, la referencia de Nike sale de su tienda oficial en ML.
+5. Reglas + Telegram (alertas) + antispam + promos bancarias + empujones.
+6. *(Opcional)* stats, health avanzado, Docker. El scheduler y el heartbeat ya están en la 2.5.
 
 ## Comandos
 - `uv run pytest`: tests, siempre sin red y contra `tests/fixtures/`.
 - `uv run ruff check .`, `uv run ruff format .` y `uv run mypy` (estricto sobre `src/`).
-- CLI: `uv run running-deals init-db | discover | run-once [--store X] [--force] | history --model "..." [--size-us 10.5] | sizes | map-code CODE --model "..."`.
-- Base: `data/running_deals.sqlite` (se puede cambiar con `RD_DB`). Bronze: `data/raw/{store}/{fecha}/`.
+- Tests contra Postgres también: `scripts/test_pg.sh up` (docker `postgres:17` con el bootstrap real) y exportar `RD_TEST_PG_URL`/`RD_TEST_PG_ADMIN_URL`. Sin esas variables, los tests de Postgres se saltean. CI los corre siempre.
+- CLI: `uv run running-deals init-db | migrate | discover | run-once [--store X] [--force] [--where cloud|local] | tick [--where cloud] [--force-store X] [--heartbeat-now] [--status-file F] | heartbeat [--dry-run] [--force] | telegram-chat-id | telegram-test | history --model "..." [--size-us 10.5] | sizes | map-code CODE --model "..."`.
+- Base: Postgres (Supabase) si hay `SUPABASE_DB_URL` en `.env`; si no, `data/running_deals.sqlite` (`RD_DB`). `RD_STORAGE=postgres|sqlite` lo fuerza. Bronze: `data/raw/{store}/{fecha}/` (en Actions, artifact de 7 días). Debug: `data/debug/` (artifact de 30 días).
+- `python3 scripts/scrub_fixtures.py`: limpia tokens de sesión e IPs de fixtures nuevos (un test falla si falta). El repo es **público**.
 - `uv run python scripts/discovery.py ...`: herramienta para volver a hacer discovery cuando cambia un sitio. Ver `docs/discovery-tool.md`. **No se borra.**
 
 ## Reglas de scraping (no negociables)
@@ -34,7 +38,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Respetar robots.txt (ver `docs/discovery.md`): en Dabra está prohibido `/on/demandware.store`; en adidas, `/search?*` y `/api/products/*/availability`.
 - No resolver CAPTCHAs, no usar servicios anti-bot, no rotar proxies, **no usar plugins stealth ni falsear fingerprint o user agent**.
 - Detectar bloqueos **por contenido y no solo por status**: Akamai devuelve 200 con la página de error. Un bloqueo o desafío marca la corrida como `blocked` y se sigue con otra tienda.
-- Corre desde la Mac de casa (IP residencial), no desde la nube.
+- **Qué corre dónde** (`runs_in` en `stores.yaml`): Newsport y Dabra en `cloud` (GitHub Actions) y también `local`; **Nike solo `local`** (Chrome visible + IP residencial). Con `GITHUB_ACTIONS=true`, una tienda sin `cloud` no corre ni pidiéndola. **Nunca** se intenta Nike desde GitHub ni se buscan formas de pasar Cloudflare. Si una tienda queda `blocked` desde la nube, pasa a `local`: no hay evasión.
 
 ## Decisiones por tienda
 - **Newsport:** VTEX, httpx directo a `/api/catalog_system/pub/products/search`.
@@ -43,7 +47,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   - **una sola sesión de navegador por corrida**, reutilizada para todas las búsquedas;
   - cualquier desafío de Cloudflare ("verify you are human", captcha, interstitial) → `blocked`, sin intentar resolverlo.
   - **Frecuencia: `min_interval_hours: 6`** en `config/stores.yaml` (el modo visible abre una ventana en la Mac; conservador con Cloudflare). Una corrida `blocked` también cuenta. En ventanas de evento manda el intervalo de evento. `run-once --force` lo saltea a mano. **Si Cloudflare desafía también en modo visible: se acepta el `blocked`, no se busca otra forma de entrar.**
-  - **Headless queda bloqueado (403 de Cloudflare en la home); hace falta Chrome visible** (`headless: false` en `config/stores.yaml`). ⇒ **La Fase 6 (Docker) va a necesitar Xvfb** o una sesión gráfica.
+  - **Headless queda bloqueado (403 de Cloudflare en la home); hace falta Chrome visible** (`headless: false` en `config/stores.yaml`). Por eso Nike corre solo en la Mac (LaunchAgent, sesión gráfica).
   - La búsqueda `ft=` de VTEX con varias palabras pierde resultados en nike.com.ar: usar términos de una palabra (`alphafly`, `vaporfly`).
 - **adidas.com.ar:** **sin collector automático.** Precio de referencia, en orden de prioridad:
   1. `manual_capture`: un userscript lee la página que **yo** abrí a mano (nunca hace requests propios) y lo envía a un capture-server en 127.0.0.1 con token y deduplicación de 10 min. Vale durante `manual_capture_ttl_days` (default 7).
@@ -60,8 +64,17 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   - `get_text` rechaza cualquier path con `demandware.store` antes de consultar robots.
 - **Mercado Libre:** API oficial, solo publicaciones de tiendas oficiales. Primero verificar qué endpoints requieren OAuth.
 
+## Cloud (Fase 2.5)
+- **Supabase Free (500 MB):** el pipeline se conecta con el rol propio **`rd_pipeline`** (sin superuser ni bypassrls), creado una vez con `migrations/bootstrap_supabase.sql`. Se conecta por el **Session pooler** (IPv4, 5432; usuario `rd_pipeline.<project-ref>`): GitHub Actions es solo IPv4. Sin prepared statements.
+- **Migraciones** versionadas en `migrations/postgres/NNNN_*.sql` (`schema_migrations`). `migrate` rechaza correr como `postgres`/superusuario y cierra la Data API en cada corrida (RLS en todo y nada para `anon`/`authenticated`, salvo `DATA_API_TABLES`). SQLite (`schema.sql`) mantiene la misma estructura: un test compara las columnas.
+- **Snapshots solo con cambios:** se inserta si cambia precio de venta o lista, stock sí/no, seller, `size_us` o `promo_tags` (JSON con claves ordenadas). `stock_qty` a solas no cuenta. Un talle que desaparece → `in_stock=false`. `observations` registra cada listing mirado en cada corrida.
+- **GitHub Actions** (`tick.yml`): cron cada 15 min, que solo corre si la variable `RD_CRON_ENABLED == 'true'`, más `workflow_dispatch`; concurrency `pipeline`. El tick decide con `config/schedule.yaml` + la tabla `runs`. Acciones fijadas por SHA (dependabot semanal). Inputs por env, nunca interpolados en `run:`. Cuando el tick hizo algo, `status/last_run.json` va a la rama `status` (mantiene vivo el cron, que se apaga tras 60 días sin actividad).
+- **Bronze:** el crudo nunca entra a la base. `raw_ref = file:…#sha256:…` local o `gha:<run_id>/…#sha256:…` en Actions.
+- **Heartbeat** diario (21:00 Córdoba): corridas de 24 h por tienda, Nike sin correr > 24 h, sin mapear nuevos, snapshots nuevos y tamaño de la base (⚠️ desde el 80 %). Los errores de Telegram nunca muestran el token.
+- **Nike local:** LaunchAgent (`scripts/install_launchagent.sh`) cada 30 min, que respeta `min_interval_hours`; solo con sesión gráfica.
+
 ## Arquitectura
-- `src/running_deals/`: `config` (pydantic), `domain`, `codes`, `money`, `sizing`, `http/` (limitador por dominio, robots.txt con comodines, detección de bloqueo y transportes httpx/Playwright con `get_json`/`get_text`), `collectors/` (`common.py` con la clasificación compartida, `vtex.py` y `sfcc.py`), `storage/` (Protocol `Storage` + SQLite + bronze `.json.gz`/`.html.gz`), `runner.py` (collector según `platform`) y `cli.py`.
+- `src/running_deals/`: `config` (pydantic), `env` (.env), `scheduler` + `tick`, `heartbeat`, `notify/telegram`, `domain`, `codes`, `money`, `sizing`, `http/` (limitador por dominio, robots.txt con comodines, detección de bloqueo y transportes httpx/Playwright con `get_json`/`get_text`), `collectors/` (`common.py` con la clasificación compartida, `vtex.py` y `sfcc.py`), `storage/` (Protocol `Storage`; `sql.py` común + `sqlite.py`/`postgres.py`; `factory.py` elige el motor; bronze `.json.gz`/`.html.gz` con hash), `runner.py` (collector según `platform`) y `cli.py`.
 - Los collectors solo extraen y normalizan. La clasificación por código produce `mapped`, `unmapped` (con snapshots y `suggested_model`) o descartado (mujer, otra variante, el título no contiene el término o `exclude_terms`).
 - VTEX: seller con `sellerDefault`; si no hay, el primero con `IsAvailable`. Los conflictos entre sellers se reportan y no se resuelven con ninguna regla. `promo_tags` guarda Teasers/PromotionTeasers/DiscountHighLight/GiftSkuIds/BuyTogether/RewardValue/clusterHighlights sin calcular precios.
 - `price_snapshots` es append-only (triggers). Una búsqueda por término y por corrida; los listings conocidos que no aparecen se consultan por `linkText`.

@@ -1,0 +1,130 @@
+# Puesta en marcha en la nube (costo $0)
+
+Arquitectura:
+
+| Qué | Dónde | Cómo |
+|---|---|---|
+| Newsport, Dexter, moov, stockcenter | **GitHub Actions** (repo público: minutos gratis) | `tick.yml` cada 15 min → `running-deals tick --where cloud` |
+| Nike (nike.com.ar) | **Tu Mac** (Chrome visible + IP residencial) | LaunchAgent → `run-once --store nike --where local` (como mucho cada 6 h) |
+| Base de datos | **Supabase** Postgres (plan Free, 500 MB) | rol propio `rd_pipeline` vía Session pooler |
+| Crudo de las respuestas (bronze) | Artifacts del workflow | 7 días (30 si falló el parseo). En la base solo va `raw_ref` + hash |
+| Aviso de que todo anda | Telegram | Resumen diario a las 21:00 (Córdoba). **Si no llega, algo se cayó.** |
+
+Los secretos viven solo en `.env` (tu Mac, nunca se commitea) y en GitHub Secrets.
+
+---
+
+## 1. GitHub: repo público
+
+1. **Email privado.** En GitHub: *Settings → Emails* → activá **"Keep my email addresses private"** y copiá la dirección `ID+usuario@users.noreply.github.com`. **Pasámela**: antes del primer push reescribo el autor de los commits con ese email, y de paso limpio del historial la IP y la imagen de Nike que encontró la auditoría.
+2. Creá un repo **público** y **vacío**, sin README, licencia ni .gitignore: *New repository* → `running-deals` → Public.
+3. Después de la reescritura, desde la carpeta del proyecto:
+   ```bash
+   git remote add origin git@github.com:<usuario>/running-deals.git   # o la URL https
+   git push -u origin main
+   ```
+4. En *Actions* deberían aparecer `ci` (corre solo con el push) y `tick`. `tick` todavía no hace nada programado (ver paso 6).
+
+## 2. Supabase: proyecto y rol `rd_pipeline`
+
+1. En <https://supabase.com> → *New project*:
+   - **Region:** `South America (São Paulo)` (`sa-east-1`).
+   - **Database password:** generá una fuerte y guardala en tu gestor de contraseñas. Es la de `postgres`, que el pipeline **no** usa.
+   - Si aparece la casilla **"Automatically expose new tables"** (Data API), **desmarcala**. Igual, `running-deals migrate` cierra la Data API por su cuenta: activa RLS en todas las tablas y no da ningún privilegio a `anon`/`authenticated`.
+2. **Contraseña para `rd_pipeline`** (en tu Mac):
+   ```bash
+   python3 -c "import secrets; print(secrets.token_urlsafe(32))"
+   ```
+   Solo usa letras, números, `-` y `_`, así que no hace falta URL-encoding.
+3. **Crear el rol** (una sola vez): *SQL Editor* → *New query* → pegá el contenido de [`migrations/bootstrap_supabase.sql`](../migrations/bootstrap_supabase.sql), reemplazá `CAMBIAR_ESTA_CONTRASEÑA` por la del paso 2 → *Run*. No guardes la query con la contraseña.
+4. **Armar `SUPABASE_DB_URL`:** botón *Connect* (arriba) → **Session pooler**. Te muestra algo así:
+   ```
+   postgresql://postgres.abcdefghijklmnop:[YOUR-PASSWORD]@aws-0-sa-east-1.pooler.supabase.com:5432/postgres
+   ```
+   Cambiá el usuario `postgres.<ref>` por **`rd_pipeline.<ref>`** (el `.<ref>` es obligatorio en el pooler compartido; sin él da "Tenant or user not found") y poné la contraseña de `rd_pipeline`:
+   ```
+   postgresql://rd_pipeline.abcdefghijklmnop:<contraseña-rd_pipeline>@aws-0-sa-east-1.pooler.supabase.com:5432/postgres
+   ```
+   - Usá el **Session pooler (5432)**: GitHub Actions es solo IPv4, y la conexión directa del plan Free es IPv6.
+   - No uses el *Transaction pooler* (6543).
+5. Guardala en `.env` (copiá `.env.example` si no lo tenés) y migrá desde la Mac:
+   ```bash
+   cp -n .env.example .env   # y completá SUPABASE_DB_URL
+   uv run running-deals migrate
+   ```
+   Tiene que decir `migraciones aplicadas: 0001_init.sql`. Si dice que estás conectado como `postgres`, el usuario del URI está mal.
+6. **Verificá:**
+   - *Table Editor*: aparecen las tablas, todas con RLS activado y sin políticas.
+   - *Database → Roles*: `rd_pipeline` no es superusuario.
+
+## 3. Telegram: bot y chat_id
+
+1. En Telegram, abrí **@BotFather** → `/newbot` → poné un nombre y un usuario (tiene que terminar en `bot`). Te da un **token** `123456:ABC…`.
+2. Ponelo en `.env` como `TELEGRAM_BOT_TOKEN=…`.
+3. Abrí el chat con tu bot y mandale cualquier mensaje (por ejemplo, "hola").
+4. Obtené tu chat_id:
+   ```bash
+   uv run running-deals telegram-chat-id
+   ```
+   Copiá la línea `TELEGRAM_CHAT_ID=…` a `.env`.
+5. Probá: `uv run running-deals telegram-test` → te llega "running-deals: prueba de Telegram ✓".
+
+## 4. GitHub Secrets
+
+En el repo: *Settings → Secrets and variables → Actions → New repository secret*, uno por cada uno:
+
+| Secret | Valor |
+|---|---|
+| `SUPABASE_DB_URL` | el URI del paso 2.4 (con `rd_pipeline.<ref>`) |
+| `TELEGRAM_BOT_TOKEN` | el token de BotFather |
+| `TELEGRAM_CHAT_ID` | tu chat_id |
+
+## 5. Primera corrida manual (antes de activar el cron)
+
+*Actions → tick → Run workflow* → marcá **heartbeat_now** → *Run workflow*.
+
+Revisá:
+- [ ] El job termina en verde. En el resumen del job está la tabla de corridas: las 4 tiendas cloud `ok` (es la primera vez, así que corren todas).
+- [ ] Hay un **artifact** `raw-<id>` (crudo de las respuestas, 7 días).
+- [ ] Existe la rama **`status`** con `status/last_run.json`.
+- [ ] En Supabase (*Table Editor*), hay filas en `runs`, `listings`, `price_snapshots` y `observations`.
+- [ ] Te llegó el **resumen por Telegram**.
+
+**Si alguna tienda queda `blocked` desde GitHub** (las IPs de Azure son de datacenter): no se intenta ninguna forma de pasar el bloqueo. Avisame y la pasamos a `runs_in: [local]` (corre desde la Mac con el LaunchAgent).
+
+## 6. Activar el cron
+
+*Settings → Secrets and variables → Actions → **Variables*** → *New repository variable* → `RD_CRON_ENABLED` = `true`.
+
+Desde ahí, `tick` corre cada 15 min:
+- casi siempre no hay nada vencido y termina en segundos;
+- cada 3 h corre las tiendas cloud (45 min en ventanas de evento, ver `config/schedule.yaml`);
+- a las 21:00 manda el resumen.
+
+Para pausarlo, cambiá la variable a `false`.
+
+## 7. Nike en tu Mac (LaunchAgent)
+
+Con `SUPABASE_DB_URL` en `.env`:
+```bash
+scripts/install_launchagent.sh install     # instala y arranca
+scripts/install_launchagent.sh status      # estado y últimas líneas del log
+scripts/install_launchagent.sh uninstall   # lo saca
+```
+- Cada 30 min intenta correr Nike, pero `run-once` respeta `min_interval_hours: 6` (45 min en eventos): **como mucho se abre una ventana de Chrome cada 6 h**.
+- Con la Mac dormida o apagada no corre. El heartbeat avisa si Nike lleva más de 24 h sin correr.
+- Si Cloudflare desafía también en modo visible, la corrida queda `blocked`, y eso se acepta.
+- Logs en `~/Library/Logs/running-deals/`.
+
+## Mantenimiento y problemas comunes
+
+- **No llegó el resumen de las 21:00.** Mirá *Actions → tick*. Puede ser:
+  - el cron deshabilitado: GitHub lo apaga tras 60 días sin actividad en repos públicos. La rama `status` recibe commits para evitarlo, pero si pasa, el botón *Enable workflow* lo reactiva;
+  - un secret vencido;
+  - Supabase pausado.
+- **Supabase Free se pausa** tras una semana sin actividad de base de datos. Las corridas cada 3 h lo evitan. Si igual se pausa, *Restore* desde el dashboard.
+- **Tamaño de la base:** el resumen muestra MB usados y % sobre 500 MB, con ⚠️ desde el 80 %. Los snapshots se guardan solo cuando algo cambia, así que el crecimiento es chico.
+- **Rotar la contraseña de `rd_pipeline`:** en el SQL editor, `ALTER ROLE rd_pipeline WITH PASSWORD '…';`. Después actualizá `.env` y el secret `SUPABASE_DB_URL`.
+- **El push a `status` falla con 403:** *Settings → Actions → General → Workflow permissions* → "Read and write permissions".
+- **Correr una tienda ya:** *Run workflow* con `force_store` (por ejemplo, `dexter`). Nike no se puede: no corre en la nube.
+- **Los logs y artifacts de un repo público son públicos.** Solo contienen precios, URLs de tiendas y el resumen; ningún secreto (GitHub además los enmascara).
