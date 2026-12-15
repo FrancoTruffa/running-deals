@@ -118,3 +118,42 @@ Nike: `^[A-Z]{2}\d{4}-\d{3}$`. adidas: `^[A-Z]{2}\d{4}$`. Todo en mayúsculas.
 2. Elegir si sumar Alphafly 3 Electric / SE, Adios Pro 5 y otros Adizero (están comentados).
 3. Aprobar el enfoque para Nike (Playwright + `fetch` a la API VTEX desde la página) y para adidas (`blocked` + precio de referencia desde revendedores o ML).
 4. Confirmar si Moov y Stockcenter entran como tiendas, ya que salen casi gratis con el collector de Dexter.
+
+---
+
+## Fase 1: modelos (solo hombre/unisex) y dónde aparecen (2026-12-15)
+
+Búsqueda `ft=` en la API VTEX de Newsport (httpx) y de Nike (`fetch()` desde la página). Dabra (Dexter) sale de la Fase 0; moov y stockcenter se relevan en la Fase 2.
+
+| Modelo | Código | Género | nike.com.ar | newsport | dexter |
+|---|---|---|---|---|---|
+| Alphafly 3 | FD8311-300, FD8311-800 | H | ✅ | | |
+| Alphafly 3 | FD8315-100 | Unisex | ✅ | | |
+| Alphafly 3 | HF7357-900 | H | | ✅ | |
+| Alphafly 3 Electric | FN7673-900 | Unisex | ✅ | | |
+| Alphafly 3 SE | IR2312-600 | H | ✅ | | |
+| Vaporfly 4 | IQ3418-399 | H | ✅ | ❌ (Newsport no tiene Vaporfly) | |
+| Vaporfly 4 | HF6412-601, HF6412-001 | Unisex | ✅ | | |
+| Vomero Premium | HQ2050-002, IR2168-003 | H | ✅ | solo mujer (HM5973606) | |
+| Adios Pro 4 | JP6623, JS2579, KJ7036 | H | — | ✅ | |
+| Adios Pro 4 | KH7343 | H | — | ✅ | ✅ |
+| Adios Pro 4 | KI4780 | H | — | | ✅ |
+| Adios Pro 5 | KI8294 | H | — | ✅ | |
+| Adios Pro 5 | KJ7040 | H | — | | ✅ |
+| Evo SL | KI4828, KI9874, KH9575, KI4803, KI3381 | H | — | ✅ | |
+| Evo SL | KI9873 | H | — | | ✅ |
+| Evo SL 2 | KK3189, KK3188 | H | — | ✅ | |
+| Evo SL ATR | KI7833 | H | — | ✅ | |
+
+Nombres parecidos que **no** son estos modelos: Evo SL Exo (KI4763, KI4764, KJ0430), Evo SL Wove (JR1912), Evo SL Zip (KH9623), Zoom Vomero 5 Premium (IH1344-300), Vomero Plus, Vomero 18 y Alphafly Next Nature (DB0129-001). **Dudoso:** KJ0774, "Zapatillas Adidas Running Evo Sl Hombre" en Newsport. No dice "Adizero" y cuesta $289.999 en vez de $279.999. No lo mapeo: queda `unmapped` para que decidas con `map-code`.
+
+**Sellers y promos:** en todos los productos relevados hay un solo seller (`sellerDefault: true`). Los campos de promoción (`Teasers`, `PromotionTeasers`, `DiscountHighLight`, `GiftSkuIds`, `BuyTogether`, `RewardValue` y `clusterHighlights` del producto) existen pero hoy vienen vacíos.
+
+**Otros campos útiles:** `commertialOffer.IsAvailable` y `GetInfoErrorMessage` ("no tiene inventario") en los talles sin stock. `PriceToken` es un JWT de sesión que no se usa.
+
+## robots.txt de nike.com.ar y paths de API (verificado)
+
+`tests/fixtures/nike/robots.txt` solo prohíbe `/img/*`, `/account*`, `/login*`, `/checkout*`, `/busca/*`, `/quick-view/*` y `/espiar/*`. Paths que usa el collector, **todos permitidos** (lo cubre `tests/test_robots.py`):
+- `/` (home, para abrir la sesión del navegador)
+- `/api/catalog_system/pub/products/search?ft=…&_from=…&_to=…`
+- `/api/catalog_system/pub/products/search/{linkText}/p`

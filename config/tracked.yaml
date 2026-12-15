@@ -1,54 +1,91 @@
-# Modelos y talles a seguir. Style codes verificados en la Fase 0 (2026-12-15)
-# contra respuestas reales de nike.com.ar, newsport.com.ar, dexter.com.ar y stockcenter.com.ar.
-# Formato canónico: Nike "FD8311-300" (6 + guion + 3), adidas "JP6623" (2 letras + 4 dígitos).
+# Modelos y talles a seguir (estructura v2, ver docs/prompts/v2.md).
+# Style codes verificados el 2026-12-15 contra respuestas reales (docs/discovery.md).
+# El match es SIEMPRE por código de artículo, nunca por nombre.
+# Formato canónico: Nike "FD8311-300", adidas "JP6623".
+# Para sumar un código nuevo: `running-deals map-code <CODE> --model "<nombre>"`.
+
 user:
-  sizes:            # mi talle en distintos sistemas, porque cada tienda usa uno distinto
-    us: "10"      # ej "9.5"
-    ar: "43 en AR Adidas"      # ej "42" (ojo: el AR de Nike y el de adidas no coinciden para el mismo US)
-    # comment para Claude Code: podes buscar el equivalente de 43 AR Adidas para AR Nike?
-    uk: "TODO"
+  reference_fit:
+    brand: adidas
+    model: "Terrex Agravic Speed 2"
+    labels: { ar: "43", uk: "10", us: "10.5" }
+  target_sizes:
+    adidas: { us: ["10.5"] }   # exacto, talle comprobado
+    nike: { us: [] }           # se completa con el procedimiento de docs/sizing.md
+  nike_confirmed: false        # hasta que lo confirmes, los talles de Nike no se usan en alertas
+  extra_half_sizes: false      # si true, sigue también medio número arriba y abajo
 
 models:
+  # ---------------- Nike ----------------
   - name: "Nike Alphafly 3"
     brand: nike
     search_terms: ["alphafly 3"]
+    include_variants: ["Electric", "SE"]
     style_codes:
-      - FD8311-300   # Hombre — verde (nike.com.ar)
-      - FD8311-800   # Hombre — naranja láser (nike.com.ar)
-      - FD8315-100   # Unisex — gris/blanco, talles "H x / M y" (nike.com.ar)
-      - HF7357-900   # Hombre — blanco (newsport.com.ar; en Newsport viene como HF7357900)
-    # Variantes encontradas, NO incluidas por defecto (decidí si las querés):
-    #   FN7673-900  Nike Alphafly 3 Electric (unisex) — nike.com.ar
-    #   IR2312-600  Nike Alphafly 3 SE (hombre)       — nike.com.ar
+      - FD8311-300   # Hombre, verde — nike.com.ar
+      - FD8311-800   # Hombre, naranja láser — nike.com.ar
+      - FD8315-100   # Unisex, gris — nike.com.ar
+      - HF7357-900   # Hombre, blanco — newsport
+      - FN7673-900   # Alphafly 3 Electric, unisex — nike.com.ar
+      - IR2312-600   # Alphafly 3 SE, hombre — nike.com.ar
 
+  - name: "Nike Vaporfly 4"
+    brand: nike
+    search_terms: ["vaporfly 4"]
+    style_codes:
+      - IQ3418-399   # Hombre — nike.com.ar
+      - HF6412-601   # Unisex — nike.com.ar
+      - HF6412-001   # Unisex — nike.com.ar
+
+  - name: "Nike Vomero Premium"
+    brand: nike
+    search_terms: ["vomero premium"]
+    style_codes:
+      - HQ2050-002   # Hombre — nike.com.ar
+      - IR2168-003   # Hombre — nike.com.ar
+    # Ojo: "vomero premium" también trae el "Zoom Vomero 5 Premium" (IH1344-300): otro modelo, no va.
+
+  # ---------------- adidas ----------------
   - name: "adidas Adizero Adios Pro 4"
     brand: adidas
     search_terms: ["adios pro 4"]
     style_codes:
-      - JP6623   # Hombre — newsport
-      - JS2579   # Hombre — newsport
-      - KJ7036   # Hombre — newsport
-      - KH7343   # Hombre — newsport, dexter
-      - KI4780   # Hombre — dexter (en Dabra viene como ADKI4780)
-      - JQ1689   # Mujer  — newsport
-      - JQ1690   # Mujer  — newsport
-      - KI1471   # Mujer  — dexter, stockcenter
-      - JS2580   # Mujer  — dexter
+      - JP6623   # newsport
+      - JS2579   # newsport
+      - KJ7036   # newsport
+      - KH7343   # newsport, dexter
+      - KI4780   # dexter
 
-# Otros Adizero encontrados (Newsport/Dexter, 2026-12-15). Descomentá los que quieras seguir:
-#  - name: "adidas Adizero Adios Pro 5"
-#    brand: adidas
-#    search_terms: ["adios pro 5"]
-#    style_codes: [KI8294, KJ7040]          # Hombre; Mujer: KI8293, KJ7041, KJ7042
-#  - name: "adidas Adizero Boston 13"
-#    brand: adidas
-#    search_terms: ["boston 13"]
-#    style_codes: [JP9251]
-#  - name: "adidas Adizero Evo SL"
-#    brand: adidas
-#    search_terms: ["evo sl"]
-#    style_codes: [KI9945, KI4264, KI9873]
-#  - name: "adidas Adizero SL2"
-#    brand: adidas
-#    search_terms: ["adizero sl2"]
-#    style_codes: [JQ0354, JI2994, KH8853]
+  - name: "adidas Adizero Adios Pro 5"
+    brand: adidas
+    search_terms: ["adios pro 5"]
+    successor_of: "adidas Adizero Adios Pro 4"
+    style_codes:
+      - KI8294   # newsport
+      - KJ7040   # dexter
+
+  - name: "adidas Adizero Evo SL"
+    brand: adidas
+    search_terms: ["adizero evo sl"]
+    exclude_terms: ["evo sl 2", "atr", "exo", "wove", "zip"]
+    style_codes:
+      - KI4828   # newsport
+      - KI9874   # newsport
+      - KH9575   # newsport
+      - KI4803   # newsport
+      - KI3381   # newsport
+      - KI9873   # dexter
+
+  - name: "adidas Adizero Evo SL 2"
+    brand: adidas
+    search_terms: ["evo sl 2"]
+    successor_of: "adidas Adizero Evo SL"
+    style_codes:
+      - KK3189   # newsport
+      - KK3188   # newsport
+
+  - name: "adidas Adizero Evo SL ATR"
+    brand: adidas
+    search_terms: ["evo sl atr"]
+    style_codes:
+      - KI7833   # newsport

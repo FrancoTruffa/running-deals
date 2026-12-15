@@ -24,7 +24,7 @@ BLOCK_MARKERS = (
 
 
 def load_json(store: str, name: str) -> Any:
-    return json.loads((FIX / store / name).read_text())
+    return json.loads(load_text(store, name))
 
 
 def load_text(store: str, name: str) -> str:
@@ -37,11 +37,11 @@ def load_text(store: str, name: str) -> str:
 # ---------- VTEX (newsport, nike) ----------
 
 VTEX_CATALOG = [
-    ("newsport", "catalog_product_hf7357900.json"),
-    ("newsport", "catalog_search_ft_alphafly.json"),
-    ("newsport", "catalog_search_ft_adios_pro.json"),
-    ("nike", "catalog_search_ft_alphafly.json"),
-    ("nike", "catalog_search_fq_refid_fd8311-300.json"),
+    ("newsport", "catalog_product_hf7357900.json.gz"),
+    ("newsport", "catalog_search_ft_alphafly.json.gz"),
+    ("newsport", "catalog_search_ft_adios_pro.json.gz"),
+    ("nike", "catalog_search_ft_alphafly.json.gz"),
+    ("nike", "catalog_search_fq_refid_fd8311-300.json.gz"),
 ]
 
 
@@ -62,7 +62,7 @@ def test_vtex_catalog_has_price_stock_and_reference(store: str, name: str) -> No
 
 
 def test_nike_sizes_are_us_and_price_varies_by_size() -> None:
-    products = load_json("nike", "catalog_search_ft_alphafly.json")
+    products = load_json("nike", "catalog_search_ft_alphafly.json.gz")
     electric = next(p for p in products if p["productReference"] == "FN7673-900")
     prices = {i["sellers"][0]["commertialOffer"]["Price"] for i in electric["items"]}
     assert len(prices) > 1  # el precio puede variar por talle
@@ -71,14 +71,14 @@ def test_nike_sizes_are_us_and_price_varies_by_size() -> None:
 
 
 def test_newsport_refid_suffix_is_size_code() -> None:
-    p = load_json("newsport", "catalog_product_hf7357900.json")[0]
+    p = load_json("newsport", "catalog_product_hf7357900.json.gz")[0]
     for item in p["items"]:
         ref = item["referenceId"][0]["Value"]
         assert re.fullmatch(r"HF7357900 - \d{2,3}", ref)
 
 
 def test_intelligent_search_price_range() -> None:
-    data = load_json("newsport", "intelligent_search_alphafly.json")
+    data = load_json("newsport", "intelligent_search_alphafly.json.gz")
     assert data["products"][0]["priceRange"]["sellingPrice"]["lowPrice"] > 0
 
 
