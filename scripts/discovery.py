@@ -1,6 +1,7 @@
-"""Discovery de la Fase 0: captura XHR/fetch, JSON-LD y HTML al buscar y abrir productos.
+"""Herramienta de discovery: captura XHR/fetch, JSON-LD y HTML al buscar y abrir productos.
 
-Script descartable (no es un collector). Uso:
+No es un collector: sirve para volver a relevar una tienda cuando cambia el sitio.
+Guía completa en docs/discovery-tool.md. Uso básico:
     uv run python scripts/discovery.py --store newsport --term "alphafly 3"
 
 Reglas: navegación secuencial, jitter de 3-6 s entre acciones, sin paralelismo,
@@ -26,7 +27,7 @@ OUT = ROOT / "discovery-out"
 
 STORES: dict[str, dict[str, str]] = {
     "nike": {"base": "https://www.nike.com.ar", "search": "/{slug}?_q={q}&map=ft"},
-    "adidas": {"base": "https://www.adidas.com.ar", "search": "/search?q={q}"},
+    "adidas": {"base": "https://www.adidas.com.ar", "search": ""},  # robots.txt prohíbe /search?*
     "newsport": {"base": "https://www.newsport.com.ar", "search": "/{slug}?_q={q}&map=ft"},
     "dexter": {"base": "https://www.dexter.com.ar", "search": "/buscar?q={q}"},
     "moov": {"base": "https://www.moov.com.ar", "search": "/buscar?q={q}"},
@@ -219,7 +220,7 @@ async def run(
             if res["status"] in (403, 429):
                 report["blocked"] = True
             await jitter()
-        if not report["blocked"] and not skip_search:
+        if not report["blocked"] and not skip_search and cfg["search"]:
             slug = quote_plus(term).replace("+", "%20")
             url = base + cfg["search"].format(q=quote_plus(term), slug=slug)
             await visit(url, "search")

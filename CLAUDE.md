@@ -1,31 +1,74 @@
 # running-deals
 
-Detector de ofertas reales de zapatillas de running en tiendas argentinas. La especificación completa está en `prompt-claude-code-running-deals.md`. Se trabaja **por fases**: al terminar cada una se corren los tests, se resume y se frena para revisión.
+Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en mi talle**. La especificación vigente es `docs/prompts/v2.md`; `docs/prompts/v1.md` es la original, solo como histórico.
+
+## Forma de trabajo
+- Se trabaja **por fases**. Cada fase empieza en plan mode, con el plan aprobado antes de escribir código. Al terminar: tests + ruff + mypy, resumen y **frenar para revisión**.
+- Commits chicos, uno por bloque lógico, con mensajes descriptivos.
+- Respuestas, preguntas, docs y comentarios en **español**. Identificadores de código en inglés.
+- No inventar endpoints ni estructuras: si algo no coincide con la realidad, avisar y proponer alternativa.
 
 ## Estado
-- Fase 0 (discovery): hecha el 2026-12-15. El informe está en `docs/discovery.md`.
+- Fase 0 (discovery): hecha el 2026-12-15 → `docs/discovery.md`.
+- Próxima: Fase 1 (esqueleto + VTEX Newsport/Nike + talles).
 
-## Comunicación
-- Respuestas, preguntas, docs y comentarios en **español**. Identificadores de código en inglés.
+## Fases (v2)
+1. Esqueleto + parser VTEX compartido + Newsport + Nike + módulo de talles. **Frenar para que confirme los talles de Nike.**
+2. SFCC: Dexter, moov y stockcenter (antes, discovery corto de moov y stockcenter).
+3. Captura asistida de adidas (userscript Tampermonkey + capture-server local).
+4. Mercado Libre: API oficial, solo tiendas oficiales (adidas, Nike, Dexter).
+5. Reglas + Telegram + antispam + promos bancarias + empujones.
+6. Scheduler adaptativo, health, stats, Docker, README.
 
 ## Comandos
 - `uv run pytest`: tests, siempre sin red y contra `tests/fixtures/`.
-- `uv run ruff check .` y `uv run ruff format .`
-- `uv run python scripts/discovery.py --store X --term "..." [--fetch PATH] [--visit PATH] [--skip-search]`: script descartable de la Fase 0. Abre Chrome visible y guarda en `discovery-out/` (ignorado por git).
+- `uv run ruff check .`, `uv run ruff format .` y `uv run mypy` (desde la Fase 1).
+- `uv run python scripts/discovery.py ...`: herramienta para volver a hacer discovery cuando cambia un sitio. Ver `docs/discovery-tool.md`. **No se borra.**
 
 ## Reglas de scraping (no negociables)
-- 1 request cada pocos segundos por dominio, con jitter. Nunca en paralelo al mismo dominio.
-- Respetar robots.txt (ver `docs/discovery.md`). En Dabra está **prohibido `/on/demandware.store`**. En adidas, `/search?*` y `/api/products/*/availability`.
-- No resolver CAPTCHAs, no usar servicios anti-bot, no rotar proxies. Un bloqueo se registra como `blocked` y se sigue con otra tienda.
-- Detectar bloqueos **por contenido y no solo por status**: Akamai devuelve 200 con la página de error.
-- Preferir JSON (API pública, JSON-LD) antes que el DOM.
+- 1 request cada pocos segundos por dominio, con jitter. Nunca concurrencia contra el mismo dominio.
+- Respetar robots.txt (ver `docs/discovery.md`): en Dabra está prohibido `/on/demandware.store`; en adidas, `/search?*` y `/api/products/*/availability`.
+- No resolver CAPTCHAs, no usar servicios anti-bot, no rotar proxies, **no usar plugins stealth ni falsear fingerprint o user agent**.
+- Detectar bloqueos **por contenido y no solo por status**: Akamai devuelve 200 con la página de error. Un bloqueo o desafío marca la corrida como `blocked` y se sigue con otra tienda.
+- Corre desde la Mac de casa (IP residencial), no desde la nube.
 
-## Decisiones tomadas
-- Playwright usa el **Chrome local** (`channel="chrome"`) en modo **visible**, con un perfil temporal limpio.
-- Nike = VTEX detrás de Cloudflare: Playwright + `fetch()` a `/api/catalog_system/...` desde la página. Newsport = VTEX sin protección: httpx directo. Es la misma lógica de parsing con distinto transporte.
-- adidas.com.ar = `blocked` (Akamai, incluso con navegador real). No se intenta saltar.
-- Dexter/Moov/Stockcenter = SFCC: parsing del HTML de `/buscar?q=` y de la PDP (JSON-LD + `li.variation-attribute-size`).
-- Precios en **centavos enteros** (VTEX manda floats en pesos: convertir con `Decimal`). Timestamps en UTC en la base y mostrados en `America/Argentina/Cordoba`.
-- Matching solo por código de artículo normalizado (Nike `AA0000-000`, adidas `AA0000`). Sin matching difuso. Dabra antepone un prefijo de marca (`AD`, `NI`) que hay que quitar. Newsport manda Nike sin guion.
-- Talles normalizados a US con la información que da cada tienda (Nike: US directo; Newsport: sufijo del RefId/10; Dabra: tooltip). Si no hay certeza, `size_us = NULL`.
-- El precio puede variar **por talle**.
+## Decisiones por tienda
+- **Newsport:** VTEX, httpx directo a `/api/catalog_system/pub/products/search`.
+- **Nike (nike.com.ar):** VTEX detrás de Cloudflare. Playwright con Chrome normal abre la página y hace `fetch()` a la misma API VTEX. Parser VTEX compartido con Newsport. Condiciones:
+  - verificar y documentar que robots.txt no prohíbe los paths de API usados (si los prohíbe, frenar y avisar);
+  - **una sola sesión de navegador por corrida**, reutilizada para todas las búsquedas;
+  - cualquier desafío de Cloudflare ("verify you are human", captcha, interstitial) → `blocked`, sin intentar resolverlo.
+- **adidas.com.ar:** **sin collector automático.** Precio de referencia, en orden de prioridad:
+  1. `manual_capture`: un userscript lee la página que **yo** abrí a mano (nunca hace requests propios) y lo envía a un capture-server en 127.0.0.1 con token y deduplicación de 10 min. Vale durante `manual_capture_ttl_days` (default 7).
+  2. Tienda oficial de adidas en Mercado Libre (API oficial).
+  3. Máximo `ListPrice` entre revendedores para el mismo código.
+
+  Toda alerta indica la fuente de la referencia y su antigüedad. Los "empujones" por Telegram son solo mensajes con links: el sistema nunca abre adidas.com.ar por su cuenta.
+- **Dexter / moov / stockcenter:** un único collector SFCC que lee HTML permitido (`/buscar?q=`, PDP con JSON-LD + `li.variation-attribute-size`). Detecta los resultados de relleno ("No encontramos resultados…").
+- **Mercado Libre:** API oficial, solo publicaciones de tiendas oficiales. Primero verificar qué endpoints requieren OAuth.
+
+## Talles
+- Talle de referencia: adidas Terrex Agravic Speed 2, AR 43 / UK 10 / **US 10.5**. En adidas sigo exactamente US 10.5.
+- Nike: largo de pie en cm según la tabla oficial de adidas para hombre (US 10.5) → talle US de Nike para ese **largo de pie** (no el "CM" de la caja) según la tabla oficial de Nike. Si cae entre dos talles, se siguen los dos. **Requiere mi confirmación** antes de usarlo en alertas. Documentado en `docs/sizing.md`.
+- Clave canónica: `size_us` (hombre). Siempre se guardan también `size_raw` y `size_system` (AR/US/UK/CM).
+- Conversión por tienda:
+  - Nike: viene en US.
+  - Dabra: equivalencia del tooltip de cada talle.
+  - Newsport: la heurística "sufijo del RefId = US×10" **no se usa hasta validarla con un test** contra las tablas oficiales de cada marca; si no coincide para una marca, `size_us = NULL`.
+- Si un talle no se puede convertir con certeza → `size_us = NULL`, y ese snapshot no participa de las alertas.
+- Reglas y alertas: **solo sobre mis talles con stock**. El precio puede variar por talle.
+
+## Modelos (solo hombre)
+- Nike: Alphafly 3 (+ Electric, SE), Vaporfly 4, Vomero Premium.
+- adidas: Adios Pro 4, Adios Pro 5, Evo SL, Evo SL 2, Evo SL ATR. **Boston 13 no.**
+- El match es **siempre por código de artículo, nunca por nombre** (cuidado con Evo SL / SL 2 / SL ATR y Vomero Premium / Plus / 18). Un listing sin código queda sin asignar y se reporta. Si un modelo no existe en ninguna tienda argentina, avisar y dejarlo comentado.
+
+## Reglas de ofertas (`config/rules.yaml`, Fase 5)
+- Arranque en frío (< 21 días de historia): descuento ≥ 30% sobre `list_price`, siempre que ese `list_price` coincida (±5%) con la referencia oficial o con otra tienda para el mismo código.
+- Mínimo histórico de 90 días; descuento ≥ 20% contra la mediana de 60 días; comparación contra la referencia oficial (con fuente); flag de descuento inflado; precio con banco mostrado aparte.
+- Cambio de generación (informativo): Pro 4 → Pro 5, Evo SL → Evo SL 2. Se marca cuando baja el modelo anterior desde que apareció el nuevo.
+
+## Convenciones de datos
+- Precios en **centavos enteros** (VTEX manda floats en pesos: convertir con `Decimal`). UTC en la base; se muestran en `America/Argentina/Cordoba`.
+- Códigos canónicos: Nike `AA0000-000`, adidas `AA0000`, en mayúsculas. Dabra antepone un prefijo de marca (`AD`, `NI`) que se quita. Newsport manda los de Nike sin guion.
+- Payload crudo en `data/raw/{store}/{date}/*.json.gz` (bronze) y tablas normalizadas (silver) detrás de la interfaz `Storage`.
