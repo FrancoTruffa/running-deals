@@ -1,0 +1,21 @@
+# Scheduler (GitHub Actions corre `running-deals tick --where cloud` cada 15 min; el tick decide
+# qué toca según esta config y el estado de la base). Horas en hora de Córdoba.
+timezone: America/Argentina/Cordoba
+
+normal_interval_hours: 3        # fuera de eventos
+event_interval_minutes: 45      # durante ventanas de evento
+event_extra_checks: ["00:05", "00:30"]   # además, durante eventos: los precios cambian a medianoche
+due_tolerance_minutes: 10       # el cron de GitHub se atrasa: se corre si falta menos que esto
+
+# Ventanas de evento (inclusive, en hora local). Las fechas se anuncian unas semanas antes:
+# descomentá y ajustá cuando estén confirmadas.
+events: []
+#  - {name: "Fin de temporada verano 2027", start: 2027-01-05, end: 2027-01-12}   # a confirmar
+#  - {name: "Hot Sale 2027", start: 2027-05-10, end: 2027-05-12}                  # a confirmar
+#  - {name: "CyberMonday 2027", start: 2027-11-01, end: 2027-11-03}               # a confirmar
+#  - {name: "Black Friday 2027", start: 2027-11-26, end: 2027-11-29}              # a confirmar
+
+heartbeat:
+  at: "21:00"                   # resumen diario por Telegram
+  db_limit_mb: 500              # plan Free de Supabase
+  db_warn_pct: 80

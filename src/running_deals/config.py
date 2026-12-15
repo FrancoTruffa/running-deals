@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import date, time
 from decimal import Decimal
 from pathlib import Path
 from typing import Literal
@@ -213,6 +214,41 @@ class SizeChartsConfig(_Strict):
 def _load_yaml(path: Path) -> object:
     with path.open(encoding="utf-8") as f:
         return yaml.safe_load(f)
+
+
+# ---------------- schedule.yaml ----------------
+
+
+class EventWindow(_Strict):
+    name: str
+    start: date
+    end: date
+
+    @model_validator(mode="after")
+    def _order(self) -> EventWindow:
+        if self.end < self.start:
+            raise ValueError(f"evento {self.name}: end antes que start")
+        return self
+
+
+class HeartbeatConfig(_Strict):
+    at: time = time(21, 0)
+    db_limit_mb: int = Field(default=500, gt=0)
+    db_warn_pct: int = Field(default=80, gt=0, le=100)
+
+
+class ScheduleConfig(_Strict):
+    timezone: str = "America/Argentina/Cordoba"
+    normal_interval_hours: float = Field(default=3, gt=0)
+    event_interval_minutes: float = Field(default=45, gt=0)
+    event_extra_checks: list[time] = Field(default_factory=list)
+    due_tolerance_minutes: float = Field(default=10, ge=0)
+    events: list[EventWindow] = Field(default_factory=list)
+    heartbeat: HeartbeatConfig = Field(default_factory=HeartbeatConfig)
+
+
+def load_schedule(path: Path | None = None) -> ScheduleConfig:
+    return ScheduleConfig.model_validate(_load_yaml(path or CONFIG_DIR / "schedule.yaml") or {})
 
 
 def load_tracked(path: Path | None = None) -> TrackedConfig:

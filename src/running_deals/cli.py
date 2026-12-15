@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import os
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -14,6 +18,7 @@ from running_deals.config import (
     CONFIG_DIR,
     DATA_DIR,
     Where,
+    load_schedule,
     load_size_charts,
     load_stores,
     load_tracked,
@@ -22,11 +27,13 @@ from running_deals.domain import DISPLAY_TZ, CollectorReport, ListingStatus
 from running_deals.env import load_dotenv
 from running_deals.money import fmt_ars
 from running_deals.runner import Runner, RunResult
+from running_deals.scheduler import Schedule
 from running_deals.sizing import SizeNormalizer
 from running_deals.storage.factory import describe as describe_storage
 from running_deals.storage.factory import open_storage
 from running_deals.storage.raw import RawStore
 from running_deals.storage.sql import SqlStorage
+from running_deals.tick import HeartbeatHook, TickResult, run_tick
 from running_deals.tracked_edit import add_style_code
 
 app = typer.Typer(
@@ -81,12 +88,15 @@ def _runner(st: SqlStorage) -> Runner:
     st.init_schema()
     st.sync_stores(load_stores().stores)
     st.sync_models(tracked.models)
+    schedule = Schedule(load_schedule())
     return Runner(
         stores=load_stores(),
         tracked=tracked,
         sizes=SizeNormalizer(load_size_charts(), tracked.user.target_sizes),
         storage=st,
         raw=RawStore(DATA_DIR / "raw"),
+        in_event=schedule.in_event,
+        event_interval=schedule.event_interval,
     )
 
 
@@ -198,6 +208,70 @@ def run_once(
     _print_results(results, verbose=verbose)
     if any(r.status.value in ("blocked", "error") for r in results):
         raise typer.Exit(code=1)
+
+
+def _write_status(path: Path | None, res: TickResult) -> None:
+    if path is None:
+        return
+    path.parent.mkdir(parents=True, exist_ok=True)
+    status = res.to_status(os.environ.get("GITHUB_RUN_ID"))
+    path.write_text(json.dumps(status, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+@app.command()
+def tick(
+    where: WhereOpt = "cloud",
+    force_store: Annotated[
+        list[str] | None, typer.Option("--force-store", help="Correr esta tienda ya (repetible)")
+    ] = None,
+    heartbeat_now: Annotated[
+        bool, typer.Option("--heartbeat-now", help="Mandar el heartbeat aunque no sea la hora")
+    ] = False,
+    status_file: Annotated[
+        Path | None, typer.Option("--status-file", help="Escribe el resumen en JSON")
+    ] = None,
+    verbose: VerboseOpt = False,
+) -> None:
+    """Un tick del scheduler: corre las tiendas vencidas según config/schedule.yaml."""
+    st = _storage()
+    runner = _runner(st)
+    schedule = Schedule(load_schedule())
+    now = datetime.now(UTC)
+    try:
+        res = asyncio.run(
+            run_tick(
+                runner,
+                st,
+                schedule,
+                where=_where(where),
+                now=now,
+                force_stores=force_store or [],
+                heartbeat=_heartbeat_hook(st, schedule),
+                force_heartbeat=heartbeat_now,
+            )
+        )
+    except (KeyError, ValueError) as e:
+        console.print(f"[red]{e}[/]")
+        raise typer.Exit(code=2) from e
+    finally:
+        st.close()
+    if res.event:
+        console.print(f"[bold magenta]Ventana de evento: {res.event}[/]")
+    if not res.due:
+        console.print(f"[dim]{describe_storage()}: nada vencido ({where}).[/]")
+    for d in res.due:
+        console.print(f"• {d.store}: {d.reason}")
+    if res.results:
+        _print_results(res.results, verbose=verbose)
+    if res.heartbeat:
+        console.print(f"Heartbeat: {res.heartbeat}")
+    _write_status(status_file, res)
+    if any(r.status.value in ("blocked", "error") for r in res.results):
+        raise typer.Exit(code=1)
+
+
+def _heartbeat_hook(st: SqlStorage, schedule: Schedule) -> HeartbeatHook | None:
+    return None  # bloque 4: heartbeat por Telegram
 
 
 @app.command()

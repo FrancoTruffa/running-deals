@@ -96,6 +96,7 @@ class Runner:
         transport_factory: TransportFactory | None = None,
         clock: Clock = _utcnow,
         in_event: Callable[[datetime], bool] = lambda _ts: False,
+        event_interval: timedelta | None = None,
     ) -> None:
         self.stores = stores
         self.tracked = tracked
@@ -103,7 +104,8 @@ class Runner:
         self.storage = storage
         self.raw = raw
         self.clock = clock
-        self.in_event = in_event  # ventanas de evento: config/schedule.yaml en la Fase 6
+        self.in_event = in_event  # ventanas de evento (config/schedule.yaml)
+        self.event_interval = event_interval
         d = stores.defaults
         self.limiter = DomainLimiter(d.min_interval_s, d.jitter_s)
         self.transport_factory = transport_factory or (
@@ -156,16 +158,24 @@ class Runner:
         """Motivo para no correr la tienda todavía, o None si se puede."""
         hours = self.stores.stores[store].min_interval_hours
         now = self.clock()
-        if hours is None or self.in_event(now):
+        if hours is None:
             return None
+        gap = timedelta(hours=hours)
+        if self.in_event(now):
+            # en eventos manda el intervalo de evento (más corto), no el mínimo de la tienda
+            if self.event_interval is None:
+                return None
+            gap = self.event_interval
         last = self.storage.last_run_started(store)
         if last is None:
             return None
-        next_at = last + timedelta(hours=hours)
+        next_at = last + gap
         if now >= next_at:
             return None
         local = next_at.astimezone(DISPLAY_TZ).strftime("%d/%m %H:%M")
-        return f"última corrida hace menos de {hours:g} h; próxima desde {local} (o --force)"
+        mins = int(gap.total_seconds() // 60)
+        span = f"{mins // 60} h" if mins % 60 == 0 else f"{mins} min"
+        return f"última corrida hace menos de {span}; próxima desde {local} (o --force)"
 
     async def run_store(self, store: str, *, snapshots: bool = True) -> RunResult:
         cfg = self.stores.stores[store]
