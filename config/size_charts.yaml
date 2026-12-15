@@ -1,0 +1,120 @@
+# Tablas de talles de hombre, como datos con fuente y fecha. Ver docs/sizing.md.
+# Valores como strings para no introducir errores de punto flotante.
+
+charts:
+  nike_global:
+    brand: nike
+    official: true
+    source: "https://www.nike.com/size-fit/mens-footwear (JSON embebido: foot_length_cm, sistema METRIC)"
+    retrieved: "2026-12-15"
+    note: >-
+      foot_length_cm es el LARGO DE PIE. Nike aclara que el CM impreso en la caja es otra cosa.
+      Si el largo cae entre dos talles, Nike recomienda el más grande.
+    rows:
+      - {us: "3.5", uk: "3", eu: "35.5", foot_length_cm: "21.6"}
+      - {us: "4", uk: "3.5", eu: "36", foot_length_cm: "22"}
+      - {us: "4.5", uk: "4", eu: "36.5", foot_length_cm: "22.4"}
+      - {us: "5", uk: "4.5", eu: "37.5", foot_length_cm: "22.9"}
+      - {us: "5.5", uk: "5", eu: "38", foot_length_cm: "23.3"}
+      - {us: "6", uk: "5.5", eu: "38.5", foot_length_cm: "23.7"}
+      - {us: "6.5", uk: "6", eu: "39", foot_length_cm: "24.1"}
+      - {us: "7", uk: "6", eu: "40", foot_length_cm: "24.5"}
+      - {us: "7.5", uk: "6.5", eu: "40.5", foot_length_cm: "25"}
+      - {us: "8", uk: "7", eu: "41", foot_length_cm: "25.4"}
+      - {us: "8.5", uk: "7.5", eu: "42", foot_length_cm: "25.8"}
+      - {us: "9", uk: "8", eu: "42.5", foot_length_cm: "26.2"}
+      - {us: "9.5", uk: "8.5", eu: "43", foot_length_cm: "26.7"}
+      - {us: "10", uk: "9", eu: "44", foot_length_cm: "27.1"}
+      - {us: "10.5", uk: "9.5", eu: "44.5", foot_length_cm: "27.5"}
+      - {us: "11", uk: "10", eu: "45", foot_length_cm: "27.9"}
+      - {us: "11.5", uk: "10.5", eu: "45.5", foot_length_cm: "28.3"}
+      - {us: "12", uk: "11", eu: "46", foot_length_cm: "28.8"}
+      - {us: "12.5", uk: "11.5", eu: "47", foot_length_cm: "29.2"}
+      - {us: "13", uk: "12", eu: "47.5", foot_length_cm: "29.6"}
+      - {us: "13.5", uk: "12.5", eu: "48", foot_length_cm: "30"}
+      - {us: "14", uk: "13", eu: "48.5", foot_length_cm: "30.5"}
+      - {us: "14.5", uk: "13.5", eu: "49", foot_length_cm: "30.9"}
+      - {us: "15", uk: "14", eu: "49.5", foot_length_cm: "31.3"}
+      - {us: "15.5", uk: "14.5", eu: "50", foot_length_cm: "31.7"}
+      - {us: "16", uk: "15", eu: "50.5", foot_length_cm: "32.2"}
+      - {us: "16.5", uk: "15.5", eu: "51", foot_length_cm: "32.6"}
+      - {us: "17", uk: "16", eu: "51.5", foot_length_cm: "33"}
+      - {us: "17.5", uk: "16.5", eu: "52", foot_length_cm: "33.4"}
+      - {us: "18", uk: "17", eu: "52.5", foot_length_cm: "33.9"}
+      - {us: "18.5", uk: "17.5", eu: "53", foot_length_cm: "34.3"}
+      - {us: "19", uk: "18", eu: "53.5", foot_length_cm: "34.7"}
+      - {us: "19.5", uk: "18.5", eu: "54", foot_length_cm: "35.1"}
+      - {us: "20", uk: "19", eu: "54.5", foot_length_cm: "35.5"}
+      - {us: "20.5", uk: "19.5", eu: "55", foot_length_cm: "36"}
+      - {us: "21", uk: "20", eu: "55.5", foot_length_cm: "36.4"}
+      - {us: "21.5", uk: "20.5", eu: "56", foot_length_cm: "36.8"}
+      - {us: "22", uk: "21", eu: "56.5", foot_length_cm: "37.2"}
+
+  nike_ar:
+    brand: nike
+    official: true
+    source: "nike.com.ar, guía 'calzado-hombre' (imagen en docs/sizing/nike_ar_calzado_hombre.jpg)"
+    retrieved: "2026-12-15"
+    note: >-
+      La columna 'LARGO DEL PIE (CM)' de esta imagen coincide con el CM de CAJA de nike.com
+      (US 10 -> 28) y NO con el largo de pie (US 10 -> 27.1). No se usa para el largo de pie.
+      La columna UK tampoco coincide con nike.com (US 10 -> UK 9.5 acá, UK 9 en nike.com).
+      Se usa solo para AR <-> US. Una etiqueta AR puede cubrir dos medios números ("42/42.5").
+    rows:
+      - {ar: ["35.5"], us: "4.5"}
+      - {ar: ["36", "36.5"], us: "5"}
+      - {ar: ["37"], us: "5.5"}
+      - {ar: ["37.5"], us: "6"}
+      - {ar: ["38", "38.5"], us: "6.5"}
+      - {ar: ["39"], us: "7"}
+      - {ar: ["39.5"], us: "7.5"}
+      - {ar: ["40", "40.5"], us: "8"}
+      - {ar: ["41"], us: "8.5"}
+      - {ar: ["41.5"], us: "9"}
+      - {ar: ["42", "42.5"], us: "9.5"}
+      - {ar: ["43"], us: "10"}
+      - {ar: ["43.5"], us: "10.5"}
+      - {ar: ["44"], us: "11"}
+      - {ar: ["44.5"], us: "11.5"}
+      - {ar: ["45", "45.5"], us: "12"}
+      - {ar: ["46"], us: "12.5"}
+      - {ar: ["46.5"], us: "13"}
+      - {ar: ["47"], us: "13.5"}
+      - {ar: ["47.5"], us: "14"}
+      - {ar: ["48"], us: "14.5"}
+      - {ar: ["48.5"], us: "15"}
+      - {ar: ["49"], us: "15.5"}
+      - {ar: ["49.5"], us: "16"}
+
+  adidas_dexter:
+    brand: adidas
+    official: false   # tabla que muestra un revendedor; adidas.com/.com.ar/.co.uk/.com.au bloquean (Akamai)
+    source: "dexter.com.ar, tooltip de talles de ADKI4780 (tests/fixtures/dexter/product_adki4780.html.gz)"
+    retrieved: "2026-12-15"
+    note: >-
+      CM es largo de pie (talón-punta). UK 10 / US 10.5 = 27.6 cm, que coincide con The Iconic
+      (27.6 cm) y Hibbett (10.9 in = 27.7 cm). EU redondeado (adidas usa tercios: 44 2/3).
+    rows:
+      - {ar: ["37.5"], us: "6", uk: "5.5", eu: "38.5", foot_length_cm: "23.8"}
+      - {ar: ["38"], us: "6.5", uk: "6", eu: "39", foot_length_cm: "24.2"}
+      - {ar: ["38.5"], us: "7", uk: "6.5", eu: "39.5", foot_length_cm: "24.6"}
+      - {ar: ["39"], us: "7.5", uk: "7", eu: "40", foot_length_cm: "25"}
+      - {ar: ["39.5"], us: "8", uk: "7.5", eu: "40.5", foot_length_cm: "25.5"}
+      - {ar: ["40"], us: "8.5", uk: "8", eu: "41", foot_length_cm: "25.9"}
+      - {ar: ["41"], us: "9", uk: "8.5", eu: "42", foot_length_cm: "26.3"}
+      - {ar: ["41.5"], us: "9.5", uk: "9", eu: "42.5", foot_length_cm: "26.7"}
+      - {ar: ["43"], us: "10.5", uk: "10", eu: "44", foot_length_cm: "27.6"}
+      - {ar: ["43.5"], us: "11", uk: "10.5", eu: "44.5", foot_length_cm: "28"}
+      - {ar: ["44"], us: "11.5", uk: "11", eu: "45", foot_length_cm: "28.4"}
+      - {ar: ["45"], us: "12", uk: "11.5", eu: "46", foot_length_cm: "28.8"}
+      - {ar: ["45.5"], us: "12.5", uk: "12", eu: "46.5", foot_length_cm: "29.3"}
+      - {ar: ["46"], us: "13", uk: "12.5", eu: "47", foot_length_cm: "29.7"}
+      - {ar: ["47"], us: "13.5", uk: "13", eu: "48", foot_length_cm: "30.1"}
+      - {ar: ["48"], us: "14.5", uk: "14", eu: "49", foot_length_cm: "31"}
+
+# Heurística de Newsport: sufijo del RefId ("HF7357900 - 100") / 10 = talle US.
+# Solo se habilita para una marca si existe una tabla AR OFICIAL y TODOS los items de los
+# fixtures coinciden (lo verifica tests/test_sizing.py). Si no, size_us = NULL para esa marca.
+newsport_refid_heuristic:
+  nike: {enabled: true, validated_against: nike_ar}
+  adidas: {enabled: false, reason: "sin tabla AR oficial de adidas (adidas.com.ar bloqueado)"}
