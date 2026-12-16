@@ -175,7 +175,7 @@ def test_parse_without_sizes(tracked: TrackedConfig, sizes: SizeNormalizer) -> N
     assert r.my_size == MY_SIZE_NOT_VISIBLE
 
 
-def test_parse_embedded_wins_for_sizes_and_list(
+def test_parse_embedded_list_price_and_size_fallback(
     tracked: TrackedConfig, sizes: SizeNormalizer
 ) -> None:
     p = payload(
@@ -189,8 +189,46 @@ def test_parse_embedded_wins_for_sizes_and_list(
         }
     )
     r = parse(p, tracked, sizes)
-    assert r.list_price == 519_999_00
-    assert r.my_size == MY_SIZE_OUT
+    assert r.list_price == 519_999_00  # la lista del embebido gana al tachado visible
+    assert r.my_size == MY_SIZE_IN_STOCK  # el DOM trae la disponibilidad: gana
+    p["dom"]["sizes"] = []
+    assert parse(p, tracked, sizes).my_size == MY_SIZE_OUT  # sin DOM: talles del embebido
+
+
+def test_parse_embedded_sizes_without_availability_use_product_offer(
+    tracked: TrackedConfig, sizes: SizeNormalizer
+) -> None:
+    p = payload(embedded={"code": "JP6623", "sizes": [{"label": "43 (UK 10)"}]})
+    p["dom"]["sizes"] = []
+    r = parse(p, tracked, sizes)
+    assert r.my_size == MY_SIZE_IN_STOCK  # offer InStock
+
+
+@pytest.mark.parametrize(
+    ("label", "size_us", "issue"),
+    [
+        ("43 (UK 10)", Decimal("10.5"), False),
+        ("43.5 (UK 10.5)", None, False),
+        ("43 (UK 10.5)", None, True),  # AR coincide, UK no: ambiguo
+        ("42.5 (UK 10)", None, True),  # UK coincide, AR no
+        ("43 1/3 (UK 10)", None, True),  # formato no comparable
+    ],
+)
+def test_parse_combined_labels(
+    tracked: TrackedConfig, sizes: SizeNormalizer, label: str, size_us: Any, issue: bool
+) -> None:
+    p = payload()
+    p["dom"]["sizes"] = [{"label": label, "disabled": False}]
+    r = parse(p, tracked, sizes)
+    (snap,) = r.snapshots
+    assert (snap.size.size_raw, snap.size.size_us) == (label.split(" (")[0], size_us)
+    assert bool(r.issues) is issue
+
+
+@pytest.mark.parametrize("gender", ["W", "K", "Mujer"])
+def test_parse_not_mens_gender(tracked: TrackedConfig, sizes: SizeNormalizer, gender: str) -> None:
+    p = payload(embedded={"code": "JP6623", "gender": gender})
+    assert parse(p, tracked, sizes).my_size == MY_SIZE_ABSENT
 
 
 def test_parse_women_sizes_not_mine(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:

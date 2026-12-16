@@ -6,6 +6,7 @@ Los tests de navegador cargan el fixture con `set_content`, con el JS de la pág
 
 from __future__ import annotations
 
+import gzip
 import json
 import re
 from collections.abc import Iterator
@@ -31,9 +32,11 @@ PERSONAL = [
     "juana.perezoso@example.com",
     "CUST-99887766",
     "BSK-5544",
+    "WL-1122",
     "KH7343",  # el código del carrito
     "JR4728",  # el de la wishlist
 ]
+GOLDEN = FIX / "adidas_manual" / "product_adios_pro_4.payload.json"
 
 
 # ---------------- build y header (sin navegador) ----------------
@@ -105,7 +108,10 @@ def extract(page: Any, html: str, loc: dict[str, str] = LOC) -> dict[str, Any]:
 
 
 def fixture(name: str) -> str:
-    return (FIX / name).read_text(encoding="utf-8")
+    path = FIX / name
+    if path.suffix == ".gz":
+        return gzip.decompress(path.read_bytes()).decode("utf-8")
+    return path.read_text(encoding="utf-8")
 
 
 @pytest.mark.browser
@@ -115,32 +121,72 @@ def test_extract_synthetic_product(page: Any) -> None:
     p = r["payload"]
     assert page.title() != "EL JS DE LA PÁGINA CORRIÓ"  # el JS de la página no se ejecutó
     assert p["url"] == "https://www.adidas.com.ar" + LOC["pathname"]
-    assert p["style_code"] == "JP6623" and p["embedded"] is None
+    assert p["style_code"] == "JP6623"
     (prod,) = p["jsonld"]  # BreadcrumbList descartado
     assert prod == {
         "@type": "Product",
         "sku": "JP6623",
         "name": "Zapatillas Adizero Adios Pro 4",
-        "color": "Cloud White",
+        "color": "Verde",
         "brand": {"name": "adidas"},
         "offers": {
             "@type": "Offer",
             "price": 349999,
             "priceCurrency": "ARS",
-            "availability": "https://schema.org/InStock",
+            "availability": "InStock",
         },
     }  # sin image, description, review, aggregateRating, seller ni url
+    assert p["embedded"] == {  # solo la query del producto, solo campos de producto
+        "code": "JP6623",
+        "name": "Zapatillas Adizero Adios Pro 4",
+        "sale_price": 349999,
+        "list_price": 499999,
+        "gender": "M",
+        "sizes": [{"label": "42 (UK 9.5)"}, {"label": "43 (UK 10)"}],
+    }
     assert p["dom"] == {
-        "sale_text": "$349.999",
-        "list_text": "$499.999",
+        "sale_text": "Precio$ 349.999",  # no el $ 119.999 de los recomendados
+        "list_text": "Precio original$ 499.999",
         "sizes": [
-            {"label": "42", "disabled": False},
-            {"label": "43", "disabled": False},
-            {"label": "43 1/3", "disabled": True},
-            {"label": "44", "disabled": True},
+            {"label": "42 (UK 9.5)", "disabled": False},
+            {"label": "43 (UK 10)", "disabled": False},
+            {"label": "43.5 (UK 10.5)", "disabled": True},
+            {"label": "44 (UK 11)", "disabled": True},
         ],
     }
     CapturePayload.model_validate(p)  # pasa la whitelist de Python
+
+
+@pytest.mark.browser
+def test_extract_real_page_matches_golden(page: Any) -> None:
+    """Página real (recortada) del Adios Pro 4: el payload es exactamente el golden."""
+    r = extract(page, fixture("adidas_manual/product_adios_pro_4.html.gz"))
+    assert r["status"] == "ok"
+    p = {k: v for k, v in r["payload"].items() if k != "captured_at"}
+    assert p == json.loads(GOLDEN.read_text(encoding="utf-8"))
+    assert [n["@type"] for n in p["jsonld"]] == ["Product"]  # OnlineStore descartado
+    assert p["dom"]["sale_text"] == "Precio$ 499.999"  # no el de los recomendados
+    assert "emailAddress" not in json.dumps(p)  # __ECOM_BAG__ nunca se lee
+
+
+def test_golden_parses_to_my_size(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
+    from running_deals.capture.parse import parse_capture
+    from running_deals.domain import SizeSystem
+
+    golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
+    r = parse_capture(
+        CapturePayload.model_validate(golden),
+        tracked=tracked,
+        normalizer=sizes,
+        size_system=SizeSystem.AR,
+        ts=datetime.now(UTC),
+    )
+    assert (r.sale_price, r.list_price, r.my_size) == (499_999_00, 499_999_00, "con stock")
+    assert r.listing.model_name == "adidas Adizero Adios Pro 4"
+    mine = [(s.size.size_raw, s.in_stock) for s in r.snapshots if s.size.size_us is not None]
+    assert mine == [("43", True)]
+    assert len(r.snapshots) == 14 and not r.issues
+    assert [s.in_stock for s in r.snapshots if s.size.size_raw == "46"] == [False]
 
 
 @pytest.mark.browser
@@ -158,7 +204,7 @@ def test_extract_logged_in_page_leaks_nothing(page: Any) -> None:
 @pytest.mark.browser
 def test_extract_refuses_email_in_extracted_text(page: Any) -> None:
     html = fixture("adidas_manual/synthetic_product.html").replace(
-        "$349.999</div>", "juana.perezoso@example.com</div>"
+        "<span>$ 349.999</span>", "<span>juana.perezoso@example.com</span>"
     )
     r = extract(page, html)
     assert r["status"] == "personal" and "payload" not in r
@@ -180,7 +226,11 @@ def test_extract_not_a_product(page: Any) -> None:
 
 @pytest.mark.browser
 def test_no_request_left_the_browser(page: Any) -> None:
-    for name in ("adidas_manual/synthetic_product.html", "adidas/blocked_akamai_200.html"):
+    for name in (
+        "adidas_manual/synthetic_product.html",
+        "adidas_manual/product_adios_pro_4.html.gz",
+        "adidas/blocked_akamai_200.html",
+    ):
         extract(page, fixture(name))
     # el HTML de bloqueo pide un CSS: route lo aborta, así que ningún request se completa
     assert [u for u in page.finished if u.startswith("http")] == []

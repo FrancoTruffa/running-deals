@@ -1,31 +1,37 @@
 <!DOCTYPE html>
-<!-- Sintético (no es una página real de adidas): estructura mínima para testear extract.js
-     mientras no estén los fixtures reales. -->
+<!-- Sintético con la estructura real de adidas.com.ar (ver product_adios_pro_4.html.gz), con
+     descuento y un poco de todo lo que extract.js tiene que descartar. -->
 <html lang="es-AR"><head>
-<title>Zapatillas Adizero Adios Pro 4 | adidas Argentina</title>
+<title>adidas Zapatillas Adizero Adios Pro 4 - Verde | adidas Argentina</title>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Running"}]},
- {"@type":"Product","sku":"JP6623","name":"Zapatillas Adizero Adios Pro 4","color":"Cloud White",
+ {"@type":"Product","sku":"JP6623","name":"Zapatillas Adizero Adios Pro 4","color":"Verde",
   "image":["https://assets.example/x.jpg"],"description":"Texto largo",
   "brand":{"@type":"Brand","name":"adidas","logo":"x"},
   "aggregateRating":{"@type":"AggregateRating","ratingValue":4.8},
   "review":[{"@type":"Review","author":{"@type":"Person","name":"Alguien"}}],
-  "offers":{"@type":"Offer","price":349999,"priceCurrency":"ARS",
-            "availability":"https://schema.org/InStock","url":"https://www.adidas.com.ar/x",
-            "seller":{"@type":"Organization","name":"adidas"}}}
+  "offers":{"@type":"Offer","price":349999,"priceCurrency":"ARS","availability":"InStock",
+            "url":"https://www.adidas.com.ar/x","seller":{"@type":"Organization","name":"adidas"}}}
 ]}
 </script>
+<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"appConfig":{"apiHost":"https://www.adidas.com.ar"},"dehydratedState":{"queries":[
+ {"queryKey":["/api/products/JP6623"],"state":{"data":{"id":"JP6623","name":"Zapatillas Adizero Adios Pro 4","model_number":"OMW62",
+  "pricing_information":{"currentPrice":349999,"standard_price":499999,"standard_price_no_vat":413222.31},
+  "attribute_list":{"gender":"M","category":"Calzado","is_orderable":true},
+  "variation_list":[{"sku":"JP6623_740","size":"42 (UK 9.5)","gtin":"1"},{"sku":"JP6623_750","size":"43 (UK 10)","gtin":"2"}]}}},
+ {"queryKey":["/api/ratings","OMW62"],"state":{"data":{"reviewCount":12}}}]}}}}</script>
 <script>document.title = "EL JS DE LA PÁGINA CORRIÓ"; fetch("https://www.adidas.com.ar/api/x");</script>
 </head><body>
-<div class="product-price">
-  <div class="gl-price-item gl-price-item--sale">$349.999</div>
-  <div class="gl-price-item gl-price-item--crossed">$499.999</div>
+<div class="product-description_product-price__ZlQUS"><div class="product-price_price__jocBj"><div data-testid="price-component" class="_priceComponent_1dnvn_14 _pdp_1dnvn_40">
+ <div data-testid="main-price" class="_mainPrice_1dnvn_52"><span class="_visuallyHidden_1dnvn_2">Precio</span><span>$ 349.999</span></div>
+ <div data-testid="original-price" class="_originalPrice_1dnvn_60"><span class="_visuallyHidden_1dnvn_2">Precio original</span><span>$ 499.999</span></div>
+</div></div></div>
+<div class="size-selector_sizes___YttC" data-auto-id="size-selector" role="radiogroup">
+ <button role="radio" class="gl-label size-selector_size__8sL4Q" aria-label="Tamaño: 42 (UK 9.5)"><span>42 (UK 9.5)</span></button>
+ <button role="radio" class="gl-label size-selector_size__8sL4Q" aria-label="Tamaño: 43 (UK 10)"><span>43 (UK 10)</span></button>
+ <button role="radio" class="gl-label size-selector_size__8sL4Q size-selector_size-selector__size--unavailable__2jok4" aria-label="El talle 43.5 (UK 10.5) no está disponible en este momento."><span>43.5 (UK 10.5)</span></button>
+ <button role="radio" class="gl-label size-selector_size__8sL4Q size-selector_size-selector__size--unavailable__2jok4" aria-label="no disponible"><span>44 (UK 11)</span></button>
 </div>
-<div data-testid="size-selector">
-  <button>42</button>
-  <button>43</button>
-  <button class="size--unavailable" aria-disabled="true">43 1/3</button>
-  <button disabled>44</button>
-</div>
+<section data-testid="product-card-content"><div data-testid="price-component"><div data-testid="main-price"><span>Precio</span><span>$ 119.999</span></div></div><h4>Remera Adizero Running</h4></section>
 </body></html>

@@ -24,23 +24,27 @@ const RD_PERSONAL_KEYS = [
   "customer", "user", "email", "mail", "account", "cart", "basket", "wishlist",
   "login", "profile", "address", "phone", "token", "session",
 ];
-const RD_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/;
+// dominio con TLD de letras: "paquete@1.2.83" (versiones en los scripts de la página) no cuenta
+const RD_EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}/;
 
 const RD_PRODUCT_KEYS = ["sku", "productID", "name", "color"];
 const RD_OFFER_KEYS = ["price", "lowPrice", "highPrice", "priceCurrency", "availability", "itemCondition"];
 
-// Selectores del DOM visible (precios y talles). Se ajustan con los fixtures reales.
-const RD_SALE_SELECTORS = [
-  '[data-testid="main-price"]', '[data-testid="sale-price"]',
-  ".gl-price-item--sale", ".gl-price-item:not(.gl-price-item--crossed)",
-];
+// Selectores del DOM visible, verificados contra la página real (tests/fixtures/adidas_manual/).
+// Las clases son CSS modules con hash (product-description_product-price__ZlQUS): se buscan por
+// prefijo. El precio se acota al bloque del producto: los recomendados tienen su propio main-price.
+const RD_PRICE_BOX = '[class*="product-description_product-price"]';
+const RD_SALE_SELECTORS = [RD_PRICE_BOX + ' [data-testid="main-price"]'];
+// lista/tachado: a confirmar con una página con descuento
 const RD_LIST_SELECTORS = [
-  '[data-testid="original-price"]', '[data-testid="strikethrough-price"]',
-  ".gl-price-item--crossed", "del", "s",
+  RD_PRICE_BOX + ' [data-testid="original-price"]',
+  RD_PRICE_BOX + ' [class*="strikethrough"]',
+  RD_PRICE_BOX + " s",
+  RD_PRICE_BOX + " del",
 ];
 const RD_SIZE_SELECTORS = [
-  '[data-testid="size-selector"] button', '[data-auto-id="size-selector"] button',
-  'button[data-testid*="size"]', ".size-selector button",
+  '[class*="size-selector_sizes"] button[role="radio"]',
+  '[data-auto-id="size-selector"] button',
 ];
 
 function rdText(el, max) {
@@ -111,10 +115,43 @@ function rdJsonLd(doc) {
   return out;
 }
 
-// Campos de producto elegidos del blob embebido. Hasta tener los fixtures reales no se usa:
-// devolver null es seguro (Python usa JSON-LD + DOM).
-function rdEmbedded(doc) {
-  return null;
+// Del blob embebido (__NEXT_DATA__ de Next.js) se toma SOLO la query `/api/products/<código>` y,
+// de ella, campos de producto copiados a un objeto nuevo. Nada más del blob sale del navegador.
+// Si el id no es el de la URL (adidas navega sin recargar y el blob queda del primer producto),
+// devuelve null.
+function rdNum(v) {
+  return typeof v === "number" || typeof v === "string" ? v : null;
+}
+
+function rdEmbedded(doc, code) {
+  const el = doc.getElementById("__NEXT_DATA__");
+  if (!el) return null;
+  let data;
+  try {
+    const nd = JSON.parse(el.textContent || "");
+    const queries = nd.props.pageProps.dehydratedState.queries;
+    const q = queries.find((x) => Array.isArray(x.queryKey) && x.queryKey[0] === "/api/products/" + code);
+    data = q && q.state && q.state.data;
+  } catch (e) {
+    return null;
+  }
+  if (!data || data.id !== code) return null;
+  const pricing = data.pricing_information || {};
+  const attrs = data.attribute_list || {};
+  const sizes = [];
+  for (const v of Array.isArray(data.variation_list) ? data.variation_list.slice(0, 60) : []) {
+    if (v && typeof v.size === "string") sizes.push({ label: v.size.slice(0, 20) });
+  }
+  const out = {
+    code: code,
+    name: typeof data.name === "string" ? data.name.slice(0, 200) : null,
+    sale_price: rdNum(pricing.currentPrice),
+    list_price: rdNum(pricing.standard_price),
+    gender: typeof attrs.gender === "string" ? attrs.gender.slice(0, 20) : null,
+    sizes: sizes,
+  };
+  for (const k of Object.keys(out)) if (out[k] === null) delete out[k];
+  return out;
 }
 
 function rdFirst(doc, selectors, max) {
@@ -198,7 +235,7 @@ function extractPage(doc, loc) {
     script_version: RD_VERSION,
     captured_at: new Date().toISOString(),
     jsonld: rdJsonLd(doc),
-    embedded: rdEmbedded(doc),
+    embedded: rdEmbedded(doc, m[1]),
     dom: rdDom(doc),
   };
   const personal = rdPersonalDataReason(payload);

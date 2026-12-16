@@ -70,6 +70,22 @@ Relevamiento hecho con Playwright usando el Google Chrome local (`channel="chrom
 - **Marcadores para detectar el bloqueo:** `unable to give you access to our site` y `Reference Error:`.
 - **Fixtures:** `adidas/robots.txt`, `blocked_akamai_200.html` y `blocked_akamai_curl_403.html`.
 
+### Página de producto vista a mano (Fase 3, 2026-12-16)
+
+En el Chrome del usuario, sin automatizar, la PDP del Adios Pro 4 (JP6623) cargó sin bloqueo. Estructura del DOM renderizado, guardada con `copy(document.documentElement.outerHTML)` y recortada con `scripts/trim_adidas_fixture.py` en `adidas_manual/product_adios_pro_4.html.gz`:
+- **Next.js**, con clases CSS modules hasheadas (`product-description_product-price__ZlQUS`). Los selectores van por prefijo: `[class*="…"]`.
+- **JSON-LD:** un nodo `OnlineStore` y un nodo `Product`.
+  - El `Product` trae `sku`, `name`, `color`, `brand`, `category` y `offers`; también `review` (nombres de terceros), `image`, `videos` y `description`.
+  - `offers` es un `Offer` con `price` numérico, `priceCurrency: ARS` y `availability: "InStock"`, sin el prefijo de schema.org.
+- **Precio visible:** `[class*="product-description_product-price"] [data-testid="main-price"]` → `"Precio$ 499.999"`. Es único en la página; los recomendados tienen su propio `main-price` fuera de ese bloque. Falta ver el tachado de una página con descuento.
+- **Talles:** `[class*="size-selector_sizes"] button[role="radio"]`.
+  - La etiqueta es AR con el UK entre paréntesis: `43 (UK 10)`. Coincide con la etiqueta del usuario en los dos sistemas.
+  - Un talle agotado lleva la clase `…size--unavailable…` y un `aria-label` "no está disponible".
+- **`__NEXT_DATA__`** (~550 KB): la query `/api/products/JP6623` de `dehydratedState` trae `pricing_information.currentPrice/standard_price`, `attribute_list.gender` (`M`) y `variation_list[].size`, sin disponibilidad.
+  - La disponibilidad sale de `/api/products/*/availability`, que robots.txt prohíbe. El sistema nunca la pide: solo se lee lo que la página ya muestra en el DOM.
+- **Carrito y wishlist:** `window.__ECOM_BAG__` tiene `emailAddress` y `billingAddress` (vacíos sin sesión) y `window.__ECOM_WISHLIST__` tiene `userWishlistId`. El userscript no los lee: el payload es una whitelist.
+- La página completa y el recorte dan **el mismo payload** (verificado con `extract.js` en Chrome).
+
 ## dexter.com.ar (y moov.com.ar / stockcenter.com.ar): SFCC, grupo Dabra
 
 - **robots.txt:** prohíbe `/on/demandware.store` (todos los controladores AJAX), los parámetros de refinamiento (`pmin`, `pmax`, `prefn*`, `prefv*`, `srule`), carrito, checkout y cuenta. **Permite `/buscar?q=` y las PDP.** Moov y Stockcenter tienen el mismo robots.txt.

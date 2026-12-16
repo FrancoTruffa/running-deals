@@ -13,7 +13,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Fase 1 (esqueleto + VTEX Newsport/Nike + talles): hecha el 2026-12-15. Talles de Nike **confirmados**: US 10.5 y 11.
 - Fase 2 (SFCC: Dexter, moov, stockcenter): hecha el 2026-12-15.
 - Fase 2.5 (cloud gratis: Supabase + GitHub Actions + heartbeat): hecha el 2026-12-16. Historial reescrito con `git filter-repo` (autor noreply, IP de fixtures, imagen de talles de Nike y tokens de los `.gz` fuera) antes del primer push. En producción: repo público, Supabase migrado (`rd_pipeline`, Data API cerrada), Telegram, primera corrida manual ok (4 tiendas cloud, sin bloqueos desde IPs de GitHub), `RD_CRON_ENABLED=true` y LaunchAgent de Nike instalado (primera corrida ok).
-- En curso: Fase 3 (captura asistida de adidas con inserción directa en Supabase). Código hecho el 2026-12-16 (migración `0002`, `capture/`, tick/heartbeat/CLI, userscript, docs). Falta: fixtures reales de adidas (ajustar selectores del DOM y la whitelist de datos embebidos), push (aplica `0002` en Supabase en el siguiente tick), `data-api-check` y prueba real con el userscript.
+- En curso: Fase 3 (captura asistida de adidas con inserción directa en Supabase). Código hecho el 2026-12-16 (migración `0002`, `capture/`, tick/heartbeat/CLI, userscript, docs). Selectores y whitelist ajustados a la PDP real del Adios Pro 4 (`docs/discovery.md`). Falta: un fixture con descuento (selector del tachado), push (aplica `0002` en Supabase en el siguiente tick), `data-api-check` y prueba real con el userscript.
 
 ## Fases (v2)
 1. Esqueleto + parser VTEX compartido + Newsport + Nike + módulo de talles. **Frenar para que confirme los talles de Nike.**
@@ -31,6 +31,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - CLI: `uv run running-deals init-db | migrate | discover | run-once [--store X] [--force] [--where cloud|local] | tick [--where cloud] [--force-store X] [--heartbeat-now] [--status-file F] | heartbeat [--dry-run] [--force] | telegram-chat-id | telegram-test | captures [--status X] [--process] | data-api-check | history --model "..." [--size-us 10.5] | sizes | map-code CODE --model "..."`.
 - Base: Postgres (Supabase) si hay `SUPABASE_DB_URL` en `.env`; si no, `data/running_deals.sqlite` (`RD_DB`). `RD_STORAGE=postgres|sqlite` lo fuerza. Bronze: `data/raw/{store}/{fecha}/` (en Actions, artifact de 7 días). Debug: `data/debug/` (artifact de 30 días).
 - `python3 scripts/scrub_fixtures.py`: limpia tokens de sesión e IPs de fixtures nuevos (un test falla si falta). El repo es **público**.
+- `uv run python scripts/trim_adidas_fixture.py <página.html> <nombre>`: recorta una PDP de adidas guardada a mano (`copy(document.documentElement.outerHTML)`) a `tests/fixtures/adidas_manual/<nombre>.html.gz`. El crudo (`product_*.html`) está en `.gitignore`.
 - `uv run python scripts/discovery.py ...`: herramienta para volver a hacer discovery cuando cambia un sitio. Ver `docs/discovery-tool.md`. **No se borra.**
 
 ## Reglas de scraping (no negociables)

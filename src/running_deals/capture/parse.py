@@ -14,17 +14,20 @@ from datetime import datetime
 from running_deals.capture.payload import CapturePayload
 from running_deals.codes import normalize_code
 from running_deals.collectors.common import norm_text
-from running_deals.config import TrackedConfig
+from running_deals.config import BrandTarget, TrackedConfig
 from running_deals.domain import Listing, ListingStatus, PriceSnapshot, SizeInfo, SizeSystem
 from running_deals.http.blocking import BLOCK_MARKERS
 from running_deals.money import to_cents
-from running_deals.sizing import SizeNormalizer
+from running_deals.sizing import SizeNormalizer, parse_number
 
 STORE = "adidas_manual"
 URL_RE = re.compile(r"^https://www\.adidas\.com\.ar/[^?#/]+(?:/[^?#/]+)*/([A-Z]{2}\d{4})\.html$")
 SIZE_PREFIX_RE = re.compile(r"^(AR|US|UK|EU|CM)\s*(.+)$", re.IGNORECASE)
+# adidas.com.ar: "43 (UK 10)" = etiqueta en el sistema de la tienda + equivalencia entre paréntesis
+SIZE_COMBINED_RE = re.compile(r"^(.+?)\s*\(\s*(AR|US|UK|EU)\s*([^)]+?)\s*\)$", re.IGNORECASE)
 NO_SIZES = "*"  # comodín de size_raw: la página no mostró talles (size_raw es NOT NULL)
-WOMEN = ("mujer", "women", "w")
+# attribute_list.gender de adidas: M hombre, U unisex, W mujer, K/J/I chicos
+NOT_MENS = {"w", "mujer", "women", "f", "k", "j", "i", "kids", "ninos"}
 
 MY_SIZE_IN_STOCK = "con stock"
 MY_SIZE_OUT = "sin stock"
@@ -81,6 +84,27 @@ def _split_size(label: str, default: SizeSystem) -> tuple[str, SizeSystem]:
     if m:
         return m.group(2).strip(), SizeSystem(m.group(1).upper())
     return raw, default
+
+
+def _size_info(label: str, default: SizeSystem, target: BrandTarget | None, mens: bool) -> SizeInfo:
+    """Match de etiqueta. Con equivalencia entre paréntesis ("43 (UK 10)") tienen que coincidir
+    las dos con mi etiqueta; si una coincide y la otra no, es ambiguo: NULL + reporte."""
+    m = SIZE_COMBINED_RE.match(" ".join(label.split()))
+    value, system = _split_size(m.group(1) if m else label, default)
+    if target is None:
+        return SizeInfo(value, system, None)
+    info = SizeNormalizer.label_match(value, system, target, mens=mens)
+    if m is None or info.issue:
+        return info
+    other_system, other_value = m.group(2).upper(), m.group(3)
+    mine = {parse_number(x) for x in target.labels_for(other_system)}
+    if not mine:
+        return info
+    other_matches = parse_number(other_value) in mine
+    if (info.size_us is not None) != other_matches:
+        issue = f"{label!r}: {system.value} y {other_system} no coinciden con tu etiqueta a la vez"
+        return SizeInfo(value, system, None, issue)
+    return info
 
 
 def _suggest(tracked: TrackedConfig, title: str) -> str | None:
@@ -156,13 +180,20 @@ def parse_capture(
         listed = sale
 
     # ---- talles
-    mens = not (emb and emb.gender and norm_text(emb.gender) in WOMEN)
+    mens = not (emb and emb.gender and norm_text(emb.gender) in NOT_MENS)
     target = normalizer.label_targets.get("adidas")
+    product_available = any("instock" in (o.availability or "").lower() for o in offers)
+    # El DOM trae la disponibilidad por talle; el blob embebido solo la lista (respaldo).
     sizes: list[tuple[str, bool]]
-    if emb and emb.sizes:
-        sizes = [(s.label, s.available is not False) for s in emb.sizes]
-    else:
+    if payload.dom.sizes:
         sizes = [(s.label, not s.disabled) for s in payload.dom.sizes]
+    elif emb and emb.sizes:
+        sizes = [
+            (s.label, s.available if s.available is not None else product_available)
+            for s in emb.sizes
+        ]
+    else:
+        sizes = []
     snaps: list[PriceSnapshot] = []
     mine: list[bool] = []
 
@@ -183,22 +214,17 @@ def parse_capture(
 
     seen: set[str] = set()
     for label, in_stock in sizes:
-        value, system = _split_size(label, size_system)
-        if not value or value in seen:
+        info = _size_info(label, size_system, target, mens)
+        if not info.size_raw or info.size_raw in seen:
             continue
-        seen.add(value)
-        if target is not None:
-            info = SizeNormalizer.label_match(value, system, target, mens=mens)
-        else:
-            info = SizeInfo(value, system, None)
+        seen.add(info.size_raw)
         if info.issue:
             issues.append(f"{code}: {info.issue}")
         if info.size_us is not None:
             mine.append(in_stock)
         snaps.append(snap(SizeInfo(info.size_raw, info.size_system, info.size_us), in_stock))
     if not snaps:
-        available = any("instock" in (o.availability or "").lower() for o in offers)
-        snaps.append(snap(SizeInfo(NO_SIZES, size_system, None), available or not offers))
+        snaps.append(snap(SizeInfo(NO_SIZES, size_system, None), product_available or not offers))
         my_size = MY_SIZE_NOT_VISIBLE
     elif not mine:
         my_size = MY_SIZE_ABSENT

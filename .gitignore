@@ -8,3 +8,6 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 status/
+
+# Páginas de adidas guardadas a mano (crudas): solo se commitea el recorte .html.gz
+tests/fixtures/adidas_manual/product_*.html
