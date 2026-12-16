@@ -76,4 +76,6 @@ stores:
     base_url: https://www.adidas.com.ar
     transport: none              # sin collector: entra por el userscript (Fase 3)
     brands: [adidas]
-    enabled: false
+    enabled: false               # no hay corrida automática: el tick procesa manual_captures
+    manual:
+      size_system: AR            # etiquetas sin prefijo (a confirmar con los fixtures reales)

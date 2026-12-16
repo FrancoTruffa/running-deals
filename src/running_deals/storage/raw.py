@@ -50,6 +50,17 @@ class RawStore:
         digest = hashlib.sha256(data).hexdigest()[:16]
         return f"{self.ref_prefix}{rel.as_posix()}#sha256:{digest}"
 
+    def save_debug(self, store: str, name: str, body: str, reason: str, ts: datetime) -> Path:
+        """Guarda directo en data/debug/ (p. ej. una captura manual que no se pudo procesar)."""
+        day = ts.astimezone(UTC).strftime("%Y-%m-%d")
+        safe = re.sub(r"[^A-Za-z0-9._-]+", "_", name)[:80].strip("_")
+        dst = self.debug_root / store / day / f"{safe}.json.gz"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(gzip.compress(body.encode("utf-8"), mtime=0))
+        dst.with_name(dst.name + ".error.txt").write_text(reason + "\n", encoding="utf-8")
+        self.debug_saved.append(dst)
+        return dst
+
     def keep_for_debug(self, store: str, reason: str) -> Path | None:
         """Copia a data/debug/ el último crudo de la tienda (el que no se pudo parsear)."""
         src = self._last.get(store)

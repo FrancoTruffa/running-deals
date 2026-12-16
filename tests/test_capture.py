@@ -1,0 +1,422 @@
+"""Captura asistida de adidas: whitelist/privacidad, parseo y procesamiento de manual_captures.
+
+Payloads sintéticos con la forma que arma `userscripts/src/extract.js`. Los reales (golden)
+llegan con los fixtures de adidas.com.ar.
+"""
+
+from __future__ import annotations
+
+import copy
+import gzip
+import json
+from collections.abc import Iterator
+from datetime import UTC, datetime, timedelta
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from running_deals.capture.parse import (
+    MY_SIZE_ABSENT,
+    MY_SIZE_IN_STOCK,
+    MY_SIZE_NOT_VISIBLE,
+    MY_SIZE_OUT,
+    NO_SIZES,
+    CaptureRejected,
+    parse_capture,
+)
+from running_deals.capture.payload import CapturePayload, personal_data_reason
+from running_deals.capture.process import process_pending
+from running_deals.config import StoresConfig, TrackedConfig
+from running_deals.domain import ListingStatus, SizeSystem
+from running_deals.sizing import SizeNormalizer
+from running_deals.storage.raw import RawStore
+from running_deals.storage.sql import SqlStorage
+from tests.test_storage import _open as open_test_storage
+from tests.test_storage import needs_pg
+
+T0 = datetime(2026, 12, 16, 15, 0, tzinfo=UTC)
+URL = "https://www.adidas.com.ar/zapatillas-adizero-adios-pro-4/JP6623.html"
+MODEL = "adidas Adizero Adios Pro 4"
+
+
+def payload(**over: Any) -> dict[str, Any]:
+    base: dict[str, Any] = {
+        "url": URL,
+        "style_code": "JP6623",
+        "title": "Zapatillas Adizero Adios Pro 4 | adidas Argentina",
+        "script_version": "0.1.0",
+        "captured_at": "2026-12-16T15:00:00.000Z",
+        "jsonld": [
+            {
+                "@type": "Product",
+                "sku": "JP6623",
+                "name": "Zapatillas Adizero Adios Pro 4",
+                "brand": {"@type": "Brand", "name": "adidas"},
+                "offers": {
+                    "@type": "Offer",
+                    "price": "349999",
+                    "priceCurrency": "ARS",
+                    "availability": "https://schema.org/InStock",
+                },
+            }
+        ],
+        "dom": {
+            "sale_text": "$349.999",
+            "list_text": "$499.999",
+            "sizes": [
+                {"label": "42", "disabled": False},
+                {"label": "43", "disabled": False},
+                {"label": "43 1/3", "disabled": True},
+                {"label": "44", "disabled": True},
+            ],
+        },
+    }
+    base.update(over)
+    return base
+
+
+def parse(p: dict[str, Any], tracked: TrackedConfig, sizes: SizeNormalizer) -> Any:
+    return parse_capture(
+        CapturePayload.model_validate(p),
+        tracked=tracked,
+        normalizer=sizes,
+        size_system=SizeSystem.AR,
+        ts=T0,
+    )
+
+
+# ---------------- whitelist y datos personales ----------------
+
+
+@pytest.mark.parametrize(
+    "inject",
+    [
+        lambda p: p["dom"].update({"sale_text": "juan.perez@example.com"}),
+        lambda p: p.update({"customer": {"id": "C123"}}),
+        lambda p: p.update({"embedded": {"code": "JP6623", "cartItems": 2}}),
+        lambda p: p["jsonld"].append({"@type": "Person", "email": "x"}),
+        lambda p: p["jsonld"][0].update({"wishlist": True}),
+    ],
+)
+def test_personal_data_is_detected(inject: Any) -> None:
+    p = payload()
+    inject(p)
+    reason = personal_data_reason(p)
+    assert reason is not None
+    assert "juan" not in reason and "C123" not in reason  # el motivo nunca trae el valor
+
+
+def test_clean_payload_has_no_personal_data() -> None:
+    assert personal_data_reason(payload()) is None
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {"extra": 1},  # clave desconocida arriba
+        {"embedded": {"code": "JP6623", "nombre": "x"}},  # clave desconocida en embedded
+        {"jsonld": [{"@type": "Person", "name": "x"}]},  # nodo que no es Product
+        {"dom": {"sizes": [{"label": "43", "disabled": False, "data": 1}]}},
+    ],
+)
+def test_whitelist_forbids_unknown_keys(bad: dict[str, Any]) -> None:
+    with pytest.raises(ValueError):
+        CapturePayload.model_validate(payload(**bad))
+
+
+def test_filtered_payload_roundtrips() -> None:
+    p = CapturePayload.model_validate(payload())
+    again = CapturePayload.model_validate(p.filtered())
+    assert again == p
+    assert p.filtered()["jsonld"][0]["@type"] == "Product"
+
+
+# ---------------- parseo ----------------
+
+
+def test_parse_prices_sizes_and_mapping(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
+    r = parse(payload(), tracked, sizes)
+    assert (r.sale_price, r.list_price) == (349_999_00, 499_999_00)
+    assert r.listing.model_name == MODEL and r.listing.status is ListingStatus.MAPPED
+    got = {s.size.size_raw: (s.size.size_us, s.in_stock) for s in r.snapshots}
+    assert got == {
+        "42": (None, True),
+        "43": (Decimal("10.5"), True),
+        "43 1/3": (None, False),
+        "44": (None, False),
+    }
+    assert r.my_size == MY_SIZE_IN_STOCK
+    assert any("43 1/3" in i for i in r.issues)  # formato no comparable -> reporte
+
+
+def test_parse_prefixed_labels_and_my_size_out(
+    tracked: TrackedConfig, sizes: SizeNormalizer
+) -> None:
+    p = payload()
+    p["dom"]["sizes"] = [{"label": "UK 10", "disabled": True}, {"label": "UK 9", "disabled": False}]
+    r = parse(p, tracked, sizes)
+    (mine,) = [s for s in r.snapshots if s.size.size_us is not None]
+    assert (mine.size.size_system, mine.size.size_raw, mine.in_stock) == (
+        SizeSystem.UK,
+        "10",
+        False,
+    )
+    assert r.my_size == MY_SIZE_OUT
+
+
+def test_parse_without_sizes(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
+    p = payload()
+    p["dom"]["sizes"] = []
+    r = parse(p, tracked, sizes)
+    (only,) = r.snapshots
+    assert (only.size.size_raw, only.size.size_us, only.in_stock) == (NO_SIZES, None, True)
+    assert r.my_size == MY_SIZE_NOT_VISIBLE
+
+
+def test_parse_embedded_wins_for_sizes_and_list(
+    tracked: TrackedConfig, sizes: SizeNormalizer
+) -> None:
+    p = payload(
+        embedded={
+            "code": "JP6623",
+            "sale_price": 349999,
+            "list_price": 519999,
+            "currency": "ARS",
+            "gender": "Hombre",
+            "sizes": [{"label": "43", "available": False}, {"label": "44", "available": True}],
+        }
+    )
+    r = parse(p, tracked, sizes)
+    assert r.list_price == 519_999_00
+    assert r.my_size == MY_SIZE_OUT
+
+
+def test_parse_women_sizes_not_mine(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
+    p = payload(embedded={"gender": "Mujer", "sizes": [{"label": "43", "available": True}]})
+    r = parse(p, tracked, sizes)
+    assert r.my_size == MY_SIZE_ABSENT
+
+
+def test_parse_list_defaults_to_sale(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
+    p = payload()
+    p["dom"]["list_text"] = None
+    assert parse(p, tracked, sizes).list_price == 349_999_00
+
+
+def test_parse_unmapped_code_gets_suggestion(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
+    url = "https://www.adidas.com.ar/zapatillas-adizero-adios-pro-4/ZZ9999.html"
+    p = payload(url=url, style_code="ZZ9999")
+    p["jsonld"][0]["sku"] = "ZZ9999"
+    r = parse(p, tracked, sizes)
+    assert r.listing.status is ListingStatus.UNMAPPED
+    assert r.listing.suggested_model == MODEL
+
+
+@pytest.mark.parametrize(
+    ("change", "match"),
+    [
+        (lambda p: p["jsonld"][0].update({"sku": "KH7343"}), "distinto"),
+        (lambda p: p.update({"style_code": "KH7343"}), "distinto"),
+        (lambda p: p.update({"url": "https://www.adidas.com.ar/x"}), "no es una página"),
+        (
+            lambda p: (
+                p["jsonld"][0]["offers"].update({"price": None}),
+                p["dom"].update({"sale_text": None}),
+            ),
+            "sin precio",
+        ),
+        (lambda p: p["jsonld"][0]["offers"].update({"priceCurrency": "USD"}), "moneda"),
+        (
+            lambda p: p.update(
+                {"title": "Unfortunately we are unable to give you access to our site"}
+            ),
+            "bloqueo",
+        ),
+    ],
+)
+def test_parse_rejects(
+    tracked: TrackedConfig, sizes: SizeNormalizer, change: Any, match: str
+) -> None:
+    p = payload()
+    change(p)
+    with pytest.raises(CaptureRejected, match=match):
+        parse(p, tracked, sizes)
+
+
+# ---------------- procesamiento (manual_captures -> snapshots) ----------------
+
+
+class Env:
+    def __init__(
+        self,
+        storage: SqlStorage,
+        tmp: Path,
+        tracked: TrackedConfig,
+        stores: StoresConfig,
+        sizes: SizeNormalizer,
+    ) -> None:
+        self.st = storage
+        self.raw = RawStore(tmp / "raw", ref_prefix="file:")
+        self.tracked, self.stores, self.sizes = tracked, stores, sizes
+
+    def add(
+        self, p: dict[str, Any] | None = None, ts: datetime = T0, version: str = "0.1.0"
+    ) -> int:
+        p = p if p is not None else payload()
+        return self.st.insert_capture(
+            p.get("url", URL), p.get("style_code", "JP6623"), p, version, ts
+        )
+
+    def process(self, now: datetime = T0) -> Any:
+        return process_pending(
+            self.st, self.raw, tracked=self.tracked, stores=self.stores, sizes=self.sizes, now=now
+        )
+
+    def row(self, cid: int) -> Any:
+        return next(c for c in self.st.captures(limit=100) if c.id == cid)
+
+
+@pytest.fixture(params=["sqlite", pytest.param("postgres", marks=needs_pg)])
+def env(
+    request: Any,
+    tmp_path: Path,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> Iterator[Env]:
+    storage = open_test_storage(request.param, tracked, stores)
+    yield Env(storage, tmp_path, tracked, stores, sizes)
+    storage.close()
+
+
+def test_process_valid_capture(env: Env) -> None:
+    cid = env.add()
+    batch = env.process()
+    assert batch.counts == {"processed": 1} and batch.n_snapshots == 4
+    row = env.row(cid)
+    assert (row.status, row.payload, row.my_size, row.model_name) == (
+        "processed",
+        None,
+        MY_SIZE_IN_STOCK,
+        MODEL,
+    )
+    assert row.raw_ref and row.raw_ref.startswith("file:adidas_manual/")
+    # el raw es exactamente el payload validado y filtrado
+    (raw_file,) = (env.raw.root / "adidas_manual").rglob("*.json.gz")
+    saved = json.loads(gzip.decompress(raw_file.read_bytes()))
+    assert saved == CapturePayload.model_validate(payload()).filtered()
+    hist = env.st.history(MODEL, size_us="10.5")
+    assert [(h.store, h.sale_price, h.in_stock) for h in hist] == [
+        ("adidas_manual", 349_999_00, True)
+    ]
+    sources = {r["source"] for r in env.st._all("SELECT source FROM price_snapshots")}
+    assert sources == {"manual_capture"}
+    (run,) = env.st.last_runs()
+    assert (run.store, run.status, run.n_listings, run.n_requests) == ("adidas_manual", "ok", 1, 0)
+
+
+def test_process_personal_data_is_rejected_and_erased(env: Env) -> None:
+    p = payload()
+    p["embedded"] = {"code": "JP6623", "customerEmail": "juan.perez@example.com"}
+    cid = env.add(p)
+    batch = env.process()
+    assert batch.counts == {"rejected": 1}
+    row = env.row(cid)
+    assert row.status == "rejected" and row.payload is None
+    assert row.error and "datos personales" in row.error and "juan" not in row.error
+    assert not (env.raw.root).exists() or not list(env.raw.root.rglob("*"))
+    assert env.raw.debug_saved == []
+    assert env.st._all("SELECT * FROM price_snapshots") == []
+
+
+def test_process_unknown_key_is_rejected_without_debug(env: Env) -> None:
+    cid = env.add(payload(extra={"x": 1}))
+    env.process()
+    row = env.row(cid)
+    assert row.status == "rejected" and row.payload is None
+    assert row.error and "whitelist" in row.error
+    assert env.raw.debug_saved == []
+
+
+def test_process_blocked_page_kept_for_debug(env: Env) -> None:
+    cid = env.add(payload(title="Reference Error: 18.abc"))
+    env.process()
+    row = env.row(cid)
+    assert row.status == "rejected" and row.payload is not None
+    assert len(env.raw.debug_saved) == 1
+
+
+def test_process_duplicate_within_10_minutes(env: Env) -> None:
+    env.add(ts=T0)
+    env.process(T0)
+    dup = env.add(ts=T0 + timedelta(minutes=9))
+    later = env.add(ts=T0 + timedelta(minutes=21))
+    batch = env.process(T0 + timedelta(minutes=22))
+    assert batch.counts == {"duplicate": 1, "processed": 1}
+    assert env.row(dup).status == "duplicate"
+    assert env.row(later).status == "processed"
+    assert env.row(later).n_snapshots == 0  # mismo precio: solo observación
+
+
+def test_process_price_change_is_not_duplicate(env: Env) -> None:
+    env.add(ts=T0)
+    env.process(T0)
+    p = payload()
+    p["jsonld"][0]["offers"]["price"] = "299999"
+    cid = env.add(p, ts=T0 + timedelta(minutes=2))
+    env.process(T0 + timedelta(minutes=3))
+    assert env.row(cid).status == "processed"
+    assert env.row(cid).n_snapshots == 4
+
+
+def test_process_smoke_test_and_broken_row(env: Env, monkeypatch: pytest.MonkeyPatch) -> None:
+    smoke = env.add(version="smoke-test")
+    broken = env.add(ts=T0 + timedelta(seconds=1))
+    ok = env.add(ts=T0 + timedelta(seconds=2))
+    import running_deals.capture.process as proc
+
+    real = proc.parse_capture
+    calls = {"n": 0}
+
+    def flaky(*a: Any, **kw: Any) -> Any:
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise RuntimeError("boom")
+        return real(*a, **kw)
+
+    monkeypatch.setattr(proc, "parse_capture", flaky)
+    batch = env.process()
+    assert batch.counts == {"rejected": 1, "error": 1, "processed": 1}
+    assert env.row(smoke).error == "prueba (data-api-check)"
+    assert env.row(broken).status == "error" and env.row(broken).payload is not None
+    assert env.row(ok).status == "processed"
+    (run,) = env.st.last_runs()
+    assert run.status == "partial"
+
+
+def test_process_no_sizes_does_not_mark_out_of_stock(env: Env) -> None:
+    env.add(ts=T0)
+    env.process(T0)
+    p = payload()
+    p["dom"]["sizes"] = []
+    p["jsonld"][0]["offers"]["price"] = "299999"
+    env.add(p, ts=T0 + timedelta(hours=1))
+    env.process(T0 + timedelta(hours=1))
+    out = env.st._all("SELECT count(*) AS n FROM price_snapshots WHERE NOT in_stock")[0]["n"]
+    assert out == 2  # los 2 que ya estaban sin stock; nada nuevo marcado sin stock
+
+
+def test_process_nothing_pending(env: Env) -> None:
+    batch = env.process()
+    assert batch.total == 0 and batch.run_id is None
+    assert env.st.last_runs() == []
+
+
+def test_payload_copy_not_mutated(env: Env) -> None:
+    p = payload()
+    before = copy.deepcopy(p)
+    env.add(p)
+    env.process()
+    assert p == before

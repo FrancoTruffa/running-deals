@@ -1,0 +1,228 @@
+"""Payload validado -> listing + snapshots de `adidas_manual`.
+
+Única fuente de verdad del parseo (el userscript solo extrae materia prima). Clasificación **solo
+por código** (no hay término de búsqueda). Talles por match directo de etiqueta (AR 43 / UK 10 /
+US 10.5), igual que en el resto de las tiendas.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+from datetime import datetime
+
+from running_deals.capture.payload import CapturePayload
+from running_deals.codes import normalize_code
+from running_deals.collectors.common import norm_text
+from running_deals.config import TrackedConfig
+from running_deals.domain import Listing, ListingStatus, PriceSnapshot, SizeInfo, SizeSystem
+from running_deals.http.blocking import BLOCK_MARKERS
+from running_deals.money import to_cents
+from running_deals.sizing import SizeNormalizer
+
+STORE = "adidas_manual"
+URL_RE = re.compile(r"^https://www\.adidas\.com\.ar/[^?#/]+(?:/[^?#/]+)*/([A-Z]{2}\d{4})\.html$")
+SIZE_PREFIX_RE = re.compile(r"^(AR|US|UK|EU|CM)\s*(.+)$", re.IGNORECASE)
+NO_SIZES = "*"  # comodín de size_raw: la página no mostró talles (size_raw es NOT NULL)
+WOMEN = ("mujer", "women", "w")
+
+MY_SIZE_IN_STOCK = "con stock"
+MY_SIZE_OUT = "sin stock"
+MY_SIZE_ABSENT = "no está"
+MY_SIZE_NOT_VISIBLE = "no visible"
+
+
+class CaptureRejected(Exception):  # noqa: N818 (es un resultado, no un error del sistema)
+    """La captura no se guarda (bloqueo, código inconsistente, sin precio, datos personales…)."""
+
+
+@dataclass
+class CaptureResult:
+    listing: Listing
+    snapshots: list[PriceSnapshot]
+    sale_price: int
+    list_price: int
+    my_size: str
+    issues: list[str] = field(default_factory=list)
+
+
+def url_code(url: str) -> str | None:
+    m = URL_RE.match(url)
+    return m.group(1) if m else None
+
+
+def _first_price(*candidates: str | int | float | None) -> int | None:
+    for c in candidates:
+        if c is None or (isinstance(c, str) and not c.strip()):
+            continue
+        try:
+            cents = to_cents(_clean_price(c))
+        except ValueError:
+            continue
+        if cents > 0:
+            return cents
+    return None
+
+
+def _clean_price(value: str | int | float) -> str | int | float:
+    """'$ 499.999' / 'ARS 499.999,00' -> '499.999' (miles con punto, formato AR)."""
+    if not isinstance(value, str):
+        return value
+    s = re.sub(r"[^\d.,]", "", value)
+    # '499.999' sin coma es miles (formato AR), no decimales
+    if "," not in s and re.fullmatch(r"\d{1,3}(\.\d{3})+", s):
+        s = s.replace(".", "")
+    return s
+
+
+def _split_size(label: str, default: SizeSystem) -> tuple[str, SizeSystem]:
+    raw = " ".join(label.split())
+    m = SIZE_PREFIX_RE.match(raw)
+    if m:
+        return m.group(2).strip(), SizeSystem(m.group(1).upper())
+    return raw, default
+
+
+def _suggest(tracked: TrackedConfig, title: str) -> str | None:
+    t = norm_text(title)
+    for m in tracked.models:
+        if m.brand != "adidas":
+            continue
+        if any(norm_text(x) in t for x in m.exclude_terms):
+            continue
+        if any(all(w in t for w in norm_text(term).split()) for term in m.search_terms):
+            return m.name
+    return None
+
+
+def check_not_blocked(texts: list[str | None]) -> None:
+    low = " ".join(x for x in texts if x).lower()
+    for marker in BLOCK_MARKERS:
+        if marker in low:
+            raise CaptureRejected(f"página de bloqueo (marcador {marker!r})")
+
+
+def parse_capture(
+    payload: CapturePayload,
+    *,
+    tracked: TrackedConfig,
+    normalizer: SizeNormalizer,
+    size_system: SizeSystem,
+    ts: datetime,
+    raw_ref: str | None = None,
+) -> CaptureResult:
+    product = payload.jsonld[0] if payload.jsonld else None
+    emb = payload.embedded
+    check_not_blocked([payload.title, product.name if product else None, emb.name if emb else None])
+
+    # ---- código: URL = campo = JSON-LD = embebido (los que estén)
+    code = url_code(payload.url)
+    if code is None:
+        raise CaptureRejected("la URL no es una página de producto de adidas.com.ar")
+    candidates = {
+        "campo": payload.style_code,
+        "sku": product.sku if product else None,
+        "productID": product.productID if product else None,
+        "embebido": emb.code if emb else None,
+    }
+    for where, raw in candidates.items():
+        if raw is None:
+            continue
+        norm = normalize_code(raw, "adidas")
+        if norm != code:
+            raise CaptureRejected(f"código de la URL {code} distinto del {where} ({raw!r})")
+
+    # ---- precios
+    offers = product.offer_list() if product else []
+    sale = _first_price(
+        *(o.price for o in offers),
+        *(o.lowPrice for o in offers),
+        emb.sale_price if emb else None,
+        payload.dom.sale_text,
+    )
+    if sale is None:
+        raise CaptureRejected("sin precio de venta")
+    currencies = {c for c in [*(o.priceCurrency for o in offers), emb and emb.currency] if c}
+    if currencies - {"ARS"}:
+        raise CaptureRejected(f"moneda inesperada: {sorted(currencies)}")
+    issues: list[str] = []
+    listed = _first_price(emb.list_price if emb else None, payload.dom.list_text)
+    if listed is None:
+        listed = sale
+    elif listed < sale:
+        issues.append(
+            f"{code}: precio de lista {listed} menor que el de venta {sale}; se usa venta"
+        )
+        listed = sale
+
+    # ---- talles
+    mens = not (emb and emb.gender and norm_text(emb.gender) in WOMEN)
+    target = normalizer.label_targets.get("adidas")
+    sizes: list[tuple[str, bool]]
+    if emb and emb.sizes:
+        sizes = [(s.label, s.available is not False) for s in emb.sizes]
+    else:
+        sizes = [(s.label, not s.disabled) for s in payload.dom.sizes]
+    snaps: list[PriceSnapshot] = []
+    mine: list[bool] = []
+
+    def snap(info: SizeInfo, in_stock: bool) -> PriceSnapshot:
+        return PriceSnapshot(
+            store=STORE,
+            store_product_id=code,
+            ts=ts,
+            size=info,
+            list_price=listed,
+            sale_price=sale,
+            currency="ARS",
+            in_stock=in_stock,
+            stock_qty=None,
+            seller_id=None,
+            raw_ref=raw_ref,
+        )
+
+    seen: set[str] = set()
+    for label, in_stock in sizes:
+        value, system = _split_size(label, size_system)
+        if not value or value in seen:
+            continue
+        seen.add(value)
+        if target is not None:
+            info = SizeNormalizer.label_match(value, system, target, mens=mens)
+        else:
+            info = SizeInfo(value, system, None)
+        if info.issue:
+            issues.append(f"{code}: {info.issue}")
+        if info.size_us is not None:
+            mine.append(in_stock)
+        snaps.append(snap(SizeInfo(info.size_raw, info.size_system, info.size_us), in_stock))
+    if not snaps:
+        available = any("instock" in (o.availability or "").lower() for o in offers)
+        snaps.append(snap(SizeInfo(NO_SIZES, size_system, None), available or not offers))
+        my_size = MY_SIZE_NOT_VISIBLE
+    elif not mine:
+        my_size = MY_SIZE_ABSENT
+    else:
+        my_size = MY_SIZE_IN_STOCK if any(mine) else MY_SIZE_OUT
+
+    # ---- listing (solo por código)
+    title = (product.name if product else None) or (emb.name if emb else None) or payload.title
+    title = title or code
+    model = tracked.model_by_code().get(code)
+    if model is not None:
+        listing = Listing(
+            STORE, code, payload.url, title, code, "adidas", model.name, ListingStatus.MAPPED
+        )
+    else:
+        listing = Listing(
+            STORE,
+            code,
+            payload.url,
+            title,
+            code,
+            "adidas",
+            None,
+            ListingStatus.UNMAPPED,
+            _suggest(tracked, title),
+        )
+    return CaptureResult(listing, snaps, sale, listed, my_size, issues)

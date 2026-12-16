@@ -62,6 +62,8 @@ class UserConfig(_Strict):
     target_sizes: dict[Brand, BrandTarget]
     nike_confirmed: bool = False
     extra_half_sizes: bool = False
+    # la captura manual de adidas vale como referencia oficial durante estos días
+    manual_capture_ttl_days: int = Field(default=7, ge=1)
 
     def sizes_for(self, brand: str, *, include_unconfirmed: bool = False) -> set[Decimal]:
         """Talles US objetivo de una marca. Los de Nike solo si están confirmados."""
@@ -138,6 +140,12 @@ def _local_only() -> list[Where]:
     return ["local"]
 
 
+class ManualOptions(_Strict):
+    """Captura asistida (adidas_manual): sistema de las etiquetas de talle sin prefijo."""
+
+    size_system: SizeSystem = SizeSystem.AR
+
+
 class StoreConfig(_Strict):
     name: str
     platform: Literal["vtex", "sfcc", "manual"]
@@ -154,6 +162,7 @@ class StoreConfig(_Strict):
     runs_in: list[Where] = Field(default_factory=_local_only, min_length=1)
     vtex: VtexOptions | None = None
     sfcc: SfccOptions | None = None
+    manual: ManualOptions | None = None
 
     @model_validator(mode="after")
     def _platform_options(self) -> StoreConfig:

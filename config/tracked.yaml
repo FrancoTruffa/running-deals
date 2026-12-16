@@ -16,6 +16,7 @@ user:
     nike: {us: ["10.5", "11"]}     # largo de pie 27.6 cm entre US 10.5 y 11 (docs/sizing.md)
   nike_confirmed: true         # confirmado por el usuario el 2026-12-15
   extra_half_sizes: false      # si true, sigue también medio número arriba y abajo
+  manual_capture_ttl_days: 7   # la captura manual de adidas vale como referencia esta cantidad de días
 
 models:
   # ---------------- Nike ----------------
