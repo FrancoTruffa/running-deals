@@ -51,6 +51,7 @@ Problemas comunes:
 - **"✗ rechazado por la base":** formato inesperado o más de 60 capturas en la última hora.
 - **"✗ página de bloqueo, no se envió":** Akamai te mostró su página de error. No se envía nada; probá más tarde.
 - **"• ya enviado hace N min":** el mismo producto al mismo precio no se reenvía durante 10 min.
+- **Otros colores:** cada captura guarda también los otros colores que muestra la página, con su precio. Si llegaste a un color eligiéndolo en "Colores", adidas no recarga la página y esos datos quedan viejos: se guarda tu color, pero no los otros. Para tenerlos, recargá (⌘R).
 
 ## Desarrollo
 

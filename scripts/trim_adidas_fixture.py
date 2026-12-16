@@ -17,6 +17,7 @@ Después pasa por `scripts/scrub_fixtures.py`. Falla si queda algo con forma de 
 from __future__ import annotations
 
 import gzip
+import html as html_lib
 import json
 import re
 import sys
@@ -112,6 +113,19 @@ def trim(html: str) -> str:
     parts.append(_outer(t.css_first('[class*="product-description_product-price"]')))
     sizes = t.css_first('[class*="size-selector_sizes"]')
     parts.append(_outer(sizes))
+    # selector de colores, solo los links (sin imágenes): marca el color actual con aria-current
+    links = []
+    for item in t.css('[data-testid="color-variation-link"]'):
+        a = item.css_first("a")
+        if a is None:
+            continue
+        href = html_lib.escape(a.attributes.get("href") or "")
+        cur = html_lib.escape(a.attributes.get("aria-current") or "false")
+        links.append(
+            f'<div data-testid="color-variation-link"><a href="{href}" aria-current="{cur}"></a></div>'
+        )
+    if links:  # la página los repite (mobile y desktop)
+        parts.append("<nav>" + "".join(dict.fromkeys(links)) + "</nav>")
     parts.append(_outer(t.css_first('section[data-testid="product-card-content"]')))
     parts.append("</body></html>\n")
     return "\n".join(parts)

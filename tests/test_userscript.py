@@ -36,7 +36,16 @@ PERSONAL = [
     "KH7343",  # el código del carrito
     "JR4728",  # el de la wishlist
 ]
-GOLDEN = FIX / "adidas_manual" / "product_adios_pro_4.payload.json"
+MANUAL = FIX / "adidas_manual"
+GOLDEN = MANUAL / "product_adios_pro_4.payload.json"
+# Páginas reales recortadas (scripts/trim_adidas_fixture.py) -> path de la URL
+REAL_PAGES = {
+    "product_adios_pro_4": "/zapatillas-adizero-adios-pro-4/JP6623.html",
+    "product_evo_sl": "/zapatillas-adizero-evo-sl/JR1912.html",
+    "product_sale": "/zapatillas-superstar-ii/IH9318.html",  # -20 %
+    "product_sale_other_color": "/zapatillas-superstar-ii/IH9320.html",  # llegó sin recargar
+    "product_sale_soldout": "/zapatillas-supernova-ease/JQ2512.html",  # -30 %, agotado
+}
 
 
 # ---------------- build y header (sin navegador) ----------------
@@ -160,7 +169,7 @@ def test_extract_synthetic_product(page: Any) -> None:
     }
     assert p["dom"] == {
         "sale_text": "Precio$ 349.999",  # no el $ 119.999 de los recomendados
-        "list_text": "Precio original$ 499.999",
+        "list_text": "$ 499.999 Precio original",  # sin el badge "-30%"
         "sizes": [
             {"label": "42 (UK 9.5)", "disabled": False},
             {"label": "43 (UK 10)", "disabled": False},
@@ -172,15 +181,96 @@ def test_extract_synthetic_product(page: Any) -> None:
 
 
 @pytest.mark.browser
-def test_extract_real_page_matches_golden(page: Any) -> None:
-    """Página real (recortada) del Adios Pro 4: el payload es exactamente el golden."""
-    r = extract(page, fixture("adidas_manual/product_adios_pro_4.html.gz"))
+@pytest.mark.parametrize("name", REAL_PAGES)
+def test_extract_real_page_matches_golden(page: Any, name: str) -> None:
+    """Página real (recortada): el payload es exactamente el golden."""
+    loc = {"hostname": "www.adidas.com.ar", "pathname": REAL_PAGES[name]}
+    r = extract(page, fixture(f"adidas_manual/{name}.html.gz"), loc)
     assert r["status"] == "ok"
     p = {k: v for k, v in r["payload"].items() if k != "captured_at"}
-    assert p == json.loads(GOLDEN.read_text(encoding="utf-8"))
+    assert p == json.loads((MANUAL / f"{name}.payload.json").read_text(encoding="utf-8"))
     assert [n["@type"] for n in p["jsonld"]] == ["Product"]  # OnlineStore descartado
-    assert p["dom"]["sale_text"] == "Precio$ 499.999"  # no el de los recomendados
     assert "emailAddress" not in json.dumps(p)  # __ECOM_BAG__ nunca se lee
+    CapturePayload.model_validate(p)
+
+
+@pytest.mark.parametrize(
+    ("name", "expected"),
+    [
+        # código, estado, venta, lista, mi talle, n talles, n otros colores
+        ("product_evo_sl", ("JR1912", "unmapped", 279_999_00, 279_999_00, "con stock", 14, 12)),
+        ("product_sale", ("IH9318", "unmapped", 175_999_00, 219_999_00, "con stock", 20, 1)),
+        (
+            "product_sale_other_color",
+            ("IH9320", "unmapped", 219_999_00, 219_999_00, "sin stock", 20, 0),
+        ),
+        (
+            "product_sale_soldout",
+            ("JQ2512", "unmapped", 97_999_00, 139_999_00, "sin stock", 21, 0),
+        ),
+    ],
+)
+def test_real_goldens_parse(
+    tracked: TrackedConfig, sizes: SizeNormalizer, name: str, expected: tuple[Any, ...]
+) -> None:
+    from running_deals.capture.parse import parse_capture
+    from running_deals.domain import SizeSystem
+
+    golden = json.loads((MANUAL / f"{name}.payload.json").read_text(encoding="utf-8"))
+    r = parse_capture(
+        CapturePayload.model_validate(golden),
+        tracked=tracked,
+        normalizer=sizes,
+        size_system=SizeSystem.AR,
+        ts=datetime.now(UTC),
+    )
+    got = (
+        r.listing.style_code,
+        r.listing.status.value,
+        r.sale_price,
+        r.list_price,
+        r.my_size,
+        len(r.snapshots),
+        len(r.colors),
+    )
+    assert got == expected
+    assert not r.issues
+
+
+def test_real_sale_pages_details(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
+    from running_deals.capture.parse import parse_capture
+    from running_deals.domain import SizeSystem
+
+    def parsed(name: str) -> Any:
+        raw = json.loads((MANUAL / f"{name}.payload.json").read_text(encoding="utf-8"))
+        return parse_capture(
+            CapturePayload.model_validate(raw),
+            tracked=tracked,
+            normalizer=sizes,
+            size_system=SizeSystem.AR,
+            ts=datetime.now(UTC),
+        )
+
+    sale = parsed("product_sale")
+    # el tachado visible sin el badge "-20%", y coincide con el del blob
+    raw = json.loads((MANUAL / "product_sale.payload.json").read_text(encoding="utf-8"))
+    assert raw["dom"]["list_text"] == "$ 219.999 Precio original"
+    assert raw["embedded"]["list_price"] == 219999
+    # el otro color (beige) a precio completo en product_link_list
+    (beige,) = sale.colors
+    assert (beige.listing.style_code, beige.snapshot.sale_price, beige.snapshot.list_price) == (
+        "IH9320",
+        219_999_00,
+        219_999_00,
+    )
+    # beige, navegado sin recargar: el blob es del marrón -> sin embebido; DOM y JSON-LD propios
+    other = json.loads((MANUAL / "product_sale_other_color.payload.json").read_text("utf-8"))
+    assert "embedded" not in other or other["embedded"] is None
+    assert other["jsonld"][0]["sku"] == "IH9320"
+    # agotado: sin botones de talle; los del blob quedan sin stock por la oferta OutOfStock
+    soldout = parsed("product_sale_soldout")
+    assert not any(s.in_stock for s in soldout.snapshots)
+    assert [s.size.size_raw for s in soldout.snapshots if s.size.size_us is not None] == ["43"]
 
 
 def test_golden_parses_to_my_size(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
@@ -202,7 +292,8 @@ def test_golden_parses_to_my_size(tracked: TrackedConfig, sizes: SizeNormalizer)
     assert len(r.snapshots) == 14 and not r.issues
     assert [s.in_stock for s in r.snapshots if s.size.size_raw == "46"] == [False]
     assert r.listing.color_name == "Green / Aurora Plum / Powder Plum"
-    # los otros 2 colores de "Colores": un listing por código (clasificado por código), `*`
+    # los otros 2 colores de "Colores": un listing por código (clasificado por código), `*`.
+    # JR7088 se mapeó con map-code el 2026-12-16; KJ7036 ya estaba (Newsport).
     pro4 = "adidas Adizero Adios Pro 4"
     assert [
         (
@@ -215,7 +306,7 @@ def test_golden_parses_to_my_size(tracked: TrackedConfig, sizes: SizeNormalizer)
         )
         for c in r.colors
     ] == [
-        ("JR7088", "Cloud White / Lucid Orange / Lucid Red", None, pro4, "*", 499_999_00),
+        ("JR7088", "Cloud White / Lucid Orange / Lucid Red", pro4, None, "*", 499_999_00),
         ("KJ7036", "Cloud White / Iron Metallic / Solar Yellow", pro4, None, "*", 499_999_00),
     ]
     assert r.colors[0].listing.url.endswith("/zapatillas-adizero-adios-pro-4/JR7088.html")
@@ -302,3 +393,21 @@ def test_extract_to_snapshots_end_to_end(
     )
     assert tuple(kj) == ("*", 299_999_00, 499_999_00, "manual_capture")
     assert first.n_snapshots == 4 + 2  # 4 talles del color capturado + 2 colores
+
+
+@pytest.mark.browser
+def test_extract_stale_dom_from_previous_color(page: Any) -> None:
+    """adidas navega entre colores sin recargar: si el color marcado en el DOM no es el de la URL,
+    ni el DOM ni el blob se usan (la página no está lista y, si se extrae igual, van vacíos)."""
+    html = fixture("adidas_manual/synthetic_product.html")
+    loc = {
+        "hostname": "www.adidas.com.ar",
+        "pathname": "/zapatillas-adizero-adios-pro-4/JR7088.html",
+    }
+    r = extract(page, html, loc)
+    assert r["status"] == "ok"
+    assert r["payload"]["dom"] == {"sizes": []}
+    assert r["payload"]["embedded"] is None  # el blob es de JP6623
+    js = (SRC / "extract.js").read_text(encoding="utf-8")
+    ready = page.evaluate("(loc) => {\n" + js + "\nreturn rdReady(document, loc);\n}", loc)
+    assert ready is False

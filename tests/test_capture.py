@@ -540,3 +540,19 @@ def test_process_other_colors(env: Env) -> None:
         " WHERE l.style_code = 'KJ7036' AND p.size_raw <> '*' AND NOT p.in_stock"
     )[0]["n"]
     assert sized == 2  # solo los 2 talles que la propia página mostró sin stock
+
+
+@pytest.mark.parametrize(
+    ("text", "cents"),
+    [
+        ("$ 219.999 Precio original-20%Descuento", 219_999_00),  # el badge no se mezcla
+        ("Precio de venta$ 175.999", 175_999_00),
+        ("ARS 499.999,50", 499_999_50),
+        ("$ 97.999", 97_999_00),
+        ("Precio original", None),
+    ],
+)
+def test_price_text_from_dom(text: str, cents: int | None) -> None:
+    from running_deals.capture.parse import _first_price
+
+    assert _first_price(text) == cents

@@ -1,0 +1,186 @@
+{
+ "dom": {
+  "list_text": "$ 219.999 Precio original",
+  "sale_text": "Precio de venta$ 175.999",
+  "sizes": [
+   {
+    "disabled": false,
+    "label": "34 (UK 3)"
+   },
+   {
+    "disabled": false,
+    "label": "34.5 (UK 3.5)"
+   },
+   {
+    "disabled": false,
+    "label": "35.5 (UK 4)"
+   },
+   {
+    "disabled": true,
+    "label": "36 (UK 4.5)"
+   },
+   {
+    "disabled": true,
+    "label": "36.5 (UK 5)"
+   },
+   {
+    "disabled": true,
+    "label": "37.5 (UK 5.5)"
+   },
+   {
+    "disabled": false,
+    "label": "38 (UK 6)"
+   },
+   {
+    "disabled": false,
+    "label": "38.5 (UK 6.5)"
+   },
+   {
+    "disabled": false,
+    "label": "39 (UK 7)"
+   },
+   {
+    "disabled": false,
+    "label": "39.5 (UK 7.5)"
+   },
+   {
+    "disabled": false,
+    "label": "40 (UK 8)"
+   },
+   {
+    "disabled": false,
+    "label": "41 (UK 8.5)"
+   },
+   {
+    "disabled": false,
+    "label": "41.5 (UK 9)"
+   },
+   {
+    "disabled": false,
+    "label": "42 (UK 9.5)"
+   },
+   {
+    "disabled": false,
+    "label": "43 (UK 10)"
+   },
+   {
+    "disabled": false,
+    "label": "43.5 (UK 10.5)"
+   },
+   {
+    "disabled": false,
+    "label": "44 (UK 11)"
+   },
+   {
+    "disabled": false,
+    "label": "45 (UK 11.5)"
+   },
+   {
+    "disabled": true,
+    "label": "45.5 (UK 12)"
+   },
+   {
+    "disabled": true,
+    "label": "46 (UK 12.5)"
+   }
+  ]
+ },
+ "embedded": {
+  "code": "IH9318",
+  "color": "Preloved Brown / Core Black / Preloved Brown",
+  "colors": [
+   {
+    "code": "IH9320",
+    "color": "Stone Khaki / Core Black / Stone Khaki",
+    "list_price": 219999
+   }
+  ],
+  "gender": "U",
+  "list_price": 219999,
+  "name": "Zapatillas SUPERSTAR II",
+  "sale_price": 175999,
+  "sizes": [
+   {
+    "label": "34 (UK 3)"
+   },
+   {
+    "label": "34.5 (UK 3.5)"
+   },
+   {
+    "label": "35.5 (UK 4)"
+   },
+   {
+    "label": "36 (UK 4.5)"
+   },
+   {
+    "label": "36.5 (UK 5)"
+   },
+   {
+    "label": "37.5 (UK 5.5)"
+   },
+   {
+    "label": "38 (UK 6)"
+   },
+   {
+    "label": "38.5 (UK 6.5)"
+   },
+   {
+    "label": "39 (UK 7)"
+   },
+   {
+    "label": "39.5 (UK 7.5)"
+   },
+   {
+    "label": "40 (UK 8)"
+   },
+   {
+    "label": "41 (UK 8.5)"
+   },
+   {
+    "label": "41.5 (UK 9)"
+   },
+   {
+    "label": "42 (UK 9.5)"
+   },
+   {
+    "label": "43 (UK 10)"
+   },
+   {
+    "label": "43.5 (UK 10.5)"
+   },
+   {
+    "label": "44 (UK 11)"
+   },
+   {
+    "label": "45 (UK 11.5)"
+   },
+   {
+    "label": "45.5 (UK 12)"
+   },
+   {
+    "label": "46 (UK 12.5)"
+   }
+  ]
+ },
+ "jsonld": [
+  {
+   "@type": "Product",
+   "brand": {
+    "name": "adidas"
+   },
+   "color": "Marron",
+   "name": "Zapatillas SUPERSTAR II",
+   "offers": {
+    "@type": "Offer",
+    "availability": "InStock",
+    "price": 175999,
+    "priceCurrency": "ARS"
+   },
+   "sku": "IH9318"
+  }
+ ],
+ "script_version": "0.2.0",
+ "style_code": "IH9318",
+ "title": "adidas Zapatillas SUPERSTAR II - Marrón | adidas Argentina",
+ "url": "https://www.adidas.com.ar/zapatillas-superstar-ii/IH9318.html"
+}

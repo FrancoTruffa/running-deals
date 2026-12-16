@@ -1,0 +1,102 @@
+{
+ "dom": {
+  "list_text": "$ 139.999 Precio original",
+  "sale_text": "Precio de venta$ 97.999",
+  "sizes": []
+ },
+ "embedded": {
+  "code": "JQ2512",
+  "color": "Core Black / Aurora Plum / Lucid Red",
+  "colors": [],
+  "gender": "M",
+  "list_price": 139999,
+  "name": "Zapatillas Supernova Ease",
+  "sale_price": 97999,
+  "sizes": [
+   {
+    "label": "38 (UK 6)"
+   },
+   {
+    "label": "38.5 (UK 6.5)"
+   },
+   {
+    "label": "39 (UK 7)"
+   },
+   {
+    "label": "39.5 (UK 7.5)"
+   },
+   {
+    "label": "40 (UK 8)"
+   },
+   {
+    "label": "41 (UK 8.5)"
+   },
+   {
+    "label": "41.5 (UK 9)"
+   },
+   {
+    "label": "42 (UK 9.5)"
+   },
+   {
+    "label": "43 (UK 10)"
+   },
+   {
+    "label": "43.5 (UK 10.5)"
+   },
+   {
+    "label": "44 (UK 11)"
+   },
+   {
+    "label": "45 (UK 11.5)"
+   },
+   {
+    "label": "45.5 (UK 12)"
+   },
+   {
+    "label": "46 (UK 12.5)"
+   },
+   {
+    "label": "47 (UK 13)"
+   },
+   {
+    "label": "47.5 (UK 13.5)"
+   },
+   {
+    "label": "48 (UK 14)"
+   },
+   {
+    "label": "48.5 (UK 14.5)"
+   },
+   {
+    "label": "49 (UK 15)"
+   },
+   {
+    "label": "50 (UK 16)"
+   },
+   {
+    "label": "51 (UK 17)"
+   }
+  ]
+ },
+ "jsonld": [
+  {
+   "@type": "Product",
+   "brand": {
+    "name": "adidas"
+   },
+   "color": "Negro",
+   "name": "Zapatillas Supernova Ease",
+   "offers": {
+    "@type": "Offer",
+    "availability": "OutOfStock",
+    "price": 97999,
+    "priceCurrency": "ARS"
+   },
+   "sku": "JQ2512"
+  }
+ ],
+ "script_version": "0.2.0",
+ "style_code": "JQ2512",
+ "title": "adidas Zapatillas Supernova Ease - Negro | adidas Argentina",
+ "url": "https://www.adidas.com.ar/zapatillas-supernova-ease/JQ2512.html"
+}

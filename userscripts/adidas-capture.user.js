@@ -61,13 +61,16 @@ const RD_OFFER_KEYS = ["price", "lowPrice", "highPrice", "priceCurrency", "avail
 // prefijo. El precio se acota al bloque del producto: los recomendados tienen su propio main-price.
 const RD_PRICE_BOX = '[class*="product-description_product-price"]';
 const RD_SALE_SELECTORS = [RD_PRICE_BOX + ' [data-testid="main-price"]'];
-// lista/tachado: a confirmar con una página con descuento
+// Tachado (verificado con Superstar II -20%): <div data-testid="original-price"><span>$ 219.999
+// Precio original</span><span data-testid="discount-text">-20%…</span></div>. Solo el primer span:
+// el badge de descuento no es parte del precio.
 const RD_LIST_SELECTORS = [
+  RD_PRICE_BOX + ' [data-testid="original-price"] > span:first-child',
   RD_PRICE_BOX + ' [data-testid="original-price"]',
-  RD_PRICE_BOX + ' [class*="strikethrough"]',
-  RD_PRICE_BOX + " s",
-  RD_PRICE_BOX + " del",
 ];
+// Color marcado en "Colores". adidas navega entre colores sin recargar: si el marcado no es el de
+// la URL, el DOM todavía es del producto anterior.
+const RD_CURRENT_COLOR = '[data-testid="color-variation-link"] a[aria-current="page"]';
 const RD_SIZE_SELECTORS = [
   '[class*="size-selector_sizes"] button[role="radio"]',
   '[data-auto-id="size-selector"] button',
@@ -219,7 +222,16 @@ function rdFirst(doc, selectors, max) {
   return null;
 }
 
-function rdDom(doc) {
+// Código del color marcado en el DOM, o null si la página no tiene selector de colores.
+function rdDomCode(doc) {
+  const a = doc.querySelector(RD_CURRENT_COLOR);
+  const m = a ? RD_PRODUCT_PATH.exec(a.getAttribute("href") || "") : null;
+  return m ? m[1] : null;
+}
+
+function rdDom(doc, code) {
+  const current = rdDomCode(doc);
+  if (current && current !== code) return { sizes: [] }; // DOM de otro color: no se usa
   const sizes = [];
   for (const sel of RD_SIZE_SELECTORS) {
     const buttons = doc.querySelectorAll(sel);
@@ -277,6 +289,8 @@ function rdReady(doc, loc) {
   if (!m) return false;
   const products = rdJsonLd(doc);
   const mine = products.find((p) => !p.sku || String(p.sku).toUpperCase() === m[1]);
+  const current = rdDomCode(doc);
+  if (current && current !== m[1]) return false; // el DOM todavía es del color anterior
   return Boolean(mine) && Boolean(mine.offers || rdFirst(doc, RD_SALE_SELECTORS, 60));
 }
 
@@ -293,7 +307,7 @@ function extractPage(doc, loc) {
     captured_at: new Date().toISOString(),
     jsonld: rdJsonLd(doc),
     embedded: rdEmbedded(doc, m[1]),
-    dom: rdDom(doc),
+    dom: rdDom(doc, m[1]),
   };
   const personal = rdPersonalDataReason(payload);
   if (personal) return { status: "personal", reason: personal };

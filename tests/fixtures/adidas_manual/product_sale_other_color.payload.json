@@ -1,0 +1,110 @@
+{
+ "dom": {
+  "list_text": null,
+  "sale_text": "Precio$ 219.999",
+  "sizes": [
+   {
+    "disabled": true,
+    "label": "34 (UK 3)"
+   },
+   {
+    "disabled": true,
+    "label": "34.5 (UK 3.5)"
+   },
+   {
+    "disabled": true,
+    "label": "35.5 (UK 4)"
+   },
+   {
+    "disabled": true,
+    "label": "36 (UK 4.5)"
+   },
+   {
+    "disabled": true,
+    "label": "36.5 (UK 5)"
+   },
+   {
+    "disabled": true,
+    "label": "37.5 (UK 5.5)"
+   },
+   {
+    "disabled": true,
+    "label": "38 (UK 6)"
+   },
+   {
+    "disabled": true,
+    "label": "38.5 (UK 6.5)"
+   },
+   {
+    "disabled": true,
+    "label": "39 (UK 7)"
+   },
+   {
+    "disabled": true,
+    "label": "39.5 (UK 7.5)"
+   },
+   {
+    "disabled": true,
+    "label": "40 (UK 8)"
+   },
+   {
+    "disabled": true,
+    "label": "41 (UK 8.5)"
+   },
+   {
+    "disabled": true,
+    "label": "41.5 (UK 9)"
+   },
+   {
+    "disabled": true,
+    "label": "42 (UK 9.5)"
+   },
+   {
+    "disabled": true,
+    "label": "43 (UK 10)"
+   },
+   {
+    "disabled": false,
+    "label": "43.5 (UK 10.5)"
+   },
+   {
+    "disabled": true,
+    "label": "44 (UK 11)"
+   },
+   {
+    "disabled": true,
+    "label": "45 (UK 11.5)"
+   },
+   {
+    "disabled": true,
+    "label": "45.5 (UK 12)"
+   },
+   {
+    "disabled": true,
+    "label": "46 (UK 12.5)"
+   }
+  ]
+ },
+ "embedded": null,
+ "jsonld": [
+  {
+   "@type": "Product",
+   "brand": {
+    "name": "adidas"
+   },
+   "color": "Beige",
+   "name": "Zapatillas SUPERSTAR II",
+   "offers": {
+    "@type": "Offer",
+    "availability": "InStock",
+    "price": 219999,
+    "priceCurrency": "ARS"
+   },
+   "sku": "IH9320"
+  }
+ ],
+ "script_version": "0.2.0",
+ "style_code": "IH9320",
+ "title": "adidas Zapatillas SUPERSTAR II - Beige | adidas Argentina",
+ "url": "https://www.adidas.com.ar/zapatillas-superstar-ii/IH9320.html"
+}

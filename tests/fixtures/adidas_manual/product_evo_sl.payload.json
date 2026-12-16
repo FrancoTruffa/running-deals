@@ -1,0 +1,199 @@
+{
+ "dom": {
+  "list_text": null,
+  "sale_text": "Precio$ 279.999",
+  "sizes": [
+   {
+    "disabled": false,
+    "label": "38 (UK 6)"
+   },
+   {
+    "disabled": false,
+    "label": "38.5 (UK 6.5)"
+   },
+   {
+    "disabled": false,
+    "label": "39 (UK 7)"
+   },
+   {
+    "disabled": false,
+    "label": "39.5 (UK 7.5)"
+   },
+   {
+    "disabled": false,
+    "label": "40 (UK 8)"
+   },
+   {
+    "disabled": false,
+    "label": "41 (UK 8.5)"
+   },
+   {
+    "disabled": false,
+    "label": "41.5 (UK 9)"
+   },
+   {
+    "disabled": false,
+    "label": "42 (UK 9.5)"
+   },
+   {
+    "disabled": false,
+    "label": "43 (UK 10)"
+   },
+   {
+    "disabled": false,
+    "label": "43.5 (UK 10.5)"
+   },
+   {
+    "disabled": false,
+    "label": "44 (UK 11)"
+   },
+   {
+    "disabled": false,
+    "label": "45 (UK 11.5)"
+   },
+   {
+    "disabled": false,
+    "label": "45.5 (UK 12)"
+   },
+   {
+    "disabled": true,
+    "label": "46 (UK 12.5)"
+   }
+  ]
+ },
+ "embedded": {
+  "code": "JR1912",
+  "color": "Cloud White / Core Black / Dash Grey",
+  "colors": [
+   {
+    "code": "JQ4444",
+    "color": "Tactile Green / Vapour Green / Magic Grey Met",
+    "list_price": 279999
+   },
+   {
+    "code": "JQ4527",
+    "color": "Cloud White / Clear Blue / Matte Gold",
+    "list_price": 279999
+   },
+   {
+    "code": "JR2023",
+    "color": "Solar Blue / Silver Metallic / Lucid Red",
+    "list_price": 279999
+   },
+   {
+    "code": "JR2024",
+    "color": "Green / Aurora Plum / Powder Plum",
+    "list_price": 279999
+   },
+   {
+    "code": "JR4728",
+    "color": "Core Black / Cloud White / Carbon",
+    "list_price": 279999
+   },
+   {
+    "code": "KH9494",
+    "color": "Silver Metallic / Lucid Red / Iron Metallic",
+    "list_price": 279999
+   },
+   {
+    "code": "KI1491",
+    "color": "Clear Sky / Carbon / Silver Metallic",
+    "list_price": 279999
+   },
+   {
+    "code": "KI1492",
+    "color": "Off White / Light Blue / Bright Red",
+    "list_price": 279999
+   },
+   {
+    "code": "KI4256",
+    "color": "Halo Green / Matte Silver / Semi Frozen Lemon",
+    "list_price": 279999
+   },
+   {
+    "code": "KI4257",
+    "color": "Core Black / Lucid Ray Blue / Utility Black",
+    "list_price": 279999
+   },
+   {
+    "code": "KI4263",
+    "color": "Grey One / Grey One / Khaki Six",
+    "list_price": 279999
+   },
+   {
+    "code": "KI6903",
+    "color": "Aurora Black / Shock Pink / Lucid Tangerine",
+    "list_price": 279999
+   }
+  ],
+  "gender": "M",
+  "list_price": 279999,
+  "name": "Zapatillas Adizero EVO SL",
+  "sale_price": 279999,
+  "sizes": [
+   {
+    "label": "38 (UK 6)"
+   },
+   {
+    "label": "38.5 (UK 6.5)"
+   },
+   {
+    "label": "39 (UK 7)"
+   },
+   {
+    "label": "39.5 (UK 7.5)"
+   },
+   {
+    "label": "40 (UK 8)"
+   },
+   {
+    "label": "41 (UK 8.5)"
+   },
+   {
+    "label": "41.5 (UK 9)"
+   },
+   {
+    "label": "42 (UK 9.5)"
+   },
+   {
+    "label": "43 (UK 10)"
+   },
+   {
+    "label": "43.5 (UK 10.5)"
+   },
+   {
+    "label": "44 (UK 11)"
+   },
+   {
+    "label": "45 (UK 11.5)"
+   },
+   {
+    "label": "45.5 (UK 12)"
+   },
+   {
+    "label": "46 (UK 12.5)"
+   }
+  ]
+ },
+ "jsonld": [
+  {
+   "@type": "Product",
+   "brand": {
+    "name": "adidas"
+   },
+   "color": "Blanco",
+   "name": "Zapatillas Adizero EVO SL",
+   "offers": {
+    "@type": "Offer",
+    "availability": "InStock",
+    "price": 279999,
+    "priceCurrency": "ARS"
+   },
+   "sku": "JR1912"
+  }
+ ],
+ "script_version": "0.2.0",
+ "style_code": "JR1912",
+ "title": "adidas Zapatillas Adizero EVO SL - Blanco | adidas Argentina",
+ "url": "https://www.adidas.com.ar/zapatillas-adizero-evo-sl/JR1912.html"
+}

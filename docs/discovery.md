@@ -77,7 +77,11 @@ En el Chrome del usuario, sin automatizar, la PDP del Adios Pro 4 (JP6623) carg�
 - **JSON-LD:** un nodo `OnlineStore` y un nodo `Product`.
   - El `Product` trae `sku`, `name`, `color`, `brand`, `category` y `offers`; también `review` (nombres de terceros), `image`, `videos` y `description`.
   - `offers` es un `Offer` con `price` numérico, `priceCurrency: ARS` y `availability: "InStock"`, sin el prefijo de schema.org.
-- **Precio visible:** `[class*="product-description_product-price"] [data-testid="main-price"]` → `"Precio$ 499.999"`. Es único en la página; los recomendados tienen su propio `main-price` fuera de ese bloque. Falta ver el tachado de una página con descuento.
+- **Precio visible:** `[class*="product-description_product-price"] [data-testid="main-price"]` → `"Precio$ 499.999"`. Es único en la página; los recomendados tienen su propio `main-price` fuera de ese bloque.
+- **Con descuento** (Superstar II IH9318, -20 %, y Supernova Ease JQ2512, -30 %): `main-price` → `"Precio de venta$ 175.999"`.
+  - El tachado es `[data-testid="original-price"]` con dos spans: `<span>$ 219.999 Precio original</span>` y `<span data-testid="discount-text">-20%…Descuento</span>`. Se toma **solo el primer span**: el badge no es parte del precio.
+  - En el blob, `pricing_information` = `{currentPrice: 175999, standard_price: 219999}`, igual que el DOM.
+  - El JSON-LD trae el precio de venta (`price: 175999`).
 - **Talles:** `[class*="size-selector_sizes"] button[role="radio"]`.
   - La etiqueta es AR con el UK entre paréntesis: `43 (UK 10)`. Coincide con la etiqueta del usuario en los dos sistemas.
   - Un talle agotado lleva la clase `…size--unavailable…` y un `aria-label` "no está disponible".
@@ -87,12 +91,21 @@ En el Chrome del usuario, sin automatizar, la PDP del Adios Pro 4 (JP6623) carg�
   - **En `__NEXT_DATA__`:** la misma query del producto trae `product_link_list` con una entrada por color.
     - Campos: `type: "color-variation"`, `productId` (JR7088, KJ7036), `url`, `default_color` ("Cloud White / Lucid Orange / Lucid Red"), `search_color` ("Blanco"), `pricing_information.standard_price`, `price_information: [{value, type: "original"}]`, `badge_text` e imágenes.
     - **No trae talles ni stock** de los otros colores.
-    - Sin descuento no aparece `currentPrice`. Con descuento se espera `currentPrice` o una entrada `type: "sale"`: el userscript acepta las dos formas, pero **falta confirmarlo con una página con un color en oferta**.
+    - Sin descuento no aparece `currentPrice`.
+    - **Todavía sin confirmar:** cómo viene un color *rebajado* en `product_link_list`. Desde el marrón rebajado, el beige aparece a precio completo, lo cual es correcto. La página del beige se guardó después de navegar sin recargar, así que su blob era el del marrón. El userscript acepta `currentPrice`, `sale_price` o una entrada `type: "sale"`.
   - **En el DOM:** `[data-testid="color-variation-link"] a[href]` con el código en la URL y la imagen con `alt="Color del artículo: <nombre>"`, sin precios. No se usa.
   - **El color propio:** `attribute_list.color` ("Green / Aurora Plum / Powder Plum") y `color` en el JSON-LD ("Verde").
   - **Qué hace el sistema:** guarda cada color como su propio listing de `adidas_manual`, con un snapshot `size_raw="*"` (precio sin talle; no entra en alertas) y el nombre en `listings.color_name`. Clasifica por código; si no está mapeado, sugiere el modelo de la página. Los talles y el stock de un color salen solo de su propia página.
 - **Carrito y wishlist:** `window.__ECOM_BAG__` tiene `emailAddress` y `billingAddress` (vacíos sin sesión) y `window.__ECOM_WISHLIST__` tiene `userWishlistId`. El userscript no los lee: el payload es una whitelist.
-- La página completa y el recorte dan **el mismo payload** (verificado con `extract.js` en Chrome).
+- **Navegación sin recargar:** al elegir otro color en "Colores", adidas cambia la URL sin recargar la página.
+  - El JSON-LD y el DOM se actualizan, pero `__NEXT_DATA__` queda con el producto de la primera carga. En el fixture del beige IH9320 es `query: IH9318`.
+  - Por eso el userscript usa el blob **solo si su `id` coincide con el código de la URL**; si no, sigue con el JSON-LD y el DOM, y esa captura no trae los otros colores.
+  - Contra un DOM viejo durante la transición: el color marcado en el selector de colores (`[data-testid="color-variation-link"] a[aria-current="page"]`) tiene que ser el de la URL. Si no, la página no está lista y el DOM no se usa.
+- **Agotado en todos los talles** (Supernova Ease): no hay botones de talle en el DOM, la oferta del JSON-LD dice `OutOfStock` y el blob trae la lista de talles (`variation_list`).
+  - Se guardan todos los talles sin stock, con el precio, y no generan alertas.
+- **Talle agotado:** el botón lleva la clase `…size--unavailable…` (y `…unavailable-crossed…` con un SVG que lo tacha).
+- **Fixtures** (`adidas_manual/`): `product_adios_pro_4`, `product_evo_sl` (13 colores), `product_sale`, `product_sale_other_color` y `product_sale_soldout`, cada uno como `.html.gz` con su golden `.payload.json`.
+  - En todos, la página completa y el recorte dan **el mismo payload** (verificado con `extract.js` en Chrome).
 
 ## Nombre del color por tienda (`listings.color_name`)
 

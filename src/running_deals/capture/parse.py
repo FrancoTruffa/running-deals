@@ -83,11 +83,19 @@ def _first_price(*candidates: str | int | float | None) -> int | None:
     return None
 
 
+# Primer número con forma de precio: '$ 219.999 Precio original -20%' -> '219.999' (el resto del
+# texto, como el badge de descuento, no se mezcla con los dígitos).
+PRICE_TOKEN_RE = re.compile(r"\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?")
+
+
 def _clean_price(value: str | int | float) -> str | int | float:
     """'$ 499.999' / 'ARS 499.999,00' -> '499.999' (miles con punto, formato AR)."""
     if not isinstance(value, str):
         return value
-    s = re.sub(r"[^\d.,]", "", value)
+    m = PRICE_TOKEN_RE.search(value)
+    if m is None:
+        return ""
+    s = m.group(0)
     # '499.999' sin coma es miles (formato AR), no decimales
     if "," not in s and re.fullmatch(r"\d{1,3}(\.\d{3})+", s):
         s = s.replace(".", "")
