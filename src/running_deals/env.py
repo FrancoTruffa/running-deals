@@ -1,7 +1,8 @@
 """Variables de entorno y `.env` (sin dependencias).
 
-El `.env` vive en la raíz del repo y nunca se commitea. Las variables que ya existen en el
-entorno (por ejemplo, GitHub Secrets en Actions) tienen prioridad sobre el archivo.
+El `.env` vive en la raíz del repo y nunca se commitea. `RD_ENV_FILE` apunta a otro archivo (el
+LaunchAgent de Nike usa `~/.running-deals/.env`, fuera de cualquier checkout). Las variables que ya
+existen en el entorno (por ejemplo, GitHub Secrets en Actions) tienen prioridad sobre el archivo.
 """
 
 from __future__ import annotations
@@ -30,7 +31,10 @@ def parse_dotenv(text: str) -> dict[str, str]:
     return out
 
 
-def load_dotenv(path: Path = ENV_FILE) -> None:
+def load_dotenv(path: Path | None = None) -> None:
+    if path is None:
+        override = os.environ.get("RD_ENV_FILE")
+        path = Path(override).expanduser() if override else ENV_FILE
     if not path.exists():
         return
     for key, value in parse_dotenv(path.read_text(encoding="utf-8")).items():

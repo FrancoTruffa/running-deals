@@ -2,8 +2,9 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!--
   LaunchAgent de running-deals para Nike (solo local: Chrome visible + IP residencial).
-  Lo instala scripts/install_launchagent.sh, que reemplaza __UV__, __REPO__ y __LOGDIR__.
-  Cada 30 min intenta un run-once de nike en modo local. run-once respeta
+  Lo instala scripts/install_launchagent.sh, que reemplaza __RUNNER__, __PROD__ y __LOGDIR__.
+  Cada 30 min corre ~/.running-deals/bin/run-nike.sh: pone el clon de producción en origin/main,
+  verifica que el CI de ese commit esté en verde e intenta un run-once de nike en modo local. run-once respeta
   min_interval_hours (6 h; 45 min en eventos), así que casi siempre sale sin hacer nada.
   Con la Mac dormida no corre. Al despertar, launchd junta los disparos perdidos en uno solo.
 -->
@@ -13,22 +14,11 @@
     <string>com.running-deals.nike</string>
     <key>ProgramArguments</key>
     <array>
-        <string>__UV__</string>
-        <string>run</string>
-        <string>--project</string>
-        <string>__REPO__</string>
-        <string>--no-dev</string>
-        <string>running-deals</string>
-        <string>--log-level</string>
-        <string>INFO</string>
-        <string>run-once</string>
-        <string>--store</string>
-        <string>nike</string>
-        <string>--where</string>
-        <string>local</string>
+        <string>/bin/bash</string>
+        <string>__RUNNER__</string>
     </array>
     <key>WorkingDirectory</key>
-    <string>__REPO__</string>
+    <string>__PROD__</string>
     <key>EnvironmentVariables</key>
     <dict>
         <key>PATH</key>

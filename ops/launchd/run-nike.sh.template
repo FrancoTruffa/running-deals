@@ -1,0 +1,30 @@
+#!/bin/bash
+# Corrida de Nike del LaunchAgent. La instala scripts/install_launchagent.sh en
+# ~/.running-deals/bin/run-nike.sh (fuera de cualquier checkout: el `git reset` de abajo no puede
+# pisar este archivo mientras corre). Reemplaza __RD_HOME__, __SLUG__, __GH__ y __UV__.
+#
+# Nunca usa el checkout de trabajo: corre desde un clon aparte (__RD_HOME__/prod) que antes de
+# cada corrida se pone exactamente en origin/main, y solo si el CI de ese commit está en verde.
+# Así ningún cambio a medio hacer toca la base real. Tampoco migra nunca (solo el tick de GitHub).
+set -euo pipefail
+RD_HOME="__RD_HOME__"
+PROD="$RD_HOME/prod"
+log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) run-nike: $*"; }
+
+cd "$PROD"
+git fetch --quiet origin main
+git reset --hard --quiet origin/main
+sha="$(git rev-parse HEAD)"
+
+ci="$("__GH__" run list --repo "__SLUG__" --workflow ci.yml --branch main --commit "$sha" \
+  --limit 1 --json status,conclusion --jq '.[0] | "\(.status) \(.conclusion)"' 2>/dev/null \
+  || echo "error consultando gh")"
+if [ "$ci" != "completed success" ]; then
+  log "no corre: CI de ${sha:0:7} = ${ci:-sin CI}"
+  exit 0
+fi
+
+"__UV__" sync --quiet --frozen --no-dev
+export RD_ENV_FILE="$RD_HOME/.env"
+log "corre ${sha:0:7}"
+exec "__UV__" run --no-sync --no-dev running-deals --log-level INFO run-once --store nike --where local
