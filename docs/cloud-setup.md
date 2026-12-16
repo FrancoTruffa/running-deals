@@ -116,6 +116,32 @@ scripts/install_launchagent.sh uninstall   # lo saca
 - Si Cloudflare desafía también en modo visible, la corrida queda `blocked`, y eso se acepta.
 - Logs en `~/Library/Logs/running-deals/`.
 
+## 8. Captura de adidas: Data API y userscript
+
+El userscript inserta las capturas directo en la tabla `manual_captures` con la **publishable key** (rol `anon`). La migración `0002` deja a `anon` con **solo** `INSERT` de 4 columnas en esa tabla:
+- RLS con una sola política;
+- constraints de URL, código y tamaño;
+- tope de 60 capturas por hora.
+
+Todo lo demás sigue cerrado. Antes de instalar el script, verificalo contra tu proyecto:
+
+1. Supabase → *Project Settings* → *Data API*: la Data API tiene que estar habilitada y `public` entre los *Exposed schemas* (es lo que viene por defecto).
+2. *Project Settings* → *API Keys*:
+   - copiá la **publishable key** (`sb_publishable_…`), **nunca** la secret (`sb_secret_…`), que saltea RLS;
+   - copiá también la URL del proyecto (`https://<ref>.supabase.co`).
+3. Ponelas en `.env`. Son solo para el chequeo desde tu Mac y **no** van a GitHub Secrets, porque el pipeline no las usa:
+   ```
+   SUPABASE_URL=https://<ref>.supabase.co
+   SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
+   ```
+4. Corré `uv run running-deals data-api-check`.
+   - Tiene que dar ✅ en todo: el INSERT de prueba devuelve 201, la URL ajena 400 (constraint) y el resto queda denegado (SELECT, UPDATE, DELETE, fijar `status`, otras tablas, RPC).
+   - Las pruebas de escritura apuntan a filas que no existen, así que nada se modifica.
+   - La fila de prueba la rechaza el próximo tick con el motivo "prueba".
+5. Instalá el userscript siguiendo el [README](../README.md#captura-asistida-de-adidas).
+
+La publishable key está pensada para usarse en el navegador. Aun así, guardala solo en Tampermonkey (`GM_setValue`): nunca en el repo ni en el archivo del script. Si se filtra, lo peor que se puede hacer con ella es insertar hasta 60 filas por hora en `manual_captures`, y el procesamiento rechaza todo lo que no sea una captura válida de adidas.com.ar. En ese caso, rotala en *API Keys* y volvé a configurar el script.
+
 ## Mantenimiento y problemas comunes
 
 - **No llegó el resumen de las 21:00.** Mirá *Actions → tick*. Puede ser:
@@ -127,4 +153,5 @@ scripts/install_launchagent.sh uninstall   # lo saca
 - **Rotar la contraseña de `rd_pipeline`:** en el SQL editor, `ALTER ROLE rd_pipeline WITH PASSWORD '…';`. Después actualizá `.env` y el secret `SUPABASE_DB_URL`.
 - **El push a `status` falla con 403:** *Settings → Actions → General → Workflow permissions* → "Read and write permissions".
 - **Correr una tienda ya:** *Run workflow* con `force_store` (por ejemplo, `dexter`). Nike no se puede: no corre en la nube.
+- **Capturas de adidas trabadas en `pending`:** el heartbeat avisa si hay pendientes de hace más de 1 h (el cron estaría parado). También se pueden procesar a mano: `uv run running-deals captures --process`.
 - **Los logs y artifacts de un repo público son públicos.** Solo contienen precios, URLs de tiendas y el resumen; ningún secreto (GitHub además los enmascara).
