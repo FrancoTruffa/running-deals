@@ -1,0 +1,38 @@
+{
+  "ts": "2026-12-16T14:49:37+00:00",
+  "github_run_id": "49824292224",
+  "where": "cloud",
+  "event": null,
+  "stores": {
+    "newsport": {
+      "status": "ok",
+      "listings": 16,
+      "snapshots_new": 209,
+      "snapshots_unchanged": 0,
+      "requests": 9
+    },
+    "dexter": {
+      "status": "ok",
+      "listings": 7,
+      "snapshots_new": 113,
+      "snapshots_unchanged": 0,
+      "requests": 17
+    },
+    "moov": {
+      "status": "ok",
+      "listings": 0,
+      "snapshots_new": 0,
+      "snapshots_unchanged": 0,
+      "requests": 10
+    },
+    "stockcenter": {
+      "status": "ok",
+      "listings": 7,
+      "snapshots_new": 113,
+      "snapshots_unchanged": 0,
+      "requests": 17
+    }
+  },
+  "heartbeat": "sent",
+  "debug_files": 0
+}
