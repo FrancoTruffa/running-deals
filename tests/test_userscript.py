@@ -198,7 +198,7 @@ def test_extract_real_page_matches_golden(page: Any, name: str) -> None:
     ("name", "expected"),
     [
         # código, estado, venta, lista, mi talle, n talles, n otros colores
-        ("product_evo_sl", ("JR1912", "unmapped", 279_999_00, 279_999_00, "con stock", 14, 12)),
+        ("product_evo_sl", ("JR1912", "mapped", 279_999_00, 279_999_00, "con stock", 14, 12)),
         ("product_sale", ("IH9318", "unmapped", 175_999_00, 219_999_00, "con stock", 20, 1)),
         (
             "product_sale_other_color",

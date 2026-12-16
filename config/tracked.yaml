@@ -83,6 +83,7 @@ models:
       - KI9873   # dexter
       - JR4728   # dexter/stockcenter, "Adizero EVO SL Hombre" (map-code 2026-12-15)
       - KJ8336   # dexter/stockcenter, "Adizero EVO SL Hombre" (map-code 2026-12-15)
+      - JR1912   # adidas.com.ar "Zapatillas Adizero EVO SL", gender M (captura 2026-12-16)
 
   - name: "adidas Adizero Evo SL 2"
     brand: adidas
