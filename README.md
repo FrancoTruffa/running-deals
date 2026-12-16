@@ -53,6 +53,19 @@ Problemas comunes:
 - **"• ya enviado hace N min":** el mismo producto al mismo precio no se reenvía durante 10 min.
 - **Otros colores:** cada captura guarda también los otros colores que muestra la página, con su precio. Si llegaste a un color eligiéndolo en "Colores", adidas no recarga la página y esos datos quedan viejos: se guarda tu color, pero no los otros. Para tenerlos, recargá (⌘R).
 
+## Modelos, códigos y variantes
+
+El match es siempre por código de artículo (`config/tracked.yaml`). El heartbeat diario avisa:
+- **Códigos nuevos sin mapear:** `uv run running-deals map-code <CÓDIGO> --model "<modelo>"`.
+- **Variantes nuevas detectadas** (Woven, Exo, ATR, SE…: salen de la búsqueda de un modelo pero
+  caen en sus `exclude_terms`): quedan sin mapear con el modelo sugerido. Nunca se crean solas; si
+  te interesa una, `uv run running-deals add-model "<nombre>" --codes X,Y --search-terms "..."`
+  la agrega a `tracked.yaml` (conserva los comentarios) y vincula lo que ya está en la base.
+  Después, commit y push del `tracked.yaml`.
+- **Desvinculados por género:** si la captura de la página propia de adidas de un código mapeado
+  dice "mujer", el código deja de estar vinculado a su modelo en todas las tiendas y no entra en
+  alertas. Sacalo de `tracked.yaml`.
+
 ## Desarrollo
 
 ```bash

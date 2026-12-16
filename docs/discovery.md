@@ -193,7 +193,7 @@ Búsqueda `ft=` en la API VTEX de Newsport (httpx) y de Nike (`fetch()` desde la
 | Evo SL 2 | KK3189, KK3188 | H | — | ✅ | |
 | Evo SL ATR | KI7833 | H | — | ✅ | |
 
-Nombres parecidos que **no** son estos modelos: Evo SL Exo (KI4763, KI4764, KJ0430), Evo SL Wove (JR1912), Evo SL Zip (KH9623), Zoom Vomero 5 Premium (IH1344-300), Vomero Plus, Vomero 18 y Alphafly Next Nature (DB0129-001). **Dudoso:** KJ0774, "Zapatillas Adidas Running Evo Sl Hombre" en Newsport. No dice "Adizero" y cuesta $289.999 en vez de $279.999. No lo mapeo: queda `unmapped` para que decidas con `map-code`.
+Nombres parecidos que **no** son estos modelos: Evo SL Exo (KI4763, KI4764, KJ0430), Evo SL Wove (JR1912; *2026-12-16: adidas.com.ar lo publica como "Zapatillas Adizero EVO SL", género M, y quedó mapeado al Evo SL; los Woven/Tejidas son JR2024 y JR4728, modelo aparte*), Evo SL Zip (KH9623), Zoom Vomero 5 Premium (IH1344-300), Vomero Plus, Vomero 18 y Alphafly Next Nature (DB0129-001). **Dudoso:** KJ0774, "Zapatillas Adidas Running Evo Sl Hombre" en Newsport. No dice "Adizero" y cuesta $289.999 en vez de $279.999. No lo mapeo: queda `unmapped` para que decidas con `map-code`.
 
 **Sellers y promos:** en todos los productos relevados hay un solo seller (`sellerDefault: true`). Los campos de promoción (`Teasers`, `PromotionTeasers`, `DiscountHighLight`, `GiftSkuIds`, `BuyTogether`, `RewardValue` y `clusterHighlights` del producto) existen pero hoy vienen vacíos.
 
