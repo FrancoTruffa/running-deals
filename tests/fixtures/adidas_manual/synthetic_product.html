@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<!-- Sintético (no es una página real de adidas): estructura mínima para testear extract.js
+     mientras no estén los fixtures reales. -->
+<html lang="es-AR"><head>
+<title>Zapatillas Adizero Adios Pro 4 | adidas Argentina</title>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Running"}]},
+ {"@type":"Product","sku":"JP6623","name":"Zapatillas Adizero Adios Pro 4","color":"Cloud White",
+  "image":["https://assets.example/x.jpg"],"description":"Texto largo",
+  "brand":{"@type":"Brand","name":"adidas","logo":"x"},
+  "aggregateRating":{"@type":"AggregateRating","ratingValue":4.8},
+  "review":[{"@type":"Review","author":{"@type":"Person","name":"Alguien"}}],
+  "offers":{"@type":"Offer","price":349999,"priceCurrency":"ARS",
+            "availability":"https://schema.org/InStock","url":"https://www.adidas.com.ar/x",
+            "seller":{"@type":"Organization","name":"adidas"}}}
+]}
+</script>
+<script>document.title = "EL JS DE LA PÁGINA CORRIÓ"; fetch("https://www.adidas.com.ar/api/x");</script>
+</head><body>
+<div class="product-price">
+  <div class="gl-price-item gl-price-item--sale">$349.999</div>
+  <div class="gl-price-item gl-price-item--crossed">$499.999</div>
+</div>
+<div data-testid="size-selector">
+  <button>42</button>
+  <button>43</button>
+  <button class="size--unavailable" aria-disabled="true">43 1/3</button>
+  <button disabled>44</button>
+</div>
+</body></html>

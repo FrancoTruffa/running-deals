@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Sintético "logueado": la página trae datos personales en el blob embebido, en el DOM y en un
+     nodo JSON-LD Person. Ninguno puede llegar al payload. -->
+<html lang="es-AR"><head>
+<title>Zapatillas Adizero Adios Pro 4 | adidas Argentina</title>
+<script>window.__DATA__ = {"user":{"firstName":"Juana","lastName":"Perezoso","email":"juana.perezoso@example.com","customerId":"CUST-99887766"},
+"cart":{"items":[{"sku":"KH7343","qty":1}],"basketId":"BSK-5544"},"wishlist":["JR4728"],
+"product":{"id":"JP6623","name":"Zapatillas Adizero Adios Pro 4","pricing":{"current":349999,"standard":499999}}};</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Person","name":"Juana Perezoso","email":"juana.perezoso@example.com"}</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Product","sku":"JP6623","name":"Zapatillas Adizero Adios Pro 4",
+ "brand":{"@type":"Brand","name":"adidas"},"customer":"CUST-99887766",
+ "offers":[{"@type":"Offer","price":"349999","priceCurrency":"ARS","availability":"https://schema.org/InStock",
+            "eligibleCustomerType":"juana.perezoso@example.com"}]}
+</script>
+</head><body>
+<header><span class="account-name">Hola, Juana Perezoso</span> <a href="/cuenta">juana.perezoso@example.com</a></header>
+<div class="gl-price-item gl-price-item--sale">$349.999</div>
+<div class="gl-price-item gl-price-item--crossed">$499.999</div>
+<div data-testid="size-selector"><button>43</button><button disabled>44</button></div>
+<div class="minicart">Carrito (1): Adios Pro 4 KH7343</div>
+</body></html>

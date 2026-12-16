@@ -41,6 +41,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["browser: usa el Chrome de Playwright (red abortada); se saltea si no hay Chrome"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/*" = ["E501", "SIM105"]  # scripts descartables de discovery
