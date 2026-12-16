@@ -13,7 +13,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Fase 1 (esqueleto + VTEX Newsport/Nike + talles): hecha el 2026-12-15. Talles de Nike **confirmados**: US 10.5 y 11.
 - Fase 2 (SFCC: Dexter, moov, stockcenter): hecha el 2026-12-15.
 - Fase 2.5 (cloud gratis: Supabase + GitHub Actions + heartbeat): hecha el 2026-12-16. Historial reescrito con `git filter-repo` (autor noreply, IP de fixtures, imagen de talles de Nike y tokens de los `.gz` fuera) antes del primer push. En producción: repo público, Supabase migrado (`rd_pipeline`, Data API cerrada), Telegram, primera corrida manual ok (4 tiendas cloud, sin bloqueos desde IPs de GitHub), `RD_CRON_ENABLED=true` y LaunchAgent de Nike instalado (primera corrida ok).
-- En curso: Fase 3 (captura asistida de adidas con inserción directa en Supabase). Código hecho el 2026-12-16 (migración `0002`, `capture/`, tick/heartbeat/CLI, userscript, docs). Selectores y whitelist ajustados a la PDP real del Adios Pro 4 (`docs/discovery.md`). Falta: un fixture con descuento (selector del tachado), push (aplica `0002` en Supabase en el siguiente tick), `data-api-check` y prueba real con el userscript.
+- En curso: Fase 3 (captura asistida de adidas con inserción directa en Supabase). Código hecho el 2026-12-16 (migración `0002`, `capture/`, tick/heartbeat/CLI, userscript, docs). Selectores y whitelist ajustados a la PDP real del Adios Pro 4 (`docs/discovery.md`). Colores: `listings.color_name` en todas las tiendas, y la captura guarda también los otros colores que muestra la página. Falta: un fixture con descuento (selector del tachado), push (aplica `0002` en Supabase en el siguiente tick), `data-api-check` y prueba real con el userscript.
 
 ## Fases (v2)
 1. Esqueleto + parser VTEX compartido + Newsport + Nike + módulo de talles. **Frenar para que confirme los talles de Nike.**
@@ -54,7 +54,8 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   1. `manual_capture`: un userscript de Tampermonkey (`userscripts/`) lee la página que **yo** abrí a mano (nunca hace requests a adidas ni navega) y la inserta directo en la tabla `manual_captures` de Supabase vía la Data API, con la publishable key guardada en `GM_setValue` (header `apikey`; nunca en el repo). **Sin capture-server.** El siguiente tick cloud procesa las filas (`capture/process.py`): parseo en Python, dedup URL+precio en 10 min, snapshots `manual_capture` en `adidas_manual` y estado `processed`/`duplicate`/`rejected`/`error`. Vale durante `manual_capture_ttl_days` (default 7).
      - **Privacidad (navego logueado):** el payload es una whitelist de datos de producto armada en el navegador (JSON-LD solo `Product`/`Offer` con claves permitidas; DOM solo precios y talles; del blob embebido, solo campos de producto). Python la valida otra vez con `extra="forbid"` y rechaza cualquier cosa con forma de email o claves de usuario/carrito/wishlist: en ese caso borra el payload y no guarda nada en bronze ni en debug. El raw de bronze es el payload ya filtrado.
      - `anon` solo tiene `INSERT` de 4 columnas en `manual_captures` (RLS con una política, constraints de URL/código/tamaño, tope de 60/hora con un trigger `SECURITY DEFINER`). `data-api-check` lo verifica contra el Supabase real.
-     - El parseo es la única fuente de verdad; `extract.js` solo extrae. Talles por match de etiqueta; sin talles visibles → `size_raw="*"` (no entra en alertas) y no se marca nada sin stock.
+     - El parseo es la única fuente de verdad; `extract.js` solo extrae. Talles por match de etiqueta (`43 (UK 10)`: AR y UK tienen que coincidir); sin talles visibles → `size_raw="*"` (no entra en alertas) y no se marca nada sin stock.
+     - **Otros colores:** la página trae los otros colores del modelo en el blob (`product_link_list`: código, color y precios, sin talles). Cada uno se guarda como su propio listing con un snapshot `*`, sin pedir nada más. El `*` nunca se marca sin stock. En `reference_prices`, la lista de adidas sale del último snapshot del listing, no del máximo entre talles.
   2. Tienda oficial de adidas en Mercado Libre (API oficial).
   3. Máximo `ListPrice` entre revendedores para el mismo código.
 
@@ -107,9 +108,15 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Arranque en frío (< 21 días de historia): descuento ≥ 30% sobre `list_price`, siempre que ese `list_price` coincida (±5%) con la referencia oficial o con otra tienda para el mismo código.
 - Mínimo histórico de 90 días; descuento ≥ 20% contra la mediana de 60 días; comparación contra la referencia oficial (con fuente); flag de descuento inflado; precio con banco mostrado aparte.
 - Cambio de generación (informativo): Pro 4 → Pro 5, Evo SL → Evo SL 2. Se marca cuando baja el modelo anterior desde que apareció el nuevo.
+- **Colores (pedido para la Fase 5, todavía sin implementar).** El descuento muchas veces es solo en un color del mismo modelo. Cada color es otro código, con su propio listing y su `color_name`.
+  - **Alertas agrupadas por modelo + talle:** "Adios Pro 4 · US 10.5 · desde $X en <color> (<tienda>)", listando los colores con oferta.
+  - **Regla "descuento por color":** un color que está ≥ 15 % por debajo del `list_price` vigente de los otros colores del mismo modelo (en la misma tienda o en la referencia oficial) es oferta, aunque no tenga historial.
+  - **`exclude_colors`** opcional por modelo en `config/tracked.yaml`, por código o por texto del nombre del color, para no recibir alertas de colores que no quiero.
+  - **Empujones de adidas:** un link por modelo si la página trae los otros colores (hoy sí: `product_link_list`); si no, uno por color.
 - **Agrupación de alertas (pedido para la Fase 5, todavía sin implementar):** Dexter y stockcenter comparten catálogo y precios. Las alertas se agrupan por **código + talle + precio**. Si el mismo precio aparece en varias tiendas Dabra, se manda **una sola alerta** que lista las tiendas ("Dexter / stockcenter") con sus links.
 
 ## Convenciones de datos
 - Precios en **centavos enteros** (VTEX manda floats en pesos: convertir con `Decimal`). UTC en la base; se muestran en `America/Argentina/Cordoba`.
 - Códigos canónicos: Nike `AA0000-000`, adidas `AA0000`, en mayúsculas. Dabra antepone un prefijo de marca (`AD`, `NI`) que se quita. Newsport manda los de Nike sin guion.
+- **Cada color es otro código de artículo** (otro listing). `listings.color_name` guarda el nombre que publica la tienda, solo informativo: ver la tabla de `docs/discovery.md`.
 - Payload crudo en `data/raw/{store}/{date}/*.json.gz` (bronze) y tablas normalizadas (silver) detrás de la interfaz `Storage`.

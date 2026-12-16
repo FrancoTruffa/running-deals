@@ -63,6 +63,19 @@
  },
  "embedded": {
   "code": "JP6623",
+  "color": "Green / Aurora Plum / Powder Plum",
+  "colors": [
+   {
+    "code": "JR7088",
+    "color": "Cloud White / Lucid Orange / Lucid Red",
+    "list_price": 499999
+   },
+   {
+    "code": "KJ7036",
+    "color": "Cloud White / Iron Metallic / Solar Yellow",
+    "list_price": 499999
+   }
+  ],
   "gender": "M",
   "list_price": 499999,
   "name": "Zapatillas Adizero Adios Pro 4",
@@ -129,7 +142,7 @@
    "sku": "JP6623"
   }
  ],
- "script_version": "0.1.0",
+ "script_version": "0.2.0",
  "style_code": "JP6623",
  "title": "adidas Zapatillas Adizero Adios Pro 4 - Verde | adidas Argentina",
  "url": "https://www.adidas.com.ar/zapatillas-adizero-adios-pro-4/JP6623.html"

@@ -32,6 +32,7 @@ class ParsedProduct:
     brand: str | None
     url: str
     genders: list[str]
+    color_name: str | None = None
     snapshots: list[PriceSnapshot] = field(default_factory=list)
     seller_conflicts: list[str] = field(default_factory=list)
     skipped_items: list[str] = field(default_factory=list)
@@ -79,4 +80,5 @@ def _listing(
         model_name=model,
         status=status,
         suggested_model=suggested,
+        color_name=p.color_name,
     )

@@ -81,16 +81,27 @@ class EmbeddedSize(_Forbid):
     available: bool | None = None
 
 
+class EmbeddedColor(_Forbid):
+    """Otro color del mismo modelo, tal como lo trae la página (otro código; sin talles)."""
+
+    code: str = Field(pattern=r"^[A-Z]{2}\d{4}$")
+    color: str | None = Field(default=None, max_length=120)
+    sale_price: Price = None
+    list_price: Price = None
+
+
 class EmbeddedProduct(_Forbid):
     """Campos de producto elegidos del blob embebido (el resto no sale del navegador)."""
 
     code: str | None = Field(default=None, max_length=40)
     name: str | None = Short
+    color: str | None = Field(default=None, max_length=120)
     sale_price: Price = None
     list_price: Price = None
     currency: str | None = Field(default=None, max_length=3)
     gender: str | None = Field(default=None, max_length=20)
     sizes: list[EmbeddedSize] = Field(default_factory=list, max_length=60)
+    colors: list[EmbeddedColor] = Field(default_factory=list, max_length=20)
 
 
 class DomSize(_Forbid):

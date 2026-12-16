@@ -57,6 +57,10 @@ class SqliteStorage(SqlStorage):
             )
         sql = files("running_deals.storage").joinpath("schema.sql").read_text(encoding="utf-8")
         with self.conn:
+            if version > 0:  # base existente: columnas agregadas a tablas que ya estaban
+                cols = {r[1] for r in self.conn.execute("PRAGMA table_info(listings)")}
+                if "color_name" not in cols:
+                    self.conn.execute("ALTER TABLE listings ADD COLUMN color_name TEXT")
             self.conn.executescript(sql)
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 

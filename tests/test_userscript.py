@@ -141,8 +141,22 @@ def test_extract_synthetic_product(page: Any) -> None:
         "name": "Zapatillas Adizero Adios Pro 4",
         "sale_price": 349999,
         "list_price": 499999,
+        "color": "Green / Aurora Plum / Powder Plum",
         "gender": "M",
         "sizes": [{"label": "42 (UK 9.5)"}, {"label": "43 (UK 10)"}],
+        "colors": [  # solo color-variation, sin el propio, sin imágenes ni badges
+            {
+                "code": "JR7088",
+                "color": "Cloud White / Lucid Orange / Lucid Red",
+                "list_price": 499999,
+            },
+            {
+                "code": "KJ7036",
+                "color": "Cloud White / Iron Metallic / Solar Yellow",
+                "sale_price": 299999,
+                "list_price": 499999,
+            },
+        ],
     }
     assert p["dom"] == {
         "sale_text": "Precio$ 349.999",  # no el $ 119.999 de los recomendados
@@ -187,6 +201,24 @@ def test_golden_parses_to_my_size(tracked: TrackedConfig, sizes: SizeNormalizer)
     assert mine == [("43", True)]
     assert len(r.snapshots) == 14 and not r.issues
     assert [s.in_stock for s in r.snapshots if s.size.size_raw == "46"] == [False]
+    assert r.listing.color_name == "Green / Aurora Plum / Powder Plum"
+    # los otros 2 colores de "Colores": un listing por código (clasificado por código), `*`
+    pro4 = "adidas Adizero Adios Pro 4"
+    assert [
+        (
+            c.listing.style_code,
+            c.listing.color_name,
+            c.listing.model_name,
+            c.listing.suggested_model,
+            c.snapshot.size.size_raw,
+            c.snapshot.sale_price,
+        )
+        for c in r.colors
+    ] == [
+        ("JR7088", "Cloud White / Lucid Orange / Lucid Red", None, pro4, "*", 499_999_00),
+        ("KJ7036", "Cloud White / Iron Metallic / Solar Yellow", pro4, None, "*", 499_999_00),
+    ]
+    assert r.colors[0].listing.url.endswith("/zapatillas-adizero-adios-pro-4/JR7088.html")
 
 
 @pytest.mark.browser
@@ -259,3 +291,14 @@ def test_extract_to_snapshots_end_to_end(
         499_999_00,
         "con stock",
     )
+    # otros colores de la página: un listing por código con su color y su precio (KJ7036 -40%)
+    by_code = {x.listing.style_code: x for x in storage.listings("adidas_manual")}
+    assert set(by_code) == {"JP6623", "JR7088", "KJ7036"}
+    assert by_code["KJ7036"].listing.color_name == "Cloud White / Iron Metallic / Solar Yellow"
+    assert by_code["JP6623"].listing.color_name == "Green / Aurora Plum / Powder Plum"
+    (kj,) = storage._all(
+        "SELECT p.size_raw, p.sale_price, p.list_price, p.source FROM price_snapshots p"
+        " JOIN listings l ON l.id = p.listing_id WHERE l.style_code = 'KJ7036'"
+    )
+    assert tuple(kj) == ("*", 299_999_00, 499_999_00, "manual_capture")
+    assert first.n_snapshots == 4 + 2  # 4 talles del color capturado + 2 colores

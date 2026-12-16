@@ -11,11 +11,18 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
-from running_deals.capture.payload import CapturePayload
+from running_deals.capture.payload import CapturePayload, EmbeddedColor
 from running_deals.codes import normalize_code
 from running_deals.collectors.common import norm_text
 from running_deals.config import BrandTarget, TrackedConfig
-from running_deals.domain import Listing, ListingStatus, PriceSnapshot, SizeInfo, SizeSystem
+from running_deals.domain import (
+    NO_SIZE_RAW,
+    Listing,
+    ListingStatus,
+    PriceSnapshot,
+    SizeInfo,
+    SizeSystem,
+)
 from running_deals.http.blocking import BLOCK_MARKERS
 from running_deals.money import to_cents
 from running_deals.sizing import SizeNormalizer, parse_number
@@ -25,7 +32,7 @@ URL_RE = re.compile(r"^https://www\.adidas\.com\.ar/[^?#/]+(?:/[^?#/]+)*/([A-Z]{
 SIZE_PREFIX_RE = re.compile(r"^(AR|US|UK|EU|CM)\s*(.+)$", re.IGNORECASE)
 # adidas.com.ar: "43 (UK 10)" = etiqueta en el sistema de la tienda + equivalencia entre paréntesis
 SIZE_COMBINED_RE = re.compile(r"^(.+?)\s*\(\s*(AR|US|UK|EU)\s*([^)]+?)\s*\)$", re.IGNORECASE)
-NO_SIZES = "*"  # comodín de size_raw: la página no mostró talles (size_raw es NOT NULL)
+NO_SIZES = NO_SIZE_RAW  # comodín de size_raw: sin talles (size_raw es NOT NULL)
 # attribute_list.gender de adidas: M hombre, U unisex, W mujer, K/J/I chicos
 NOT_MENS = {"w", "mujer", "women", "f", "k", "j", "i", "kids", "ninos"}
 
@@ -40,6 +47,14 @@ class CaptureRejected(Exception):  # noqa: N818 (es un resultado, no un error de
 
 
 @dataclass
+class ColorResult:
+    """Otro color del modelo visto en la página: un snapshot `*` (sin talles ni stock por talle)."""
+
+    listing: Listing
+    snapshot: PriceSnapshot
+
+
+@dataclass
 class CaptureResult:
     listing: Listing
     snapshots: list[PriceSnapshot]
@@ -47,6 +62,7 @@ class CaptureResult:
     list_price: int
     my_size: str
     issues: list[str] = field(default_factory=list)
+    colors: list[ColorResult] = field(default_factory=list)
 
 
 def url_code(url: str) -> str | None:
@@ -117,6 +133,82 @@ def _suggest(tracked: TrackedConfig, title: str) -> str | None:
         if any(all(w in t for w in norm_text(term).split()) for term in m.search_terms):
             return m.name
     return None
+
+
+def _listing(
+    tracked: TrackedConfig, code: str, url: str, title: str, color: str | None, suggest: str | None
+) -> Listing:
+    """Clasificación solo por código: mapeado, o sin asignar con el modelo sugerido."""
+    model = tracked.model_by_code().get(code)
+    if model is not None:
+        return Listing(
+            STORE,
+            code,
+            url,
+            title,
+            code,
+            "adidas",
+            model.name,
+            ListingStatus.MAPPED,
+            color_name=color,
+        )
+    return Listing(
+        STORE,
+        code,
+        url,
+        title,
+        code,
+        "adidas",
+        None,
+        ListingStatus.UNMAPPED,
+        suggest,
+        color_name=color,
+    )
+
+
+def _other_colors(
+    colors: list[EmbeddedColor],
+    *,
+    code: str,
+    url: str,
+    title: str,
+    suggest: str | None,
+    tracked: TrackedConfig,
+    size_system: SizeSystem,
+    ts: datetime,
+    raw_ref: str | None,
+    issues: list[str],
+) -> list[ColorResult]:
+    out: list[ColorResult] = []
+    seen = {code}
+    for c in colors:
+        if c.code in seen:
+            continue
+        seen.add(c.code)
+        sale = _first_price(c.sale_price, c.list_price)
+        if sale is None:
+            issues.append(f"{c.code}: otro color sin precio en la página; no se guarda")
+            continue
+        listed = _first_price(c.list_price) or sale
+        if listed < sale:
+            issues.append(f"{c.code}: lista {listed} menor que venta {sale}; se usa venta")
+            listed = sale
+        other_url = url.removesuffix(f"{code}.html") + f"{c.code}.html"
+        snap = PriceSnapshot(
+            store=STORE,
+            store_product_id=c.code,
+            ts=ts,
+            size=SizeInfo(NO_SIZES, size_system, None),
+            list_price=listed,
+            sale_price=sale,
+            currency="ARS",
+            in_stock=True,  # está publicado; el stock por talle solo se ve en su propia página
+            stock_qty=None,
+            seller_id=None,
+            raw_ref=raw_ref,
+        )
+        out.append(ColorResult(_listing(tracked, c.code, other_url, title, c.color, suggest), snap))
+    return out
 
 
 def check_not_blocked(texts: list[str | None]) -> None:
@@ -231,24 +323,22 @@ def parse_capture(
     else:
         my_size = MY_SIZE_IN_STOCK if any(mine) else MY_SIZE_OUT
 
-    # ---- listing (solo por código)
+    # ---- listing (solo por código) y otros colores del modelo
     title = (product.name if product else None) or (emb.name if emb else None) or payload.title
     title = title or code
-    model = tracked.model_by_code().get(code)
-    if model is not None:
-        listing = Listing(
-            STORE, code, payload.url, title, code, "adidas", model.name, ListingStatus.MAPPED
-        )
-    else:
-        listing = Listing(
-            STORE,
-            code,
-            payload.url,
-            title,
-            code,
-            "adidas",
-            None,
-            ListingStatus.UNMAPPED,
-            _suggest(tracked, title),
-        )
-    return CaptureResult(listing, snaps, sale, listed, my_size, issues)
+    color = (emb.color if emb else None) or (product.color if product else None)
+    listing = _listing(tracked, code, payload.url, title, color, _suggest(tracked, title))
+    colors = _other_colors(
+        emb.colors if emb else [],
+        code=code,
+        url=payload.url,
+        title=title,
+        # el modelo del color capturado: así `map-code` sugiere el correcto para los otros
+        suggest=listing.model_name or listing.suggested_model,
+        tracked=tracked,
+        size_system=size_system,
+        ts=ts,
+        raw_ref=raw_ref,
+        issues=issues,
+    )
+    return CaptureResult(listing, snaps, sale, listed, my_size, issues, colors)

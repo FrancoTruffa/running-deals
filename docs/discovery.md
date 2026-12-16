@@ -83,8 +83,27 @@ En el Chrome del usuario, sin automatizar, la PDP del Adios Pro 4 (JP6623) carg�
   - Un talle agotado lleva la clase `…size--unavailable…` y un `aria-label` "no está disponible".
 - **`__NEXT_DATA__`** (~550 KB): la query `/api/products/JP6623` de `dehydratedState` trae `pricing_information.currentPrice/standard_price`, `attribute_list.gender` (`M`) y `variation_list[].size`, sin disponibilidad.
   - La disponibilidad sale de `/api/products/*/availability`, que robots.txt prohíbe. El sistema nunca la pide: solo se lee lo que la página ya muestra en el DOM.
+- **Otros colores del modelo** (sección "Colores", 3 en el Adios Pro 4): cada color es **otro código de artículo**.
+  - **En `__NEXT_DATA__`:** la misma query del producto trae `product_link_list` con una entrada por color.
+    - Campos: `type: "color-variation"`, `productId` (JR7088, KJ7036), `url`, `default_color` ("Cloud White / Lucid Orange / Lucid Red"), `search_color` ("Blanco"), `pricing_information.standard_price`, `price_information: [{value, type: "original"}]`, `badge_text` e imágenes.
+    - **No trae talles ni stock** de los otros colores.
+    - Sin descuento no aparece `currentPrice`. Con descuento se espera `currentPrice` o una entrada `type: "sale"`: el userscript acepta las dos formas, pero **falta confirmarlo con una página con un color en oferta**.
+  - **En el DOM:** `[data-testid="color-variation-link"] a[href]` con el código en la URL y la imagen con `alt="Color del artículo: <nombre>"`, sin precios. No se usa.
+  - **El color propio:** `attribute_list.color` ("Green / Aurora Plum / Powder Plum") y `color` en el JSON-LD ("Verde").
+  - **Qué hace el sistema:** guarda cada color como su propio listing de `adidas_manual`, con un snapshot `size_raw="*"` (precio sin talle; no entra en alertas) y el nombre en `listings.color_name`. Clasifica por código; si no está mapeado, sugiere el modelo de la página. Los talles y el stock de un color salen solo de su propia página.
 - **Carrito y wishlist:** `window.__ECOM_BAG__` tiene `emailAddress` y `billingAddress` (vacíos sin sesión) y `window.__ECOM_WISHLIST__` tiene `userWishlistId`. El userscript no los lee: el payload es una whitelist.
 - La página completa y el recorte dan **el mismo payload** (verificado con `extract.js` en Chrome).
+
+## Nombre del color por tienda (`listings.color_name`)
+
+| Tienda | De dónde sale | Ejemplo |
+| --- | --- | --- |
+| adidas (captura) | `attribute_list.color` del blob y, si falta, `color` del JSON-LD | `Green / Aurora Plum / Powder Plum` |
+| Nike (VTEX) | campo de producto `Color PDP` y, si falta, `items[].color` | `Apenas verde/tintado voltio/hielo volt/abeto negro` |
+| Newsport (VTEX) | campo de producto `Color` | `VERDE` |
+| Dexter / moov / stockcenter | ficha de la PDP: `<span class="label">Color:</span> Naranja` | `Naranja`, `Gris+Blanco` |
+
+Es solo informativo. La identidad del color es siempre el **código de artículo**: cada color tiene el suyo.
 
 ## dexter.com.ar (y moov.com.ar / stockcenter.com.ar): SFCC, grupo Dabra
 

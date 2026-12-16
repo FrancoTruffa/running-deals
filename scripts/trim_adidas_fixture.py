@@ -36,7 +36,9 @@ KEEP_PRODUCT_KEYS = {
     "pricing_information",
     "price_information",
     "variation_list",
+    "product_link_list",  # otros colores del modelo (Fase 3: colores)
 }
+DROP_LINK_KEYS = {"image", "altImage", "source", "team_kits"}
 KEEP_ATTRIBUTES = {"gender", "category", "color", "productType", "sport", "sale", "outlet"}
 SUSPICIOUS = re.compile(
     r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}"
@@ -54,6 +56,11 @@ def _product_query(next_data: dict[str, Any]) -> dict[str, Any]:
             slim = {k: v for k, v in data.items() if k in KEEP_PRODUCT_KEYS}
             attrs = data.get("attribute_list") or {}
             slim["attribute_list"] = {k: v for k, v in attrs.items() if k in KEEP_ATTRIBUTES}
+            if "product_link_list" in slim:
+                slim["product_link_list"] = [
+                    {k: v for k, v in link.items() if k not in DROP_LINK_KEYS}
+                    for link in slim["product_link_list"]
+                ]
             return {"queryKey": key, "state": {"data": slim}}
     raise SystemExit("no encontré la query /api/products/<código> en __NEXT_DATA__")
 

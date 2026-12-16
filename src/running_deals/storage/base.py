@@ -28,6 +28,7 @@ class HistoryRow:
     title: str
     size_raw: str
     size_system: str
+    color_name: str | None
     size_us: str | None
     list_price: int
     sale_price: int

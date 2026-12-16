@@ -130,6 +130,16 @@ def _json_ld_product(tree: LexborHTMLParser) -> dict[str, Any] | None:
     return None
 
 
+def _color(detail: LexborNode) -> str | None:
+    """Ficha de la PDP: `<span class="label">Color:</span> Naranja`."""
+    for label in detail.css("span.label"):
+        if norm_text(label.text()).startswith("color"):
+            parent = label.parent
+            value = _text(parent).split(":", 1)[-1].strip() if parent is not None else ""
+            return value or None
+    return None
+
+
 def _genders(detail: LexborNode) -> list[str]:
     for label in detail.css("span.label"):
         if norm_text(label.text()).startswith("genero"):
@@ -196,6 +206,7 @@ def parse_product(
         brand=brand,
         url=url,
         genders=genders,
+        color_name=_color(detail),
     )
     lis = detail.css("li.variation-attribute-size")
     if not lis:

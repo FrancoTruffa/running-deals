@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         running-deals: captura de adidas.com.ar
 // @namespace    running-deals
-// @version      0.1.0
+// @version      0.2.0
 // @description  Lee el precio de la página de producto que abriste a mano y lo envía a tu Supabase. No hace requests a adidas.
 // @match        https://www.adidas.com.ar/*
 // @grant        GM_xmlhttpRequest

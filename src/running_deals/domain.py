@@ -34,6 +34,10 @@ class StoreKind(StrEnum):
     MARKETPLACE_OFFICIAL_STORE = "marketplace_official_store"
 
 
+# size_raw de un precio sin talle: captura sin talles visibles u otro color visto en otra página.
+NO_SIZE_RAW = "*"
+
+
 class ListingStatus(StrEnum):
     MAPPED = "mapped"
     UNMAPPED = "unmapped"
@@ -58,6 +62,7 @@ class Listing:
     model_name: str | None  # modelo trackeado si el código está mapeado
     status: ListingStatus
     suggested_model: str | None = None  # para unmapped: modelo cuya búsqueda lo trajo
+    color_name: str | None = None  # color publicado por la tienda (cada color tiene su código)
 
 
 @dataclass(frozen=True)

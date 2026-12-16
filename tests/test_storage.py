@@ -311,6 +311,32 @@ def test_reference_prices_and_last_capture(st: SqlStorage) -> None:
     assert as_utc(ref["ts"]) == t5
     assert st.last_capture_by_model() == {MODEL: t5}
 
+    # Desde la página de otro color: `*` con una lista más alta. Después, la página propia
+    # baja la lista: manda la última (el `*` viejo no infla la referencia).
+    t6, t7 = T0 + timedelta(days=6), T0 + timedelta(days=7)
+    star = replace(snap, size=SizeInfo("*", SizeSystem.AR, None), list_price=300_00, ts=t6)
+    st.insert_snapshots(
+        lid,
+        st.start_run("adidas_manual", t6),
+        [star],
+        t6,
+        source="manual_capture",
+        mark_missing=False,
+    )
+    (ref,) = st._all("SELECT * FROM reference_prices WHERE style_code = 'JP6623'")
+    assert ref["reference_price"] == 300_00
+    lower = replace(snap, list_price=250_00, sale_price=250_00, ts=t7)
+    st.insert_snapshots(
+        lid,
+        st.start_run("adidas_manual", t7),
+        [lower],
+        t7,
+        source="manual_capture",
+        mark_missing=False,
+    )
+    (ref,) = st._all("SELECT * FROM reference_prices WHERE style_code = 'JP6623'")
+    assert ref["reference_price"] == 250_00
+
 
 # ---------------- listings, corridas, kv, consultas ----------------
 

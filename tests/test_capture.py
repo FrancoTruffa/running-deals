@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from pydantic import ValidationError
 
 from running_deals.capture.parse import (
     MY_SIZE_ABSENT,
@@ -458,3 +459,84 @@ def test_payload_copy_not_mutated(env: Env) -> None:
     env.add(p)
     env.process()
     assert p == before
+
+
+def _with_colors(p: dict[str, Any], sale: int = 299999) -> dict[str, Any]:
+    p["embedded"] = {
+        "code": "JP6623",
+        "color": "Green / Aurora Plum",
+        "colors": [
+            {"code": "JR7088", "color": "Cloud White / Lucid Orange", "list_price": 499999},
+            {
+                "code": "KJ7036",
+                "color": "Cloud White / Iron",
+                "sale_price": sale,
+                "list_price": 499999,
+            },
+            {"code": "KH7343"},  # sin precio: se reporta y no se guarda
+        ],
+    }
+    return p
+
+
+def test_parse_other_colors(tracked: TrackedConfig, sizes: SizeNormalizer) -> None:
+    r = parse(_with_colors(payload()), tracked, sizes)
+    assert r.listing.color_name == "Green / Aurora Plum"
+    assert [
+        (c.listing.style_code, c.snapshot.sale_price, c.snapshot.list_price) for c in r.colors
+    ] == [
+        ("JR7088", 499_999_00, 499_999_00),
+        ("KJ7036", 299_999_00, 499_999_00),
+    ]
+    assert all(
+        c.snapshot.size.size_raw == "*" and c.snapshot.size.size_us is None for c in r.colors
+    )
+    assert any("KH7343" in i for i in r.issues)
+
+
+def test_parse_other_color_with_bad_code_is_rejected_by_whitelist() -> None:
+    p = payload()
+    p["embedded"] = {"code": "JP6623", "colors": [{"code": "../evil"}]}
+    with pytest.raises(ValidationError):
+        CapturePayload.model_validate(p)
+
+
+def test_process_other_colors(env: Env) -> None:
+    env.add(_with_colors(payload()))
+    batch = env.process()
+    assert batch.counts == {"processed": 1} and batch.n_snapshots == 4 + 2
+    rows = {
+        r["style_code"]: r
+        for r in env.st._all(
+            "SELECT l.style_code, l.color_name, p.size_raw, p.sale_price, p.in_stock"
+            " FROM price_snapshots p JOIN listings l ON l.id = p.listing_id WHERE p.size_raw = '*'"
+        )
+    }
+    assert set(rows) == {"JR7088", "KJ7036"}
+    assert (rows["KJ7036"]["color_name"], rows["KJ7036"]["sale_price"]) == (
+        "Cloud White / Iron",
+        299_999_00,
+    )
+    # El color propio después: sus talles no marcan el `*` como sin stock, ni al revés.
+    p = payload()
+    p["url"] = URL.replace("JP6623", "KJ7036")
+    p["style_code"] = "KJ7036"
+    p["jsonld"][0]["sku"] = "KJ7036"
+    env.add(p, ts=T0 + timedelta(hours=1))
+    env.process(T0 + timedelta(hours=1))
+    p2 = _with_colors(payload(), sale=279999)  # otra vez la página de JP6623, KJ7036 bajó
+    env.add(p2, ts=T0 + timedelta(hours=2))
+    env.process(T0 + timedelta(hours=2))
+    stars = env.st._all(
+        "SELECT p.in_stock, p.sale_price FROM price_snapshots p JOIN listings l"
+        " ON l.id = p.listing_id WHERE l.style_code = 'KJ7036' AND p.size_raw = '*' ORDER BY p.id"
+    )
+    assert [(bool(s["in_stock"]), s["sale_price"]) for s in stars] == [
+        (True, 299_999_00),
+        (True, 279_999_00),
+    ]
+    sized = env.st._all(
+        "SELECT count(*) AS n FROM price_snapshots p JOIN listings l ON l.id = p.listing_id"
+        " WHERE l.style_code = 'KJ7036' AND p.size_raw <> '*' AND NOT p.in_stock"
+    )[0]["n"]
+    assert sized == 2  # solo los 2 talles que la propia página mostró sin stock

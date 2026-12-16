@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS listings (
     brand TEXT,
     status TEXT NOT NULL CHECK (status IN ('mapped', 'unmapped')),
     suggested_model TEXT,
+    color_name TEXT,                     -- color publicado por la tienda (cada color = un código)
     first_seen TEXT NOT NULL,
     last_seen TEXT NOT NULL,
     UNIQUE (store_id, store_product_id)
@@ -150,17 +151,22 @@ WITH cur AS (  -- último snapshot de cada talle
     SELECT p.listing_id, p.list_price FROM price_snapshots p
     WHERE p.id = (SELECT max(p2.id) FROM price_snapshots p2
                   WHERE p2.listing_id = p.listing_id AND p2.size_raw = p.size_raw)
+), lst AS (  -- último snapshot del listing: la lista vigente de un color de adidas (igual en
+             -- todos sus talles). Un `*` que vino de la página de otro color puede quedar viejo.
+    SELECT p.listing_id, p.list_price FROM price_snapshots p
+    WHERE p.id = (SELECT max(p2.id) FROM price_snapshots p2 WHERE p2.listing_id = p.listing_id)
 ), seen AS (  -- última vez que se miró (los snapshots solo se insertan con cambios)
     SELECT listing_id, max(ts) AS ts FROM observations GROUP BY listing_id
 )
 SELECT l.style_code,
        max(o.ts) AS ts,
-       max(c.list_price) AS reference_price,
+       CASE s.key WHEN 'nike' THEN max(c.list_price) ELSE max(t.list_price) END AS reference_price,
        CASE s.key WHEN 'nike' THEN 'nike_official' ELSE 'manual_capture' END AS source,
        CAST(julianday('now') - julianday(max(o.ts)) AS INTEGER) AS age_days
 FROM listings l
 JOIN stores s ON s.id = l.store_id
 JOIN cur c ON c.listing_id = l.id
+JOIN lst t ON t.listing_id = l.id
 JOIN seen o ON o.listing_id = l.id
 WHERE l.style_code IS NOT NULL AND s.key IN ('nike', 'adidas_manual')
 GROUP BY l.style_code, s.key;

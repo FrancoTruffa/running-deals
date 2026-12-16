@@ -6,7 +6,7 @@
 // devolverlo se busca cualquier cosa con forma de email o claves de usuario/carrito; si aparece,
 // no se envía nada (Python repite el mismo chequeo del otro lado).
 
-const RD_VERSION = "0.1.0";
+const RD_VERSION = "0.2.0";
 const RD_HOST = "www.adidas.com.ar";
 const RD_PRODUCT_PATH = /^\/[^/?#]+(?:\/[^/?#]+)*\/([A-Z]{2}\d{4})\.html$/;
 // mismos marcadores que src/running_deals/http/blocking.py
@@ -123,6 +123,37 @@ function rdNum(v) {
   return typeof v === "number" || typeof v === "string" ? v : null;
 }
 
+function rdStr(v, max) {
+  return typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+}
+
+function rdDropNulls(obj) {
+  for (const k of Object.keys(obj)) if (obj[k] === null) delete obj[k];
+  return obj;
+}
+
+// Precio de una entrada de price_information ([{value, type: "original" | "sale"}]).
+function rdPriceOfType(list, type) {
+  const hit = Array.isArray(list) ? list.find((e) => e && e.type === type) : null;
+  return hit ? rdNum(hit.value) : null;
+}
+
+// Otros colores del mismo modelo ("Colores" en la página): cada uno es otro código de artículo.
+// La página ya los trae en product_link_list; no se pide nada. Sin talles ni stock (no vienen).
+function rdColors(data, code) {
+  const out = [];
+  for (const v of Array.isArray(data.product_link_list) ? data.product_link_list.slice(0, 20) : []) {
+    if (!v || v.type !== "color-variation") continue;
+    const other = v.productId;
+    if (typeof other !== "string" || !/^[A-Z]{2}\d{4}$/.test(other) || other === code) continue;
+    const p = v.pricing_information || {};
+    const sale = rdNum(p.currentPrice) ?? rdNum(p.sale_price) ?? rdPriceOfType(v.price_information, "sale");
+    const list = rdNum(p.standard_price) ?? rdPriceOfType(v.price_information, "original");
+    out.push(rdDropNulls({ code: other, color: rdStr(v.default_color, 120), sale_price: sale, list_price: list }));
+  }
+  return out;
+}
+
 function rdEmbedded(doc, code) {
   const el = doc.getElementById("__NEXT_DATA__");
   if (!el) return null;
@@ -142,16 +173,16 @@ function rdEmbedded(doc, code) {
   for (const v of Array.isArray(data.variation_list) ? data.variation_list.slice(0, 60) : []) {
     if (v && typeof v.size === "string") sizes.push({ label: v.size.slice(0, 20) });
   }
-  const out = {
+  return rdDropNulls({
     code: code,
-    name: typeof data.name === "string" ? data.name.slice(0, 200) : null,
+    name: rdStr(data.name, 200),
+    color: rdStr(attrs.color, 120),
     sale_price: rdNum(pricing.currentPrice),
     list_price: rdNum(pricing.standard_price),
-    gender: typeof attrs.gender === "string" ? attrs.gender.slice(0, 20) : null,
+    gender: rdStr(attrs.gender, 20),
     sizes: sizes,
-  };
-  for (const k of Object.keys(out)) if (out[k] === null) delete out[k];
-  return out;
+    colors: rdColors(data, code),
+  });
 }
 
 function rdFirst(doc, selectors, max) {

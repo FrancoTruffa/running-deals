@@ -191,13 +191,28 @@ def _one(
         source="manual_capture",
         mark_missing=result.my_size != MY_SIZE_NOT_VISIBLE,
     )
-    batch.n_snapshots += written.inserted
+    n_written = written.inserted
+    # Otros colores del modelo que la página ya mostraba: un listing por código, snapshot `*`.
+    # mark_missing=False: no dicen nada de los talles que ese color tenga de una captura propia.
+    for other in result.colors:
+        other_id = storage.upsert_listing(other.listing, row.received_at)
+        if other.listing.model_name is None:
+            report.unmapped.append(other.listing)
+        n_written += storage.insert_snapshots(
+            other_id,
+            run_id,
+            [replace(other.snapshot, raw_ref=raw_ref)],
+            row.received_at,
+            source="manual_capture",
+            mark_missing=False,
+        ).inserted
+    batch.n_snapshots += n_written
     storage.finish_capture(
         row.id,
         now,
         "processed",
         run_id=run_id,
-        n_snapshots=written.inserted,
+        n_snapshots=n_written,
         sale_price=result.sale_price,
         list_price=result.list_price,
         my_size=result.my_size,

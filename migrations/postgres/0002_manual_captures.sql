@@ -1,9 +1,13 @@
--- 0002: captura asistida de adidas (Fase 3).
+-- 0002: captura asistida de adidas (Fase 3) y color de cada listing.
 --
 -- El userscript inserta directo en manual_captures vía la Data API con la publishable key
 -- (rol `anon`). anon solo puede INSERT de 4 columnas; no puede leer, modificar ni borrar nada.
 -- El siguiente tick (rd_pipeline, dueño de la tabla) procesa las filas pendientes.
 -- Misma estructura en src/running_deals/storage/schema.sql (SQLite, sin permisos ni trigger).
+
+-- Nombre del color tal como lo publica la tienda. Cada color tiene su propio código de artículo
+-- (y su propio listing): el descuento muchas veces es solo en un color del mismo modelo.
+ALTER TABLE listings ADD COLUMN color_name text;
 
 CREATE TABLE manual_captures (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -77,17 +81,22 @@ WITH cur AS (  -- último snapshot de cada talle
     SELECT p.listing_id, p.list_price FROM price_snapshots p
     WHERE p.id = (SELECT max(p2.id) FROM price_snapshots p2
                   WHERE p2.listing_id = p.listing_id AND p2.size_raw = p.size_raw)
+), lst AS (  -- último snapshot del listing: la lista vigente de un color de adidas (igual en
+             -- todos sus talles). Un `*` que vino de la página de otro color puede quedar viejo.
+    SELECT p.listing_id, p.list_price FROM price_snapshots p
+    WHERE p.id = (SELECT max(p2.id) FROM price_snapshots p2 WHERE p2.listing_id = p.listing_id)
 ), seen AS (  -- última vez que se miró (los snapshots solo se insertan con cambios)
     SELECT listing_id, max(ts) AS ts FROM observations GROUP BY listing_id
 )
 SELECT l.style_code,
        max(o.ts) AS ts,
-       max(c.list_price) AS reference_price,
+       CASE s.key WHEN 'nike' THEN max(c.list_price) ELSE max(t.list_price) END AS reference_price,
        CASE s.key WHEN 'nike' THEN 'nike_official' ELSE 'manual_capture' END AS source,
        extract(day FROM now() - max(o.ts))::integer AS age_days
 FROM listings l
 JOIN stores s ON s.id = l.store_id
 JOIN cur c ON c.listing_id = l.id
+JOIN lst t ON t.listing_id = l.id
 JOIN seen o ON o.listing_id = l.id
 WHERE l.style_code IS NOT NULL AND s.key IN ('nike', 'adidas_manual')
 GROUP BY l.style_code, s.key;

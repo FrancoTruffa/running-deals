@@ -91,6 +91,22 @@ def _ref_id(item: dict[str, Any]) -> str | None:
     return None
 
 
+# Nike publica el nombre completo en "Color PDP"; Newsport, "Color"; el item trae el genérico.
+COLOR_FIELDS = ("Color PDP", "Color")
+
+
+def product_color(product: dict[str, Any]) -> str | None:
+    for field in COLOR_FIELDS:
+        values = product.get(field)
+        if isinstance(values, list) and values and str(values[0]).strip():
+            return str(values[0]).strip()
+    for item in product.get("items") or []:
+        values = item.get("color")
+        if isinstance(values, list) and values and str(values[0]).strip():
+            return str(values[0]).strip()
+    return None
+
+
 def parse_product(
     product: dict[str, Any],
     *,
@@ -112,6 +128,7 @@ def parse_product(
             brand=brand,
             url=str(product["link"]),
             genders=genders,
+            color_name=product_color(product),
         )
         mens = bool(set(genders) & MEN_GENDERS)  # sin dato de género -> no se asume hombre
         for item in product["items"]:

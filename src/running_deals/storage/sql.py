@@ -21,6 +21,7 @@ from typing import Any
 
 from running_deals.config import StoreConfig, TrackedModel
 from running_deals.domain import (
+    NO_SIZE_RAW,
     CollectorReport,
     Listing,
     ListingStatus,
@@ -275,8 +276,8 @@ class SqlStorage(ABC):
         with self._tx():
             row = self._one(
                 """INSERT INTO listings(store_id, model_id, url, store_product_id, style_code,
-                       title, brand, status, suggested_model, first_seen, last_seen)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?)
+                       title, brand, status, suggested_model, color_name, first_seen, last_seen)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
                    ON CONFLICT(store_id, store_product_id) DO UPDATE SET
                        url=excluded.url, title=excluded.title, brand=excluded.brand,
                        style_code=COALESCE(excluded.style_code, listings.style_code),
@@ -284,6 +285,7 @@ class SqlStorage(ABC):
                        status=CASE WHEN COALESCE(excluded.model_id, listings.model_id) IS NULL
                                    THEN 'unmapped' ELSE 'mapped' END,
                        suggested_model=COALESCE(excluded.suggested_model, listings.suggested_model),
+                       color_name=COALESCE(excluded.color_name, listings.color_name),
                        last_seen=excluded.last_seen
                    RETURNING id""",
                 (
@@ -296,6 +298,7 @@ class SqlStorage(ABC):
                     listing.brand,
                     listing.status.value,
                     listing.suggested_model,
+                    listing.color_name,
                     self._ts(ts),
                     self._ts(ts),
                 ),
@@ -342,7 +345,8 @@ class SqlStorage(ABC):
         Un talle que estaba con stock y ya no aparece (o el listing devolvió `[]` porque
         desapareció) se registra como `in_stock = false` con los últimos precios conocidos.
         `mark_missing=False` lo evita: una captura manual sin talles visibles no dice nada del
-        stock. `source` es 'collector' o 'manual_capture'.
+        stock. El `*` (precio sin talle) nunca se marca: no es un talle que desaparezca.
+        `source` es 'collector' o 'manual_capture'.
         """
         last = self._last_by_size(listing_id)
         seen = {s.size.size_raw for s in snaps}
@@ -374,7 +378,7 @@ class SqlStorage(ABC):
             )
         gone = 0
         for size_raw, prev in sorted(last.items()):
-            if not mark_missing or size_raw in seen or not prev.in_stock:
+            if not mark_missing or size_raw in seen or size_raw == NO_SIZE_RAW or not prev.in_stock:
                 continue
             gone += 1
             rows.append(
@@ -431,6 +435,7 @@ class SqlStorage(ABC):
                     model_name=r["model_name"],
                     status=ListingStatus(r["status"]),
                     suggested_model=r["suggested_model"],
+                    color_name=r["color_name"],
                 ),
             )
             for r in self._all(sql + " ORDER BY l.id", params)
@@ -657,7 +662,8 @@ class SqlStorage(ABC):
         store: str | None = None,
         limit: int = 200,
     ) -> list[HistoryRow]:
-        sql = """SELECT p.ts, s.key AS store, l.style_code, l.title, p.size_raw, p.size_system,
+        sql = """SELECT p.ts, s.key AS store, l.style_code, l.title, l.color_name,
+                        p.size_raw, p.size_system,
                         p.size_us, p.list_price, p.sale_price, p.in_stock, p.stock_qty
                  FROM price_snapshots p
                  JOIN listings l ON l.id = p.listing_id
@@ -680,6 +686,7 @@ class SqlStorage(ABC):
                 style_code=r["style_code"],
                 title=r["title"],
                 size_raw=r["size_raw"],
+                color_name=r["color_name"],
                 size_system=r["size_system"],
                 size_us=r["size_us"],
                 list_price=r["list_price"],
