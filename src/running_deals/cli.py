@@ -27,7 +27,7 @@ from running_deals.config import (
     load_tracked,
 )
 from running_deals.domain import DISPLAY_TZ, CollectorReport, ListingStatus
-from running_deals.env import load_dotenv
+from running_deals.env import in_github_actions, load_dotenv
 from running_deals.money import fmt_ars
 from running_deals.notify import telegram
 from running_deals.runner import COLLECTORS, Runner, RunResult
@@ -81,6 +81,13 @@ def migrate() -> None:
         console.print(f"[yellow]{describe_storage()}: SQLite no usa migraciones (init-db).[/]")
         st.init_schema()
         return
+    if not in_github_actions():
+        console.print(
+            "[red]migrate en Postgres solo corre en el tick de GitHub Actions (después del push a "
+            "main; `gh workflow run tick.yml` para no esperar). Las corridas locales nunca "
+            "migran.[/]"
+        )
+        raise typer.Exit(code=1)
     applied = st.migrate()
     st.sync_stores(load_stores().stores)
     st.sync_models(load_tracked().models)

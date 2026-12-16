@@ -69,6 +69,7 @@ def _open(kind: str, tracked: TrackedConfig, stores: StoresConfig) -> SqlStorage
         assert PG_URL
         _reset_pg(PG_URL)
         storage = PostgresStorage(PG_URL)
+        storage.migrate()  # en producción solo lo hace el tick de GitHub (`migrate`)
     storage.init_schema()
     storage.sync_stores(stores.stores)
     storage.sync_models(tracked.models)
@@ -480,6 +481,44 @@ def test_pg_schema_matches_sqlite(pg: SqlStorage) -> None:
         )
     }
     assert lite_cols == pg_cols
+
+
+def test_pg_init_schema_never_migrates(pg: SqlStorage) -> None:
+    """Fuera del tick de GitHub nadie migra: con una migración pendiente o desconocida, frena."""
+    from running_deals.storage.postgres import PendingMigrationsError, PostgresStorage
+
+    st = pg
+    assert isinstance(st, PostgresStorage)
+    st.init_schema()  # al día: no hace nada
+    st._execute("DELETE FROM schema_migrations WHERE version = '0004'")
+    with pytest.raises(PendingMigrationsError, match="pendientes \\(0004_fix_0002_drift.sql\\)"):
+        st.init_schema()
+    applied = st._one("SELECT count(*) AS n FROM schema_migrations WHERE version = '0004'")
+    assert applied is not None and applied["n"] == 0  # no la aplicó
+    st._execute("INSERT INTO schema_migrations(version, name) VALUES ('0004', 'x'), ('9999', 'y')")
+    with pytest.raises(PendingMigrationsError, match="no conoce \\(9999\\)"):
+        st.init_schema()
+
+
+def test_migrate_command_refuses_outside_github_actions(monkeypatch: pytest.MonkeyPatch) -> None:
+    from typer.testing import CliRunner
+
+    from running_deals import cli
+
+    class FakePg:
+        migrated = False
+
+        def migrate(self) -> list[str]:
+            self.migrated = True
+            return []
+
+    fake = FakePg()
+    monkeypatch.setattr(cli, "load_dotenv", lambda: None)
+    monkeypatch.setattr(cli, "_storage", lambda: fake)
+    monkeypatch.setattr("running_deals.storage.postgres.PostgresStorage", FakePg)
+    res = CliRunner().invoke(cli.app, ["migrate"])
+    assert res.exit_code == 1 and "solo corre en el tick de GitHub" in res.output
+    assert not fake.migrated
 
 
 @pytest.mark.skipif(not PG_ADMIN_URL, reason="sin RD_TEST_PG_ADMIN_URL")

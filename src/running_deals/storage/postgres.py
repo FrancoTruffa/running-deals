@@ -74,6 +74,10 @@ def migration_files(directory: Path = MIGRATIONS_DIR) -> list[tuple[str, Path]]:
     return found
 
 
+class PendingMigrationsError(RuntimeError):
+    """La base y el código no coinciden en migraciones; solo el tick de GitHub migra."""
+
+
 class PostgresStorage(SqlStorage):
     _LOCK_CLAUSE = " FOR UPDATE SKIP LOCKED"
 
@@ -162,5 +166,33 @@ class PostgresStorage(SqlStorage):
         with self.conn.transaction():
             self.conn.execute(_LOCKDOWN.format(allowed=sql.Literal(sorted(DATA_API_TABLES))))
 
+    def migration_state(self, directory: Path = MIGRATIONS_DIR) -> tuple[list[str], list[str]]:
+        """(pendientes, desconocidas): archivos sin aplicar y versiones de la base que este
+        código no tiene (checkout viejo)."""
+        exists = self.conn.execute("SELECT to_regclass('public.schema_migrations') AS t").fetchone()
+        done: set[str] = set()
+        if exists and exists["t"] is not None:
+            done = {
+                r["version"] for r in self.conn.execute("SELECT version FROM schema_migrations")
+            }
+        files = migration_files(directory)
+        pending = [p.name for v, p in files if v not in done]
+        unknown = sorted(done - {v for v, _ in files})
+        return pending, unknown
+
     def init_schema(self) -> None:
-        self.migrate()
+        """Las corridas que no son el tick de GitHub (LaunchAgent, map-code, add-model, run-once
+        local) **nunca migran**: solo verifican que la base esté al día y, si no, frenan."""
+        self.check_role()
+        pending, unknown = self.migration_state()
+        if pending:
+            raise PendingMigrationsError(
+                f"la base tiene migraciones pendientes ({', '.join(pending)}). Las aplica solo el "
+                "tick de GitHub después del push a main (`gh workflow run tick.yml` para no "
+                "esperar). Las corridas locales nunca migran."
+            )
+        if unknown:
+            raise PendingMigrationsError(
+                f"la base tiene migraciones que este código no conoce ({', '.join(unknown)}): "
+                "actualizá el checkout (git pull) antes de correr."
+            )
