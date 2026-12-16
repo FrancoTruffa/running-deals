@@ -13,7 +13,7 @@ from datetime import datetime
 
 from running_deals.capture.payload import CapturePayload, EmbeddedColor
 from running_deals.codes import normalize_code
-from running_deals.collectors.common import norm_text
+from running_deals.collectors.common import covering_model, excluded_variant, norm_text
 from running_deals.config import BrandTarget, TrackedConfig
 from running_deals.domain import (
     NO_SIZE_RAW,
@@ -35,6 +35,8 @@ SIZE_COMBINED_RE = re.compile(r"^(.+?)\s*\(\s*(AR|US|UK|EU)\s*([^)]+?)\s*\)$", r
 NO_SIZES = NO_SIZE_RAW  # comodín de size_raw: sin talles (size_raw es NOT NULL)
 # attribute_list.gender de adidas: M hombre, U unisex, W mujer, K/J/I chicos
 NOT_MENS = {"w", "mujer", "women", "f", "k", "j", "i", "kids", "ninos"}
+WOMENS = {"w", "mujer", "women", "f"}
+MENS_OR_UNISEX = {"m", "hombre", "men", "u", "unisex"}
 
 MY_SIZE_IN_STOCK = "con stock"
 MY_SIZE_OUT = "sin stock"
@@ -63,6 +65,8 @@ class CaptureResult:
     my_size: str
     issues: list[str] = field(default_factory=list)
     colors: list[ColorResult] = field(default_factory=list)
+    # género de la página propia: "women", "men" (hombre o unisex) o None si no lo dice
+    gender: str | None = None
 
 
 def url_code(url: str) -> str | None:
@@ -131,22 +135,23 @@ def _size_info(label: str, default: SizeSystem, target: BrandTarget | None, mens
     return info
 
 
-def _suggest(tracked: TrackedConfig, title: str) -> str | None:
-    t = norm_text(title)
-    for m in tracked.models:
-        if m.brand != "adidas":
-            continue
-        if any(norm_text(x) in t for x in m.exclude_terms):
-            continue
-        if any(all(w in t for w in norm_text(term).split()) for term in m.search_terms):
-            return m.name
-    return None
+def _suggest(tracked: TrackedConfig, title: str) -> tuple[str | None, str | None]:
+    """(modelo trackeado que cubre el título, o variante nueva excluida por `exclude_terms`)."""
+    model = covering_model(tracked, title, brand="adidas")
+    if model is not None:
+        return model.name, None
+    return None, excluded_variant(tracked, title, brand="adidas")
 
 
 def _listing(
-    tracked: TrackedConfig, code: str, url: str, title: str, color: str | None, suggest: str | None
+    tracked: TrackedConfig,
+    code: str,
+    url: str,
+    title: str,
+    color: str | None,
+    suggest: tuple[str | None, str | None],
 ) -> Listing:
-    """Clasificación solo por código: mapeado, o sin asignar con el modelo sugerido."""
+    """Clasificación solo por código: mapeado, o sin asignar con el modelo (o variante) sugerido."""
     model = tracked.model_by_code().get(code)
     if model is not None:
         return Listing(
@@ -169,8 +174,9 @@ def _listing(
         "adidas",
         None,
         ListingStatus.UNMAPPED,
-        suggest,
+        suggest[0],
         color_name=color,
+        suggested_new_model=suggest[1],
     )
 
 
@@ -180,7 +186,7 @@ def _other_colors(
     code: str,
     url: str,
     title: str,
-    suggest: str | None,
+    suggest: tuple[str | None, str | None],
     tracked: TrackedConfig,
     size_system: SizeSystem,
     ts: datetime,
@@ -342,11 +348,13 @@ def parse_capture(
         url=payload.url,
         title=title,
         # el modelo del color capturado: así `map-code` sugiere el correcto para los otros
-        suggest=listing.model_name or listing.suggested_model,
+        suggest=(listing.model_name or listing.suggested_model, listing.suggested_new_model),
         tracked=tracked,
         size_system=size_system,
         ts=ts,
         raw_ref=raw_ref,
         issues=issues,
     )
-    return CaptureResult(listing, snaps, sale, listed, my_size, issues, colors)
+    g = norm_text(emb.gender) if emb and emb.gender else ""
+    gender = "women" if g in WOMENS else "men" if g in MENS_OR_UNISEX else None
+    return CaptureResult(listing, snaps, sale, listed, my_size, issues, colors, gender)

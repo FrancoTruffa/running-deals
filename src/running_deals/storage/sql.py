@@ -37,6 +37,8 @@ from running_deals.storage.base import (
     RunRow,
     SnapshotWrite,
     StoredListing,
+    UnlinkedCode,
+    VariantRow,
 )
 
 Row = Mapping[str, Any]
@@ -148,6 +150,15 @@ class SqlStorage(ABC):
             for m in models:
                 for code in m.style_codes:
                     self._link_code(code, m.name)
+            # un código que salió de tracked.yaml (o pasó a otro modelo) no queda colgado del viejo
+            tracked = [c for m in models for c in m.style_codes]
+            marks = ",".join("?" * len(tracked)) or "NULL"
+            self._execute(
+                f"""UPDATE listings SET model_id=NULL, status='unmapped'
+                    WHERE model_id IS NOT NULL
+                      AND (style_code IS NULL OR style_code NOT IN ({marks}))""",
+                tracked,
+            )
 
     def sync_stores(self, stores: dict[str, StoreConfig]) -> None:
         with self._tx():
@@ -273,11 +284,13 @@ class SqlStorage(ABC):
     def upsert_listing(self, listing: Listing, ts: datetime) -> int:
         store_id = self._store_id(listing.store)
         model_id = self._model_id(listing.model_name)
+        unlinked = self._unlinked_reason(listing.style_code)
         with self._tx():
             row = self._one(
                 """INSERT INTO listings(store_id, model_id, url, store_product_id, style_code,
-                       title, brand, status, suggested_model, color_name, first_seen, last_seen)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+                       title, brand, status, suggested_model, suggested_new_model, color_name,
+                       first_seen, last_seen)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
                    ON CONFLICT(store_id, store_product_id) DO UPDATE SET
                        url=excluded.url, title=excluded.title, brand=excluded.brand,
                        style_code=COALESCE(excluded.style_code, listings.style_code),
@@ -285,6 +298,7 @@ class SqlStorage(ABC):
                        status=CASE WHEN COALESCE(excluded.model_id, listings.model_id) IS NULL
                                    THEN 'unmapped' ELSE 'mapped' END,
                        suggested_model=COALESCE(excluded.suggested_model, listings.suggested_model),
+                       suggested_new_model=excluded.suggested_new_model,
                        color_name=COALESCE(excluded.color_name, listings.color_name),
                        last_seen=excluded.last_seen
                    RETURNING id""",
@@ -298,12 +312,19 @@ class SqlStorage(ABC):
                     listing.brand,
                     listing.status.value,
                     listing.suggested_model,
+                    listing.suggested_new_model,
                     listing.color_name,
                     self._ts(ts),
                     self._ts(ts),
                 ),
             )
-        assert row is not None
+            assert row is not None
+            if unlinked is not None:  # código desvinculado: gana sobre tracked.yaml
+                self._execute(
+                    """UPDATE listings SET model_id=NULL, status='unmapped', unmapped_reason=?
+                       WHERE id=?""",
+                    (unlinked, row["id"]),
+                )
         return int(row["id"])
 
     def _last_by_size(self, listing_id: int) -> dict[str, _Last]:
@@ -436,6 +457,8 @@ class SqlStorage(ABC):
                     status=ListingStatus(r["status"]),
                     suggested_model=r["suggested_model"],
                     color_name=r["color_name"],
+                    suggested_new_model=r["suggested_new_model"],
+                    unmapped_reason=r["unmapped_reason"],
                 ),
             )
             for r in self._all(sql + " ORDER BY l.id", params)
@@ -460,13 +483,89 @@ class SqlStorage(ABC):
     # ---------- mapeo manual ----------
 
     def _link_code(self, code: str, model_name: str) -> int:
+        if self._unlinked_reason(code) is not None:
+            return 0
         model_id = self._model_id(model_name)
         cur = self._execute(
-            """UPDATE listings SET model_id=?, status='mapped'
+            """UPDATE listings SET model_id=?, status='mapped', unmapped_reason=NULL
                WHERE style_code=? AND (model_id IS NULL OR model_id != ?)""",
             (model_id, code, model_id),
         )
         return int(cur.rowcount)
+
+    # ---------- códigos desvinculados (red de seguridad por género) ----------
+
+    def _unlinked_reason(self, code: str | None) -> str | None:
+        if code is None:
+            return None
+        row = self._one("SELECT reason FROM unlinked_codes WHERE style_code = ?", (code,))
+        return None if row is None else str(row["reason"])
+
+    def unlink_code(self, code: str, model_name: str, reason: str, ts: datetime) -> bool:
+        """Desvincula el código de su modelo en todas las tiendas. True si es nuevo."""
+        with self._tx():
+            row = self._one(
+                """INSERT INTO unlinked_codes(style_code, model_name, reason, created_at)
+                   VALUES (?,?,?,?) ON CONFLICT(style_code) DO NOTHING RETURNING style_code""",
+                (code, model_name, reason, self._ts(ts)),
+            )
+            self._execute(
+                """UPDATE listings SET model_id=NULL, status='unmapped', unmapped_reason=?
+                   WHERE style_code=?""",
+                (reason, code),
+            )
+        return row is not None
+
+    def relink_code(self, code: str, model_name: str) -> bool:
+        """Deshace `unlink_code` (la página propia volvió a decir hombre/unisex)."""
+        with self._tx():
+            cur = self._execute("DELETE FROM unlinked_codes WHERE style_code = ?", (code,))
+            if not cur.rowcount:
+                return False
+            self._link_code(code, model_name)
+        return True
+
+    def unlinked_codes(self, since: datetime | None = None) -> list[UnlinkedCode]:
+        sql = "SELECT * FROM unlinked_codes"
+        params: tuple[str, ...] = ()
+        if since is not None:
+            sql += " WHERE created_at >= ?"
+            params = (self._ts(since),)
+        return [
+            UnlinkedCode(
+                r["style_code"],
+                r["model_name"],
+                r["reason"],
+                as_utc(r["created_at"]) or datetime.now(UTC),
+            )
+            for r in self._all(sql + " ORDER BY style_code", params)
+        ]
+
+    # ---------- variantes nuevas (excluidas por exclude_terms) ----------
+
+    def variant_listings(self) -> list[VariantRow]:
+        """Listings sin mapear con `suggested_new_model`, con la lista de su último snapshot."""
+        rows = self._all(
+            """SELECT l.suggested_new_model, l.style_code, l.title, l.color_name, l.first_seen,
+                      s.key AS store,
+                      (SELECT ps.list_price FROM price_snapshots ps WHERE ps.listing_id = l.id
+                       ORDER BY ps.ts DESC, ps.id DESC LIMIT 1) AS list_price
+               FROM listings l JOIN stores s ON s.id = l.store_id
+               WHERE l.status = 'unmapped' AND l.suggested_new_model IS NOT NULL
+               ORDER BY l.suggested_new_model, l.style_code"""
+        )
+        return [
+            VariantRow(
+                suggested_new_model=r["suggested_new_model"],
+                store=r["store"],
+                style_code=r["style_code"],
+                title=r["title"],
+                color_name=r["color_name"],
+                first_seen=as_utc(r["first_seen"]) or datetime.now(UTC),
+                list_price=None if r["list_price"] is None else int(r["list_price"]),
+            )
+            for r in rows
+        ]
 
     def map_code(self, code: str, model_name: str) -> int:
         """Vincula todos los listings con ese código al modelo. Devuelve cuántos cambió."""

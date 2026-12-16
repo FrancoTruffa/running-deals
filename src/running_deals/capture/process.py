@@ -6,7 +6,9 @@ Un run de `adidas_manual` por lote. Por fila:
 3. payload fuera de la whitelist -> `rejected`, payload borrado (podría traer algo no previsto);
 4. parseo (bloqueo, código, precio) -> `rejected` con el payload filtrado guardado para debug;
 5. misma URL y precio ya procesada en los 10 min anteriores -> `duplicate`;
-6. payload filtrado a bronze + listing + snapshots `manual_capture` -> `processed`.
+6. payload filtrado a bronze + listing + snapshots `manual_capture` -> `processed`. Red de
+   seguridad: si la página propia de un código de tracked.yaml dice "mujer", el código se
+   desvincula de su modelo en todas las tiendas (`unlinked_codes`; el heartbeat lo avisa).
 Una fila que falla no frena el lote.
 """
 
@@ -25,11 +27,12 @@ from running_deals.capture.parse import (
     MY_SIZE_NOT_VISIBLE,
     STORE,
     CaptureRejected,
+    CaptureResult,
     parse_capture,
 )
 from running_deals.capture.payload import CapturePayload, personal_data_reason
 from running_deals.config import StoresConfig, TrackedConfig
-from running_deals.domain import CollectorReport, RunStatus, SizeSystem
+from running_deals.domain import CollectorReport, Listing, ListingStatus, RunStatus, SizeSystem
 from running_deals.sizing import SizeNormalizer
 from running_deals.storage.base import CaptureRow, Storage
 from running_deals.storage.raw import RawStore
@@ -39,6 +42,7 @@ log = structlog.get_logger()
 DEDUP_WINDOW = timedelta(minutes=10)
 KEEP_FAILED_PAYLOADS = timedelta(days=30)
 SMOKE_TEST_VERSION = "smoke-test"
+UNLINK_WOMEN = "género mujer"
 
 
 @dataclass
@@ -180,9 +184,10 @@ def _one(
     body = json.dumps(payload.filtered(), ensure_ascii=False, sort_keys=True)
     raw_ref = raw.save(STORE, run_id, seq, f"capture_{row.id}_{row.style_code}", body, now)
     snaps = [replace(s, raw_ref=raw_ref) for s in result.snapshots]
-    listing_id = storage.upsert_listing(result.listing, row.received_at)
-    if result.listing.model_name is None:
-        report.unmapped.append(result.listing)
+    listing = _gender_safety_net(storage, tracked, result, report, now)
+    listing_id = storage.upsert_listing(listing, row.received_at)
+    if listing.model_name is None:
+        report.unmapped.append(listing)
     written = storage.insert_snapshots(
         listing_id,
         run_id,
@@ -219,3 +224,32 @@ def _one(
         raw_ref=raw_ref,
     )
     return "processed"
+
+
+def _gender_safety_net(
+    storage: Storage,
+    tracked: TrackedConfig,
+    result: CaptureResult,
+    report: CollectorReport,
+    now: datetime,
+) -> Listing:
+    """Un código de tracked.yaml cuya página propia dice "mujer" se desvincula de su modelo en
+    todas las tiendas (no participa en alertas; el heartbeat lo avisa). Si una captura posterior
+    dice hombre/unisex, se vuelve a vincular."""
+    listing = result.listing
+    code = listing.style_code
+    model = tracked.model_by_code().get(code) if code else None
+    if code is None or model is None:
+        return listing
+    if result.gender == "women":
+        if storage.unlink_code(code, model.name, UNLINK_WOMEN, now):
+            report.notes.append(f"{code} desvinculado de {model.name}: {UNLINK_WOMEN}")
+        return replace(
+            listing,
+            model_name=None,
+            status=ListingStatus.UNMAPPED,
+            unmapped_reason=UNLINK_WOMEN,
+        )
+    if result.gender == "men" and storage.relink_code(code, model.name):
+        report.notes.append(f"{code} vuelto a vincular a {model.name} (la página dice hombre)")
+    return listing

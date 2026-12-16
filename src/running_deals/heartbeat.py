@@ -1,19 +1,21 @@
 """Heartbeat diario por Telegram: si no llega, algo se cayó (cron, Actions, Supabase o la Mac).
 
 Resume las últimas 24 h por tienda (ok/partial/blocked/error), la última corrida ok, códigos sin
-mapear nuevos, snapshots nuevos y el tamaño de la base contra el límite del plan Free.
+mapear nuevos, códigos desvinculados por género, variantes nuevas detectadas, snapshots nuevos y el
+tamaño de la base contra el límite del plan Free.
 """
 
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from running_deals.config import ScheduleConfig, StoresConfig, TrackedConfig
 from running_deals.domain import DISPLAY_TZ
+from running_deals.money import fmt_ars
 from running_deals.notify.telegram import TelegramClient
-from running_deals.storage.base import Storage
+from running_deals.storage.base import Storage, VariantRow
 
 KV_KEY = "heartbeat_last_sent"
 WINDOW = timedelta(hours=24)
@@ -81,9 +83,19 @@ def build(
     new_snaps = storage.snapshots_since(since)
     lines.append("")
     lines.append(f"Snapshots nuevos (cambios): {new_snaps}")
+    unmapped = [
+        x for x in unmapped if not (x.listing.suggested_new_model or x.listing.unmapped_reason)
+    ]
     if unmapped:
         codes = ", ".join(sorted({x.listing.style_code or "sin código" for x in unmapped}))
         lines.append(f"Códigos nuevos sin mapear: {codes} (map-code)")
+    for u in storage.unlinked_codes(since):
+        warnings += 1
+        lines.append(
+            f"⚠️ {u.style_code} desvinculado de {u.model_name} ({u.reason}): no entra en "
+            "alertas; sacalo de tracked.yaml"
+        )
+    lines.extend(_variants(storage, since))
 
     hb = schedule.heartbeat
     size_mb = storage.db_size_bytes() / 1_000_000
@@ -97,6 +109,32 @@ def build(
     if warnings:
         lines.insert(1, f"⚠️ {warnings} advertencia{'s' if warnings > 1 else ''}")
     return Heartbeat("\n".join(lines), warnings)
+
+
+def _variants(storage: Storage, since: datetime) -> list[str]:
+    """Variantes excluidas por `exclude_terms` (Woven, ATR, SE…) con algún color nuevo en la
+    ventana, agrupadas por modelo sugerido. No se crean solas: se suman con `add-model`."""
+    groups: dict[str, list[VariantRow]] = defaultdict(list)
+    for v in storage.variant_listings():
+        groups[v.suggested_new_model].append(v)
+    fresh = {k: rows for k, rows in groups.items() if any(r.first_seen >= since for r in rows)}
+    if not fresh:
+        return []
+    out = ["", "Variantes nuevas detectadas (sumalas con add-model si te interesan):"]
+    for name, rows in sorted(fresh.items()):
+        codes = sorted({r.style_code for r in rows if r.style_code})
+        prices = sorted({r.list_price for r in rows if r.list_price})
+        if not prices:
+            price = "sin precio"
+        elif prices[0] == prices[-1]:
+            price = f"lista {fmt_ars(prices[0])}"
+        else:
+            price = f"lista {fmt_ars(prices[0])}–{fmt_ars(prices[-1])}"
+        stores = "/".join(sorted({r.store for r in rows}))
+        n = len(codes)
+        lines = f"• {name}: {n} color{'es' if n != 1 else ''} ({', '.join(codes)}) · {price}"
+        out.append(f"{lines} · {stores}")
+    return out
 
 
 def _captures(

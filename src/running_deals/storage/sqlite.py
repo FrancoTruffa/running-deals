@@ -13,7 +13,7 @@ from typing import Any
 
 from running_deals.storage.sql import SqlStorage
 
-SCHEMA_VERSION = 3  # v2: observations, kv y snapshots solo con cambios; v3: manual_captures
+SCHEMA_VERSION = 4  # v2: observations, kv, solo cambios; v3: manual_captures; v4: variantes
 
 
 def _iso(ts: datetime) -> str:
@@ -59,8 +59,9 @@ class SqliteStorage(SqlStorage):
         with self.conn:
             if version > 0:  # base existente: columnas agregadas a tablas que ya estaban
                 cols = {r[1] for r in self.conn.execute("PRAGMA table_info(listings)")}
-                if "color_name" not in cols:
-                    self.conn.execute("ALTER TABLE listings ADD COLUMN color_name TEXT")
+                for col in ("color_name", "suggested_new_model", "unmapped_reason"):
+                    if col not in cols:
+                        self.conn.execute(f"ALTER TABLE listings ADD COLUMN {col} TEXT")
             self.conn.executescript(sql)
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 

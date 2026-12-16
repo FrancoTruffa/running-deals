@@ -82,5 +82,7 @@ def test_old_sqlite_gets_color_column(tmp_path: Path) -> None:
     st = SqliteStorage(path)
     st.init_schema()
     cols = {r[1] for r in st.conn.execute("PRAGMA table_info(listings)")}
-    assert "color_name" in cols
+    assert {"color_name", "suggested_new_model", "unmapped_reason"} <= cols
+    assert st.conn.execute("SELECT count(*) FROM unlinked_codes").fetchone()[0] == 0
+    assert st.conn.execute("PRAGMA user_version").fetchone()[0] == 4
     st.close()

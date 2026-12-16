@@ -92,6 +92,27 @@ class CaptureRow:
 
 
 @dataclass(frozen=True)
+class UnlinkedCode:
+    style_code: str
+    model_name: str  # modelo de tracked.yaml del que se desvinculó
+    reason: str
+    created_at: datetime
+
+
+@dataclass(frozen=True)
+class VariantRow:
+    """Listing sin mapear de una variante excluida (ej. Evo SL Woven) y su último precio de lista"""
+
+    suggested_new_model: str
+    store: str
+    style_code: str | None
+    title: str
+    color_name: str | None
+    first_seen: datetime
+    list_price: int | None
+
+
+@dataclass(frozen=True)
 class CaptureStats:
     by_status: dict[str, int]  # capturas recibidas en la ventana, por estado
     oldest_pending: (
@@ -145,6 +166,14 @@ class Storage(Protocol):
     def runs_since(self, since: datetime) -> list[RunRow]: ...
     def last_ok_run(self, store: str) -> datetime | None: ...
     def unmapped_since(self, since: datetime) -> list[StoredListing]: ...
+
+    def unlink_code(self, code: str, model_name: str, reason: str, ts: datetime) -> bool: ...
+
+    def relink_code(self, code: str, model_name: str) -> bool: ...
+
+    def unlinked_codes(self, since: datetime | None = None) -> list[UnlinkedCode]: ...
+
+    def variant_listings(self) -> list[VariantRow]: ...
     def snapshots_since(self, since: datetime) -> int: ...
     def kv_get(self, key: str) -> str | None: ...
     def kv_set(self, key: str, value: str, ts: datetime) -> None: ...

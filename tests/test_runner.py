@@ -82,7 +82,7 @@ def test_run_once_end_to_end(
     by = {r.store: r for r in results}
     for store in ("nike", "newsport", "dexter", "moov", "stockcenter"):
         assert by[store].status is RunStatus.OK, (store, by[store].error)
-    assert by["nike"].n_listings == 8
+    assert by["nike"].n_listings == 9  # 8 mapeados + la variante Zoom Vomero 5 Premium
     assert by["nike"].n_snapshots > 50
 
     # Nike: solo búsquedas de modelos Nike (la tienda no vende adidas)
@@ -99,13 +99,28 @@ def test_run_once_end_to_end(
     unmapped = [
         x for x in storage.listings("newsport") if x.listing.status is ListingStatus.UNMAPPED
     ]
-    assert [x.listing.style_code for x in unmapped] == ["KJ0774"]
-    assert unmapped[0].listing.suggested_model == "adidas Adizero Evo SL"
+    plain = [x for x in unmapped if not x.listing.suggested_new_model]
+    assert [x.listing.style_code for x in plain] == ["KJ0774"]
+    assert plain[0].listing.suggested_model == "adidas Adizero Evo SL"
     n = storage.conn.execute(
-        "SELECT count(*) FROM price_snapshots WHERE listing_id = ?", (unmapped[0].id,)
+        "SELECT count(*) FROM price_snapshots WHERE listing_id = ?", (plain[0].id,)
     ).fetchone()[0]
     assert n > 0
-    assert [x.style_code for x in by["newsport"].report.unmapped] == ["KJ0774"]
+    # variantes excluidas por exclude_terms: guardadas con el modelo nuevo sugerido
+    variants = {
+        x.listing.style_code: x.listing.suggested_new_model
+        for x in unmapped
+        if x.listing.suggested_new_model
+    }
+    assert variants == {
+        "DB0129-001": "Nike Alphafly 3 Next Nature",
+        "KI4763": "adidas Adizero Evo SL EXO",
+    }
+    assert sorted(x.style_code or "" for x in by["newsport"].report.unmapped) == [
+        "DB0129-001",
+        "KI4763",
+        "KJ0774",
+    ]
 
     # bronze: payloads crudos y raw_ref en los snapshots
     ref = storage.conn.execute("SELECT raw_ref FROM price_snapshots LIMIT 1").fetchone()[0]
@@ -143,10 +158,15 @@ def test_nike_listing_count_detail(
             "HF6412-601",
             "HF6412-001",  # vaporfly 4 (HF6412-503 es de mujer)
             "HQ2050-002",
-            "IR2168-003",  # vomero premium (IH1344-300 es Zoom Vomero 5 Premium)
+            "IR2168-003",  # vomero premium
+            "IH1344-300",  # Zoom Vomero 5 Premium: variante excluida, sin mapear
         ]
     )
-    assert all(x.listing.status is ListingStatus.MAPPED for x in storage.listings("nike"))
+    by = {x.listing.style_code: x.listing for x in storage.listings("nike")}
+    variant = by.pop("IH1344-300")
+    assert variant.status is ListingStatus.UNMAPPED
+    assert variant.suggested_new_model == "Nike Vomero Premium 5"
+    assert all(x.status is ListingStatus.MAPPED for x in by.values())
 
 
 def test_snapshots_are_append_only(
@@ -544,7 +564,7 @@ def test_map_code_appends_before_blank_separator(tracked_copy: Path) -> None:
     i = next(n for n, line in enumerate(lines) if line.strip().startswith("- JR4729"))
     assert lines[i - 1].strip().startswith("- ")  # sin hueco antes
     assert lines[i + 1] == ""  # el separador pasa después
-    assert "Evo SL 2" in lines[i + 2]
+    assert "Evo SL Woven" in lines[i + 2]
 
 
 # ---------------- runs_in: qué corre dónde ----------------

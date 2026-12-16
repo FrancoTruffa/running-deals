@@ -16,7 +16,7 @@ from running_deals.collectors.vtex import (
     promo_tags,
     seller_conflict,
 )
-from running_deals.config import StoresConfig, TrackedConfig
+from running_deals.config import StoresConfig, TrackedConfig, TrackedModel
 from running_deals.domain import ListingStatus, SizeSystem
 from running_deals.sizing import SizeNormalizer
 from tests.conftest import TS, fixture_json
@@ -263,26 +263,10 @@ def test_classify_unmapped_with_suggestion(
         (
             "newsport",
             "catalog_search_ft_evo_sl.json.gz",
-            "KI4763",
-            "adidas Adizero Evo SL",
-            "evo sl",
-            "exo",
-        ),
-        (
-            "newsport",
-            "catalog_search_ft_evo_sl.json.gz",
             "KI4794",
             "adidas Adizero Evo SL",
             "evo sl",
             "hombre",
-        ),
-        (
-            "nike",
-            "catalog_search_ft_vomero_premium.json.gz",
-            "IH1344-300",
-            "Nike Vomero Premium",
-            "vomero premium",
-            "vomero 5",
         ),
         (
             "nike",
@@ -310,6 +294,77 @@ def test_classify_skips_other_variants_and_womens(
     )
     assert listing is None
     assert why is not None and reason in why
+
+
+@pytest.mark.parametrize(
+    ("store", "fixture", "code", "model", "term", "variant"),
+    [
+        (
+            "newsport",
+            "catalog_search_ft_evo_sl.json.gz",
+            "KI4763",
+            "adidas Adizero Evo SL",
+            "evo sl",
+            "adidas Adizero Evo SL EXO",
+        ),
+        (
+            "nike",
+            "catalog_search_ft_vomero_premium.json.gz",
+            "IH1344-300",
+            "Nike Vomero Premium",
+            "vomero premium",
+            "Nike Vomero Premium 5",
+        ),
+    ],
+)
+def test_classify_excluded_variant_is_kept_unmapped(
+    store: str,
+    fixture: str,
+    code: str,
+    model: str,
+    term: str,
+    variant: str,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    """Una variante excluida por exclude_terms no se descarta en silencio: queda sin mapear con
+    el modelo nuevo sugerido (no se crea sola)."""
+    listing, why = _classify(
+        store, _product(store, fixture, code), model, term, tracked, stores, sizes
+    )
+    assert why is None and listing is not None
+    assert listing.status is ListingStatus.UNMAPPED
+    assert (listing.model_name, listing.suggested_model) == (None, None)
+    assert listing.suggested_new_model == variant
+
+
+def test_classify_excluded_but_covered_by_other_tracked_model(
+    tracked: TrackedConfig, stores: StoresConfig, sizes: SizeNormalizer
+) -> None:
+    """Excluido del Evo SL por "woven"/"tejidas", pero el Evo SL Woven está trackeado: sugerencia
+    a ese modelo (sin variante nueva)."""
+    for title in ("Zapatillas Adizero Evo SL Woven Hombre", "Zapatillas Adizero EVO SL Tejidas"):
+        prod = copy.deepcopy(_product("newsport", "catalog_search_ft_evo_sl.json.gz", "KJ0774"))
+        prod["productName"] = title
+        listing, why = _classify(
+            "newsport", prod, "adidas Adizero Evo SL", "evo sl", tracked, stores, sizes
+        )
+        assert why is None and listing is not None
+        assert listing.suggested_model == "adidas Adizero Evo SL Woven"
+        assert listing.suggested_new_model is None
+
+
+def test_variant_name() -> None:
+    from running_deals.collectors.common import variant_name
+
+    m = TrackedModel(name="adidas Adizero Evo SL", brand="adidas", search_terms=["evo sl"])
+    assert variant_name(m, "woven") == "adidas Adizero Evo SL Woven"
+    assert variant_name(m, "tejidas") == "adidas Adizero Evo SL Woven"
+    assert variant_name(m, "atr") == "adidas Adizero Evo SL ATR"
+    assert variant_name(m, "evo sl 2") == "adidas Adizero Evo SL 2"
+    n = TrackedModel(name="Nike Alphafly 3", brand="nike", search_terms=["alphafly"])
+    assert variant_name(n, "next nature") == "Nike Alphafly 3 Next Nature"
 
 
 def test_classify_title_must_contain_term(

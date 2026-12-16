@@ -39,7 +39,7 @@ from running_deals.storage.factory import open_storage
 from running_deals.storage.raw import RawStore
 from running_deals.storage.sql import SqlStorage
 from running_deals.tick import CapturesHook, HeartbeatHook, TickResult, run_tick
-from running_deals.tracked_edit import add_style_code
+from running_deals.tracked_edit import add_model, add_style_code, infer_brand
 
 app = typer.Typer(
     help="Detector de ofertas reales de zapatillas de running (AR).", no_args_is_help=True
@@ -140,13 +140,13 @@ def _print_report(report: CollectorReport, *, verbose: bool) -> None:
         for col in ("tienda", "código", "título", "sugerencia", "url"):
             t.add_column(col)
         for x in report.unmapped:
-            t.add_row(
-                x.store,
-                x.style_code or "[red]sin código[/]",
-                x.title,
-                x.suggested_model or "",
-                x.url,
-            )
+            if x.suggested_new_model:
+                hint = f"[cyan]variante nueva: {x.suggested_new_model}[/] (add-model)"
+            elif x.unmapped_reason:
+                hint = f"[red]desvinculado: {x.unmapped_reason}[/]"
+            else:
+                hint = x.suggested_model or ""
+            t.add_row(x.store, x.style_code or "[red]sin código[/]", x.title, hint, x.url)
         console.print(t)
     if report.seller_conflicts:
         console.print("[yellow]Sellers con stock y precios distintos:[/]")
@@ -628,6 +628,55 @@ def map_code(
     still = [x for x in st.listings() if x.listing.status is ListingStatus.UNMAPPED]
     if still:
         console.print(f"[dim]Quedan {len(still)} listings sin mapear.[/]")
+
+
+def _split(value: str | None) -> list[str]:
+    return [x.strip() for x in (value or "").split(",") if x.strip()]
+
+
+@app.command("add-model")
+def add_model_cmd(
+    name: Annotated[
+        str, typer.Argument(help='Nombre del modelo, ej "adidas Adizero Evo SL Woven"')
+    ],
+    codes: Annotated[
+        str, typer.Option("--codes", help="Códigos separados por coma: JR4728,JR2024")
+    ],
+    search_terms: Annotated[
+        str, typer.Option("--search-terms", help='Términos separados por coma: "evo sl woven, ..."')
+    ],
+    exclude_terms: Annotated[
+        str | None, typer.Option("--exclude-terms", help="Términos a excluir, separados por coma")
+    ] = None,
+    brand: Annotated[
+        str | None, typer.Option("--brand", help="adidas o nike (si no, sale del nombre)")
+    ] = None,
+) -> None:
+    """Crea un modelo en tracked.yaml (conservando comentarios) y vincula los listings existentes.
+
+    Para las variantes que lista el heartbeat ("Variantes nuevas detectadas"): nunca se crean solas.
+    """
+    path = CONFIG_DIR / "tracked.yaml"
+    code_list = _split(codes)
+    try:
+        b = brand or infer_brand(name, code_list)
+        canonical = add_model(
+            path,
+            name,
+            brand=b,
+            codes=code_list,
+            search_terms=_split(search_terms),
+            exclude_terms=_split(exclude_terms),
+        )
+    except (KeyError, ValueError) as e:
+        console.print(f"[red]{e}[/]")
+        raise typer.Exit(code=1) from e
+    tracked = load_tracked()  # valida el yaml que se acaba de escribir
+    st = _storage()
+    st.init_schema()
+    st.sync_models(tracked.models)  # vincula los listings que ya tienen esos códigos
+    linked = [x for x in st.listings() if x.listing.style_code in canonical]
+    console.print(f"{name} ({b}): {', '.join(canonical)}. Listings vinculados: {len(linked)}.")
 
 
 if __name__ == "__main__":

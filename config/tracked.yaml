@@ -3,6 +3,7 @@
 # El match es SIEMPRE por código de artículo, nunca por nombre.
 # Formato canónico: Nike "FD8311-300", adidas "JP6623".
 # Para sumar un código nuevo: `running-deals map-code <CODE> --model "<nombre>"`.
+# Para sumar un modelo (ej. una variante del heartbeat): `running-deals add-model "<nombre>" --codes X,Y --search-terms "..."`.
 
 user:
   reference_fit:
@@ -73,7 +74,8 @@ models:
   - name: "adidas Adizero Evo SL"
     brand: adidas
     search_terms: ["evo sl"]     # trae también SL 2 y ATR: se asignan por código
-    exclude_terms: ["evo sl 2", "atr", "exo", "wove", "zip"]
+    # woven/tejidas: otro upper y otro precio de lista (modelo aparte, "Evo SL Woven")
+    exclude_terms: ["evo sl 2", "atr", "exo", "woven", "tejidas", "zip"]
     style_codes:
       - KI4828   # newsport
       - KI9874   # newsport
@@ -81,9 +83,27 @@ models:
       - KI4803   # newsport
       - KI3381   # newsport
       - KI9873   # dexter
-      - JR4728   # dexter/stockcenter, "Adizero EVO SL Hombre" (map-code 2026-12-15)
       - KJ8336   # dexter/stockcenter, "Adizero EVO SL Hombre" (map-code 2026-12-15)
       - JR1912   # adidas.com.ar "Zapatillas Adizero EVO SL", gender M (captura 2026-12-16)
+      # Otros colores de la página de JR1912 (product_link_list, sin género: si la captura de su
+      # página propia dice mujer, se desvinculan solos y lo avisa el heartbeat). 2026-12-16.
+      - JQ4444   # Tactile Green / Vapour Green / Magic Grey Met
+      - JQ4527   # Cloud White / Clear Blue / Matte Gold
+      - JR2023   # Solar Blue / Silver Metallic / Lucid Red
+      - KH9494   # Silver Metallic / Lucid Red / Iron Metallic
+      - KI1491   # Clear Sky / Carbon / Silver Metallic
+      - KI1492   # Off White / Light Blue / Bright Red
+      - KI4256   # Halo Green / Matte Silver / Semi Frozen Lemon
+      - KI4257   # Core Black / Lucid Ray Blue / Utility Black
+      - KI4263   # Grey One / Grey One / Khaki Six
+      - KI6903   # Aurora Black / Shock Pink / Lucid Tangerine
+
+  - name: "adidas Adizero Evo SL Woven"
+    brand: adidas
+    search_terms: ["evo sl woven", "evo sl tejidas"]
+    style_codes:
+      - JR4728   # adidas.com.ar "Adizero EVO SL Tejidas"; dexter/stockcenter lo titulan "EVO SL Hombre"
+      - JR2024   # adidas.com.ar "Zapatillas Adizero EVO SL Woven" (Green / Aurora Plum / Powder Plum)
 
   - name: "adidas Adizero Evo SL 2"
     brand: adidas

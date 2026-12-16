@@ -30,11 +30,22 @@ CREATE TABLE IF NOT EXISTS listings (
     status TEXT NOT NULL CHECK (status IN ('mapped', 'unmapped')),
     suggested_model TEXT,
     color_name TEXT,                     -- color publicado por la tienda (cada color = un código)
+    suggested_new_model TEXT,            -- variante excluida de un modelo (no existe en tracked)
+    unmapped_reason TEXT,                -- ej. 'género mujer' (código desvinculado)
     first_seen TEXT NOT NULL,
     last_seen TEXT NOT NULL,
     UNIQUE (store_id, store_product_id)
 );
 CREATE INDEX IF NOT EXISTS ix_listings_code ON listings(style_code);
+
+-- Códigos de tracked.yaml que no se vinculan a su modelo (red de seguridad: la página propia de
+-- adidas dice que es de mujer). Vale para todas las tiendas hasta que se borre la fila.
+CREATE TABLE IF NOT EXISTS unlinked_codes (
+    style_code TEXT PRIMARY KEY,
+    model_name TEXT NOT NULL,            -- modelo de tracked.yaml del que se desvinculó
+    reason TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY,

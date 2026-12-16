@@ -63,6 +63,10 @@ class Listing:
     status: ListingStatus
     suggested_model: str | None = None  # para unmapped: modelo cuya búsqueda lo trajo
     color_name: str | None = None  # color publicado por la tienda (cada color tiene su código)
+    # Variante de un modelo trackeado que quedó afuera por `exclude_terms` (ej. "... Evo SL Woven"):
+    # no se crea el modelo solo; se lista en el heartbeat y se suma con `add-model`.
+    suggested_new_model: str | None = None
+    unmapped_reason: str | None = None  # por qué un código de tracked.yaml no está vinculado
 
 
 @dataclass(frozen=True)
