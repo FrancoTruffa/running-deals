@@ -19,3 +19,7 @@ heartbeat:
   at: "21:00"                   # resumen diario por Telegram
   db_limit_mb: 500              # plan Free de Supabase
   db_warn_pct: 80
+
+# Disparador del tick: pg_cron de Supabase → workflow_dispatch (ops/supabase/tick_trigger.sql).
+ops:
+  github_token_expires: null    # fecha de vencimiento del token fine-grained (ej. 2027-12-16)

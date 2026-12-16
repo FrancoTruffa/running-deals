@@ -136,6 +136,9 @@ class FakeSupabase:
         key = f"{req.method} {path}"
         if key in self.leaky:
             return httpx.Response(200 if req.method == "GET" else 204, json=[])
+        profile = req.headers.get("accept-profile") or req.headers.get("content-profile")
+        if profile and profile != "public":  # vault, cron y net no están expuestos
+            return httpx.Response(406, json={"code": "PGRST106"})
         if req.method == "POST" and path == "manual_captures":
             body = json.loads(req.content)
             if "status" in body:
@@ -157,6 +160,23 @@ def test_data_api_check_all_ok() -> None:
         assert r.headers["apikey"] == KEY and "authorization" not in r.headers
         assert "id=eq.-1" in str(r.url) or r.method in ("GET", "POST")  # nunca toca filas reales
     assert all(KEY not in repr(c) for c in checks)
+
+
+def test_data_api_check_probes_tick_trigger_schemas() -> None:
+    """El token de GitHub del disparador vive en Vault: anon no llega a vault, cron ni net."""
+    fake = FakeSupabase()
+    with httpx.Client(transport=httpx.MockTransport(fake)) as client:
+        checks = {c.name: c for c in data_api.run_checks(client, URL, KEY)}
+    for name in ("SELECT vault.decrypted_secrets", "SELECT cron.job", "RPC net.http_post"):
+        assert checks[name].ok and checks[name].status == 406
+    profiles = {
+        r.headers.get("accept-profile") or r.headers.get("content-profile") for r in fake.requests
+    }
+    assert {"vault", "cron", "net"} <= profiles
+    fake = FakeSupabase(leaky={"GET decrypted_secrets"})
+    with httpx.Client(transport=httpx.MockTransport(fake)) as client:
+        (bad,) = [c for c in data_api.run_checks(client, URL, KEY) if not c.ok]
+    assert bad.name == "SELECT vault.decrypted_secrets"
 
 
 def test_data_api_check_detects_leak() -> None:

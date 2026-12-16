@@ -1,7 +1,8 @@
 """Un tick del scheduler: procesa las capturas manuales pendientes, corre las tiendas vencidas y,
 si toca, manda el heartbeat.
 
-Lo dispara GitHub Actions cada 15 min (`tick --where cloud`). También sirve a mano en la Mac.
+Lo dispara pg_cron de Supabase cada 15 min vía workflow_dispatch (ops/supabase/tick_trigger.sql),
+con el cron de GitHub de respaldo (`tick --where cloud`). También sirve a mano en la Mac.
 Devuelve un `TickResult` que el workflow guarda como status/last_run.json (sin datos sensibles).
 """
 
@@ -19,6 +20,7 @@ from running_deals.config import Where
 from running_deals.runner import Runner, RunResult
 from running_deals.scheduler import Due, Schedule
 from running_deals.storage.base import Storage
+from running_deals.ticks import record_tick
 
 log = structlog.get_logger()
 
@@ -90,6 +92,8 @@ async def run_tick(
 ) -> TickResult:
     event = schedule.event_at(now)
     result = TickResult(started_at=now, where=where, event=event.name if event else None)
+    if where == "cloud":
+        record_tick(storage, now)  # el heartbeat avisa si hay huecos (disparador caído)
     # Capturas manuales: solo la nube las procesa (cada tick; consulta barata si no hay nada).
     if captures is not None and where == "cloud":
         try:

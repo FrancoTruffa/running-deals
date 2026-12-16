@@ -21,7 +21,7 @@ from running_deals.capture.process import SMOKE_TEST_VERSION
 
 PROJECT_URL_RE = re.compile(r"^https://[a-z0-9]{20}\.supabase\.co$")
 SMOKE_URL = "https://www.adidas.com.ar/data-api-check/JP6623.html"
-DENIED = frozenset({401, 403, 404})
+DENIED = frozenset({401, 403, 404, 406})  # 406: schema no expuesto (PGRST106)
 
 
 class DataApiConfigError(ValueError):
@@ -112,7 +112,18 @@ CHECKS: list[tuple[str, str, str, Mapping[str, Any] | None, str]] = [
         {},
         "denegado",
     ),
+    # schemas del disparador del tick (ops/supabase/tick_trigger.sql): nunca expuestos
+    ("SELECT vault.decrypted_secrets", "GET", "decrypted_secrets?select=name", None, "denegado"),
+    ("SELECT cron.job", "GET", "job?select=jobname&limit=1", None, "denegado"),
+    ("RPC net.http_post", "POST", "rpc/http_post", {"url": "https://example.invalid"}, "denegado"),
 ]
+
+# PostgREST elige el schema con Accept-Profile (GET) o Content-Profile (POST).
+SCHEMA_HEADERS: dict[str, dict[str, str]] = {
+    "SELECT vault.decrypted_secrets": {"Accept-Profile": "vault"},
+    "SELECT cron.job": {"Accept-Profile": "cron"},
+    "RPC net.http_post": {"Content-Profile": "net"},
+}
 
 
 def run_checks(client: httpx.Client, url: str, key: str) -> list[Check]:
@@ -123,7 +134,12 @@ def run_checks(client: httpx.Client, url: str, key: str) -> list[Check]:
     }
     results = []
     for name, method, path, body, expect in CHECKS:
-        resp = client.request(method, f"{url}/rest/v1/{path}", headers=headers, json=body)
+        resp = client.request(
+            method,
+            f"{url}/rest/v1/{path}",
+            headers={**headers, **SCHEMA_HEADERS.get(name, {})},
+            json=body,
+        )
         code: str | None = None
         try:
             data = resp.json() if resp.content else None

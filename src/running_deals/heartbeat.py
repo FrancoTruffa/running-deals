@@ -16,10 +16,13 @@ from running_deals.domain import DISPLAY_TZ
 from running_deals.money import fmt_ars
 from running_deals.notify.telegram import TelegramClient
 from running_deals.storage.base import Storage, VariantRow
+from running_deals.ticks import cloud_ticks
 
 KV_KEY = "heartbeat_last_sent"
 WINDOW = timedelta(hours=24)
 LOCAL_STALE = timedelta(hours=24)  # una tienda solo local sin correr en 24 h: ¿Mac apagada?
+TICK_GAP = timedelta(minutes=45)  # sin ticks de la nube: el disparador (pg_cron) dejó de andar
+TOKEN_WARN_DAYS = 14  # aviso antes de que venza el token de GitHub del disparador
 PENDING_STALE = timedelta(hours=1)  # capturas sin procesar hace más de 1 h: ¿cron parado?
 CAPTURE_STATUSES = ("processed", "duplicate", "rejected", "error")
 STATUSES = ("ok", "partial", "blocked", "error")
@@ -97,6 +100,8 @@ def build(
         )
     lines.extend(_variants(storage, since))
 
+    warnings += _trigger(storage, schedule, now, since, lines)
+
     hb = schedule.heartbeat
     size_mb = storage.db_size_bytes() / 1_000_000
     pct = 100 * size_mb / hb.db_limit_mb
@@ -109,6 +114,41 @@ def build(
     if warnings:
         lines.insert(1, f"⚠️ {warnings} advertencia{'s' if warnings > 1 else ''}")
     return Heartbeat("\n".join(lines), warnings)
+
+
+def _trigger(
+    storage: Storage, schedule: ScheduleConfig, now: datetime, since: datetime, lines: list[str]
+) -> int:
+    """Ticks de la nube en 24 h, el hueco más largo y el vencimiento del token del disparador."""
+    warnings = 0
+    expires = schedule.ops.github_token_expires
+    exp_text = expires.strftime("%d/%m/%Y") if expires else "? (ops.github_token_expires)"
+    ticks = [t for t in cloud_ticks(storage) if t >= since]
+    if ticks:
+        gaps = [b - a for a, b in zip(ticks, ticks[1:], strict=False)] + [now - ticks[-1]]
+        worst = max(gaps)
+        line = f"Ticks nube (24 h): {len(ticks)} · mayor hueco {_minutes(worst)}"
+        if worst > TICK_GAP:
+            warnings += 1
+            line += (
+                " ⚠️ revisar pg_cron (cron.job_run_details / net._http_response) o si venció "
+                f"el token de GitHub (vence el {exp_text})"
+            )
+        lines.append(line)
+    if expires is not None:
+        days = (expires - now.astimezone(DISPLAY_TZ).date()).days
+        if days < 0:
+            warnings += 1
+            lines.append(f"⚠️ Token de GitHub del disparador vencido el {exp_text}")
+        elif days <= TOKEN_WARN_DAYS:
+            warnings += 1
+            lines.append(f"⚠️ Token de GitHub del disparador vence en {days} d ({exp_text})")
+    return warnings
+
+
+def _minutes(d: timedelta) -> str:
+    m = round(d.total_seconds() / 60)
+    return f"{m} min" if m < 90 else f"{m / 60:.1f} h"
 
 
 def _variants(storage: Storage, since: datetime) -> list[str]:

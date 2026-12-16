@@ -246,6 +246,12 @@ class HeartbeatConfig(_Strict):
     db_warn_pct: int = Field(default=80, gt=0, le=100)
 
 
+class OpsConfig(_Strict):
+    # Vencimiento del token fine-grained de GitHub que usa el disparador del tick (pg_cron →
+    # workflow_dispatch, ops/supabase/tick_trigger.sql). El heartbeat avisa 14 días antes.
+    github_token_expires: date | None = None
+
+
 class ScheduleConfig(_Strict):
     timezone: str = "America/Argentina/Cordoba"
     normal_interval_hours: float = Field(default=3, gt=0)
@@ -254,6 +260,7 @@ class ScheduleConfig(_Strict):
     due_tolerance_minutes: float = Field(default=10, ge=0)
     events: list[EventWindow] = Field(default_factory=list)
     heartbeat: HeartbeatConfig = Field(default_factory=HeartbeatConfig)
+    ops: OpsConfig = Field(default_factory=OpsConfig)
 
 
 def load_schedule(path: Path | None = None) -> ScheduleConfig:
