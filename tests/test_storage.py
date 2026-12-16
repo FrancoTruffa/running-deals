@@ -401,6 +401,30 @@ def test_kv(st: SqlStorage) -> None:
 # ---------------- solo Postgres ----------------
 
 
+def test_pg_0004_repairs_partial_0002(pg: SqlStorage) -> None:
+    """Supabase quedó con una 0002 intermedia (sin color_name ni la lista por listing en
+    reference_prices): la 0004 lo completa."""
+    from running_deals.storage.postgres import PostgresStorage
+
+    st = pg
+    assert isinstance(st, PostgresStorage)
+    with st._tx():
+        st._execute("DROP VIEW reference_prices")
+        st._execute("ALTER TABLE listings DROP COLUMN color_name")
+        st._execute("DELETE FROM schema_migrations WHERE version = '0004'")
+    assert st.migrate() == ["0004_fix_0002_drift.sql"]
+    cols = {
+        r["column_name"]
+        for r in st._all(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'listings'"
+        )
+    }
+    assert "color_name" in cols
+    view = st._one("SELECT pg_get_viewdef('reference_prices'::regclass) AS d")
+    assert view is not None and "lst" in view["d"]
+    assert st.migrate() == []
+
+
 def test_pg_migrate_is_idempotent_and_locks_down(pg: SqlStorage) -> None:
     st = pg
     from running_deals.storage.postgres import PostgresStorage, migration_files
