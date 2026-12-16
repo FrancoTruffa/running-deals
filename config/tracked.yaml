@@ -60,6 +60,7 @@ models:
       - KJ7036   # newsport
       - KH7343   # newsport, dexter
       - KI4780   # dexter
+      - JR7088   # agregado con map-code el 2026-12-16
 
   - name: "adidas Adizero Adios Pro 5"
     brand: adidas
