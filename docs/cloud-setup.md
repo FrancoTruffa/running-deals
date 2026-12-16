@@ -47,12 +47,8 @@ Los secretos viven solo en `.env` (tu Mac, nunca se commitea) y en GitHub Secret
    ```
    - Usá el **Session pooler (5432)**: GitHub Actions es solo IPv4, y la conexión directa del plan Free es IPv6.
    - No uses el *Transaction pooler* (6543).
-5. Guardala en `.env` (copiá `.env.example` si no lo tenés) y migrá desde la Mac:
-   ```bash
-   cp -n .env.example .env   # y completá SUPABASE_DB_URL
-   uv run running-deals migrate
-   ```
-   Tiene que decir `migraciones aplicadas: 0001_init.sql`. Si dice que estás conectado como `postgres`, el usuario del URI está mal.
+5. Guardala en `.env` (copiá `.env.example` si no lo tenés): `cp -n .env.example .env` y completá `SUPABASE_DB_URL`.
+   **Las migraciones las aplica solo el tick de GitHub** (paso `Migraciones` de `tick.yml`, después de cada push a `main`). Desde la Mac, `migrate` se niega, y cualquier otra corrida local (LaunchAgent, `map-code`, `add-model`, `run-once`) frena con un error si la base tiene migraciones pendientes o que el código no conoce. La primera migración sale del primer tick manual (paso 6). Si el tick dice que estás conectado como `postgres`, el usuario del URI está mal.
 6. **Verificá:**
    - *Table Editor*: aparecen las tablas, todas con RLS activado y sin políticas.
    - *Database → Roles*: `rd_pipeline` no es superusuario.
@@ -105,16 +101,20 @@ Para pausarlo, cambiá la variable a `false`.
 
 ## 7. Nike en tu Mac (LaunchAgent)
 
-Con `SUPABASE_DB_URL` en `.env`:
+Con `SUPABASE_DB_URL` en `.env` y `gh` logueado:
 ```bash
-scripts/install_launchagent.sh install     # instala y arranca
-scripts/install_launchagent.sh status      # estado y últimas líneas del log
-scripts/install_launchagent.sh uninstall   # lo saca
+scripts/install_launchagent.sh install     # instala (o actualiza) y arranca
+scripts/install_launchagent.sh status      # estado, commit de producción y últimas líneas del log
+scripts/install_launchagent.sh uninstall   # lo saca (deja ~/.running-deals)
 ```
+- **Nunca corre tu checkout de trabajo.** Corre desde `~/.running-deals/prod`, un clon aparte por HTTPS (el repo es público: sin credenciales). Antes de cada corrida, `~/.running-deals/bin/run-nike.sh` hace `git fetch` + `git reset --hard origin/main` y corre **solo si el CI de ese commit en `main` está en verde** (`gh run list --commit`). Si no, deja una línea `no corre: CI de …` en el log y sale.
+- **`.env`:** lee `~/.running-deals/.env` (vía `RD_ENV_FILE`), con **solo** `SUPABASE_DB_URL`, modo 600 y la carpeta en 700. El instalador lo copia del `.env` del repo la primera vez, sin mostrarlo. Está fuera de cualquier checkout, así que un `git reset`/`clean` o un cambio a medio hacer no lo tocan y no queda cerca de un commit. Si rotás la contraseña de `rd_pipeline`, actualizá los dos archivos.
+- Nunca migra: si `main` trae una migración que el tick todavía no aplicó, la corrida frena con un error claro hasta el siguiente tick.
+- Al cambiar `ops/launchd/` o este script, volvé a correr `install` (el wrapper vive en `~/.running-deals/bin/` y no se actualiza solo).
 - Cada 30 min intenta correr Nike, pero `run-once` respeta `min_interval_hours: 6` (45 min en eventos): **como mucho se abre una ventana de Chrome cada 6 h**.
 - Con la Mac dormida o apagada no corre. El heartbeat avisa si Nike lleva más de 24 h sin correr.
 - Si Cloudflare desafía también en modo visible, la corrida queda `blocked`, y eso se acepta.
-- Logs en `~/Library/Logs/running-deals/`.
+- Logs en `~/Library/Logs/running-deals/`. El bronze local de Nike queda en `~/.running-deals/prod/data/raw/`.
 
 ## 8. Captura de adidas: Data API y userscript
 
