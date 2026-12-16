@@ -25,7 +25,7 @@ from running_deals.domain import (
     SizeInfo,
     SizeSystem,
 )
-from running_deals.storage.sql import SqlStorage
+from running_deals.storage.sql import SqlStorage, as_utc
 from running_deals.storage.sqlite import SqliteStorage
 
 PG_URL = os.environ.get("RD_TEST_PG_URL")
@@ -56,6 +56,7 @@ def _reset_pg(url: str) -> None:
                END $$"""
         )
         conn.execute("DROP FUNCTION IF EXISTS snapshots_append_only() CASCADE")
+        conn.execute("DROP FUNCTION IF EXISTS manual_captures_rate_limit() CASCADE")
 
 
 def _open(kind: str, tracked: TrackedConfig, stores: StoresConfig) -> SqlStorage:
@@ -212,6 +213,105 @@ def test_snapshots_are_append_only(st: SqlStorage) -> None:
         st._execute("DELETE FROM price_snapshots")
 
 
+def test_source_and_mark_missing(st: SqlStorage) -> None:
+    lid = st.upsert_listing(_listing(), T0)
+    st.insert_snapshots(lid, _run(st, T0), [_snap("42"), _snap("43")], T0, source="manual_capture")
+    # captura sin talles visibles: no dice nada del stock
+    w = st.insert_snapshots(lid, _run(st, T0), [_snap("*")], T0, mark_missing=False)
+    assert (w.inserted, w.gone) == (1, 0)
+    sources = [r["source"] for r in st._all("SELECT source FROM price_snapshots ORDER BY id")]
+    assert sources == ["manual_capture", "manual_capture", "collector"]
+
+
+# ---------------- capturas manuales ----------------
+
+URL = "https://www.adidas.com.ar/zapatillas-adizero-adios-pro-4/JP6623.html"
+
+
+def _capture(st: SqlStorage, ts: datetime = T0, url: str = URL) -> int:
+    code = url.rsplit("/", 1)[1].removesuffix(".html")
+    return st.insert_capture(url, code, {"url": url, "n": 1}, "0.1.0", ts)
+
+
+def test_capture_claim_finish_clears_payload(st: SqlStorage) -> None:
+    cid = _capture(st)
+    (c,) = st.claim_captures(T0)
+    assert (c.id, c.status, c.payload) == (cid, "processing", {"url": URL, "n": 1})
+    assert st.claim_captures(T0) == []  # ya tomada
+    st.finish_capture(
+        cid, T0, "processed", sale_price=499_999_00, list_price=499_999_00, raw_ref="file:x"
+    )
+    (row,) = st.captures()
+    assert (row.status, row.payload, row.raw_ref, row.sale_price) == (
+        "processed",
+        None,
+        "file:x",
+        499_999_00,
+    )
+
+
+def test_capture_error_keeps_payload_and_purges_later(st: SqlStorage) -> None:
+    cid = _capture(st)
+    st.claim_captures(T0)
+    st.finish_capture(cid, T0, "error", error="boom", keep_payload=True)
+    assert st.captures()[0].payload is not None
+    assert st.purge_capture_payloads(T0) == 0  # todavía no es vieja
+    assert st.purge_capture_payloads(T0 + timedelta(days=31)) == 1
+    assert st.captures()[0].payload is None
+
+
+def test_claim_retakes_stale_processing(st: SqlStorage) -> None:
+    _capture(st)
+    st.claim_captures(T0)
+    assert st.claim_captures(T0 + timedelta(minutes=10)) == []
+    assert len(st.claim_captures(T0 + timedelta(minutes=31))) == 1
+
+
+def test_duplicate_capture_window(st: SqlStorage) -> None:
+    first = _capture(st, T0)
+    st.claim_captures(T0)
+    st.finish_capture(first, T0, "processed", sale_price=100, list_price=200)
+    _capture(st, T0 + timedelta(minutes=9))
+    _capture(st, T0 + timedelta(minutes=11))
+    c9, c11 = st.claim_captures(T0 + timedelta(minutes=12))
+    assert st.duplicate_capture(c9, 100, 200, timedelta(minutes=10)) == first
+    assert st.duplicate_capture(c9, 90, 200, timedelta(minutes=10)) is None  # otro precio
+    assert st.duplicate_capture(c11, 100, 200, timedelta(minutes=10)) is None  # fuera de ventana
+
+
+def test_capture_stats_and_listing(st: SqlStorage) -> None:
+    a = _capture(st, T0)
+    _capture(st, T0 + timedelta(minutes=1))
+    st.claim_captures(T0, limit=1)
+    st.finish_capture(a, T0, "rejected", error="prueba")
+    stats = st.capture_stats(T0 - timedelta(hours=1))
+    assert stats.by_status == {"rejected": 1, "pending": 1}
+    assert stats.oldest_pending == T0 + timedelta(minutes=1)
+    assert [c.status for c in st.captures(status="rejected")] == ["rejected"]
+    assert [c.id for c in st.captures(limit=1)] == [a + 1]  # más nueva primero
+
+
+def test_reference_prices_and_last_capture(st: SqlStorage) -> None:
+    manual = replace(
+        _listing("JP6623", "JP6623"),
+        store="adidas_manual",
+        url=URL,
+    )
+    lid = st.upsert_listing(manual, T0)
+    run = st.start_run("adidas_manual", T0)
+    snap = replace(_snap("43"), store="adidas_manual", store_product_id="JP6623")
+    st.insert_snapshots(lid, run, [snap], T0, source="manual_capture")
+    # mismo precio 5 días después: no hay snapshot nuevo, pero la referencia se "renueva"
+    t5 = T0 + timedelta(days=5)
+    st.insert_snapshots(
+        lid, st.start_run("adidas_manual", t5), [replace(snap, ts=t5)], t5, source="manual_capture"
+    )
+    (ref,) = st._all("SELECT * FROM reference_prices WHERE style_code = 'JP6623'")
+    assert (ref["source"], ref["reference_price"]) == ("manual_capture", 200_00)
+    assert as_utc(ref["ts"]) == t5
+    assert st.last_capture_by_model() == {MODEL: t5}
+
+
 # ---------------- listings, corridas, kv, consultas ----------------
 
 
@@ -296,7 +396,20 @@ def test_pg_migrate_is_idempotent_and_locks_down(pg: SqlStorage) -> None:
         """SELECT table_name, grantee FROM information_schema.role_table_grants
            WHERE table_schema = 'public' AND grantee IN ('anon', 'authenticated')"""
     )
-    assert exposed == []
+    assert exposed == []  # nada a nivel tabla
+    cols = st._all(
+        """SELECT table_name, column_name, grantee, privilege_type
+           FROM information_schema.column_privileges
+           WHERE table_schema = 'public' AND grantee IN ('anon', 'authenticated')
+           ORDER BY column_name"""
+    )
+    # solo INSERT de anon en 4 columnas de manual_captures
+    assert [
+        (r["table_name"], r["column_name"], r["grantee"], r["privilege_type"]) for r in cols
+    ] == [
+        ("manual_captures", c, "anon", "INSERT")
+        for c in ["payload", "script_version", "style_code", "url"]
+    ]
 
 
 def test_pg_schema_matches_sqlite(pg: SqlStorage) -> None:
@@ -363,3 +476,103 @@ def test_dotenv_parsing_and_env_priority(tmp_path: Any, monkeypatch: pytest.Monk
     load_dotenv(env)
     assert os.environ["RD_T_A"] == "entorno"  # GitHub Secrets / entorno mandan
     assert os.environ["RD_T_B"] == "archivo"
+
+
+# ---------------- Data API: qué puede hacer anon (solo Postgres) ----------------
+
+
+def _anon(st: SqlStorage) -> Any:
+    """Conexión admin con SET ROLE anon: lo mismo que hace PostgREST con la publishable key."""
+    import psycopg
+
+    assert PG_ADMIN_URL
+    conn = psycopg.connect(PG_ADMIN_URL, autocommit=True)
+    conn.execute("SET ROLE anon")
+    return conn
+
+
+ANON_INSERT = (
+    "INSERT INTO manual_captures(url, style_code, payload, script_version) VALUES (%s,%s,%s,%s)"
+)
+
+
+@pytest.mark.skipif(not PG_ADMIN_URL, reason="sin RD_TEST_PG_ADMIN_URL")
+def test_pg_anon_can_only_insert(pg: SqlStorage) -> None:
+    import psycopg
+    from psycopg.types.json import Jsonb
+
+    with _anon(pg) as conn:
+        conn.execute(ANON_INSERT, (URL, "JP6623", Jsonb({"a": 1}), "0.1.0"))
+        assert _count(pg, "manual_captures") == 1
+        denied = [
+            "SELECT * FROM manual_captures",
+            "UPDATE manual_captures SET status = 'processed'",
+            "DELETE FROM manual_captures",
+            "SELECT * FROM price_snapshots",
+            "INSERT INTO kv(key, value, updated_at) VALUES ('x', 'y', now())",
+            "SELECT * FROM reference_prices",
+            "SELECT public.manual_captures_rate_limit()",
+        ]
+        for q in denied:
+            with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                conn.execute(q)
+        with pytest.raises(psycopg.errors.InsufficientPrivilege):  # no puede fijar el estado
+            conn.execute(
+                "INSERT INTO manual_captures(url, style_code, payload, script_version, status) "
+                "VALUES (%s,%s,%s,%s,'processed')",
+                (URL, "JP6623", Jsonb({}), "0.1.0"),
+            )
+
+
+@pytest.mark.skipif(not PG_ADMIN_URL, reason="sin RD_TEST_PG_ADMIN_URL")
+@pytest.mark.parametrize(
+    ("url", "code", "payload", "version"),
+    [
+        ("https://evil.example/x/JP6623.html", "JP6623", {}, "0.1.0"),  # otro sitio
+        ("https://www.adidas.com.ar/x/JP6623.html?a=1", "JP6623", {}, "0.1.0"),  # con query
+        (URL, "KH7343", {}, "0.1.0"),  # código distinto al de la URL
+        (URL, "JP6623", {"x": "a" * 200_001}, "0.1.0"),  # payload gigante
+        (URL, "JP6623", [1, 2], "0.1.0"),  # no es un objeto
+        (URL, "JP6623", {}, "x" * 21),  # versión larga
+    ],
+)
+def test_pg_anon_constraints(
+    pg: SqlStorage, url: str, code: str, payload: Any, version: str
+) -> None:
+    import psycopg
+    from psycopg.types.json import Jsonb
+
+    with _anon(pg) as conn, pytest.raises(psycopg.errors.CheckViolation):
+        conn.execute(ANON_INSERT, (url, code, Jsonb(payload), version))
+
+
+@pytest.mark.skipif(not PG_ADMIN_URL, reason="sin RD_TEST_PG_ADMIN_URL")
+def test_pg_rate_limit_and_lockdown_keeps_grants(pg: SqlStorage) -> None:
+    import psycopg
+    from psycopg.types.json import Jsonb
+
+    from running_deals.storage.postgres import PostgresStorage
+
+    assert isinstance(pg, PostgresStorage)
+    pg.lockdown()  # se repite en cada migrate: no tiene que pisar los permisos de anon
+    now = datetime.now(UTC)
+    for i in range(59):
+        pg.insert_capture(URL, "JP6623", {"i": i}, "0.1.0", now)
+    with _anon(pg) as conn:
+        conn.execute(ANON_INSERT, (URL, "JP6623", Jsonb({}), "0.1.0"))  # la 60
+        with pytest.raises(psycopg.errors.CheckViolation, match="60 capturas"):
+            conn.execute(ANON_INSERT, (URL, "JP6623", Jsonb({}), "0.1.0"))
+
+
+def test_pg_claim_skips_locked_rows(pg: SqlStorage) -> None:
+    from running_deals.storage.postgres import PostgresStorage
+
+    assert PG_URL
+    _capture(pg)
+    other = PostgresStorage(PG_URL)
+    try:
+        with pg._tx():  # el tick tiene la fila tomada y todavía no hizo commit
+            assert len(pg.claim_captures(T0)) == 1
+            assert other.claim_captures(T0) == []  # el proceso local la saltea
+    finally:
+        other.close()

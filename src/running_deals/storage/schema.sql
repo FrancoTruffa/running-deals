@@ -117,16 +117,50 @@ CREATE TABLE IF NOT EXISTS alerts (
     sent INTEGER NOT NULL DEFAULT 0
 );
 
--- Referencia oficial (por ahora solo Nike oficial). manual_capture y ML llegan en las Fases 3 y 4.
-CREATE VIEW IF NOT EXISTS reference_prices AS
+-- Captura asistida de adidas (Fase 3). En Postgres la llena el userscript vía la Data API
+-- (anon solo INSERT); acá existe para la paridad de esquema y para procesar en tests/local.
+CREATE TABLE IF NOT EXISTS manual_captures (
+    id INTEGER PRIMARY KEY,
+    received_at TEXT NOT NULL,
+    url TEXT NOT NULL,
+    style_code TEXT NOT NULL,
+    payload TEXT,                        -- JSON; NULL una vez procesada (el crudo va a bronze)
+    script_version TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending'
+        CHECK (status IN ('pending', 'processing', 'processed', 'duplicate', 'rejected', 'error')),
+    claimed_at TEXT,
+    processed_at TEXT,
+    run_id INTEGER REFERENCES runs(id),
+    n_snapshots INTEGER,
+    sale_price INTEGER,
+    list_price INTEGER,
+    my_size TEXT,
+    error TEXT,
+    raw_ref TEXT,
+    CHECK (payload IS NOT NULL OR status <> 'pending')
+);
+CREATE INDEX IF NOT EXISTS ix_mc_status ON manual_captures(status, id);
+CREATE INDEX IF NOT EXISTS ix_mc_received ON manual_captures(received_at);
+
+-- Referencia oficial: Nike oficial + la última captura manual de adidas por código.
+-- El TTL y la prioridad entre fuentes se aplican en código.
+DROP VIEW IF EXISTS reference_prices;
+CREATE VIEW reference_prices AS
+WITH cur AS (  -- último snapshot de cada talle
+    SELECT p.listing_id, p.list_price FROM price_snapshots p
+    WHERE p.id = (SELECT max(p2.id) FROM price_snapshots p2
+                  WHERE p2.listing_id = p.listing_id AND p2.size_raw = p.size_raw)
+), seen AS (  -- última vez que se miró (los snapshots solo se insertan con cambios)
+    SELECT listing_id, max(ts) AS ts FROM observations GROUP BY listing_id
+)
 SELECT l.style_code,
-       MAX(p.ts) AS ts,
-       MAX(p.list_price) AS reference_price,
-       'nike_official' AS source,
-       CAST(julianday('now') - julianday(MAX(p.ts)) AS INTEGER) AS age_days
-FROM price_snapshots p
-JOIN listings l ON l.id = p.listing_id
+       max(o.ts) AS ts,
+       max(c.list_price) AS reference_price,
+       CASE s.key WHEN 'nike' THEN 'nike_official' ELSE 'manual_capture' END AS source,
+       CAST(julianday('now') - julianday(max(o.ts)) AS INTEGER) AS age_days
+FROM listings l
 JOIN stores s ON s.id = l.store_id
-WHERE s.key = 'nike' AND l.style_code IS NOT NULL
-  AND p.run_id = (SELECT MAX(p2.run_id) FROM price_snapshots p2 WHERE p2.listing_id = p.listing_id)
-GROUP BY l.style_code;
+JOIN cur c ON c.listing_id = l.id
+JOIN seen o ON o.listing_id = l.id
+WHERE l.style_code IS NOT NULL AND s.key IN ('nike', 'adidas_manual')
+GROUP BY l.style_code, s.key;

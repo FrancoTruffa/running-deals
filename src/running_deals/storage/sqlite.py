@@ -13,7 +13,7 @@ from typing import Any
 
 from running_deals.storage.sql import SqlStorage
 
-SCHEMA_VERSION = 2  # v2: observations, kv y snapshots solo con cambios
+SCHEMA_VERSION = 3  # v2: observations, kv y snapshots solo con cambios; v3: manual_captures
 
 
 def _iso(ts: datetime) -> str:

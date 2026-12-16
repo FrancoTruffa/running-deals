@@ -27,8 +27,9 @@ MIGRATIONS_DIR = ROOT / "migrations" / "postgres"
 _MIGRATION_RE = re.compile(r"^(\d{4})_[a-z0-9_]+\.sql$")
 
 # Tablas que la Data API de Supabase puede ver (con su propia política RLS). Todo lo demás queda
-# sin privilegios para anon/authenticated. La Fase 3 suma manual_captures (solo INSERT).
-DATA_API_TABLES: frozenset[str] = frozenset()
+# sin privilegios para anon/authenticated. manual_captures: sus permisos exactos (anon solo
+# INSERT de 4 columnas) los define la migración 0002 y el lockdown no los toca.
+DATA_API_TABLES: frozenset[str] = frozenset({"manual_captures"})
 
 _LOCKDOWN = sql.SQL("""
 DO $$
@@ -74,6 +75,8 @@ def migration_files(directory: Path = MIGRATIONS_DIR) -> list[tuple[str, Path]]:
 
 
 class PostgresStorage(SqlStorage):
+    _LOCK_CLAUSE = " FOR UPDATE SKIP LOCKED"
+
     def __init__(self, url: str, *, connect_timeout: int = 15) -> None:
         self.conn = psycopg.connect(
             url,

@@ -16,7 +16,7 @@ from abc import ABC, abstractmethod
 from collections.abc import Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager
 from dataclasses import asdict, dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from running_deals.config import StoreConfig, TrackedModel
@@ -28,7 +28,15 @@ from running_deals.domain import (
     RunStatus,
     fmt_size,
 )
-from running_deals.storage.base import HistoryRow, RunRow, SnapshotWrite, StoredListing
+from running_deals.storage.base import (
+    CaptureRow,
+    CaptureStats,
+    CaptureStatus,
+    HistoryRow,
+    RunRow,
+    SnapshotWrite,
+    StoredListing,
+)
 
 Row = Mapping[str, Any]
 
@@ -73,8 +81,19 @@ def _same(last: _Last, s: PriceSnapshot) -> bool:
     )
 
 
+def _load_json(value: Any) -> Any:
+    """jsonb llega como dict (psycopg); en SQLite, como texto."""
+    if value is None or not isinstance(value, str):
+        return value
+    return json.loads(value)
+
+
 class SqlStorage(ABC):
     """Lógica común. Las subclases implementan el acceso al motor."""
+
+    # Postgres agrega `FOR UPDATE SKIP LOCKED` al tomar capturas: un `captures --process` local y
+    # el tick de la nube nunca procesan la misma fila. SQLite no lo necesita (un solo proceso).
+    _LOCK_CLAUSE = ""
 
     # ---------- primitivas del motor ----------
 
@@ -309,12 +328,21 @@ class SqlStorage(ABC):
         }
 
     def insert_snapshots(
-        self, listing_id: int, run_id: int, snaps: list[PriceSnapshot], ts: datetime
+        self,
+        listing_id: int,
+        run_id: int,
+        snaps: list[PriceSnapshot],
+        ts: datetime,
+        *,
+        source: str = "collector",
+        mark_missing: bool = True,
     ) -> SnapshotWrite:
         """Registra la observación e inserta solo los talles que cambiaron.
 
         Un talle que estaba con stock y ya no aparece (o el listing devolvió `[]` porque
         desapareció) se registra como `in_stock = false` con los últimos precios conocidos.
+        `mark_missing=False` lo evita: una captura manual sin talles visibles no dice nada del
+        stock. `source` es 'collector' o 'manual_capture'.
         """
         last = self._last_by_size(listing_id)
         seen = {s.size.size_raw for s in snaps}
@@ -340,12 +368,13 @@ class SqlStorage(ABC):
                     s.stock_qty,
                     s.seller_id,
                     self._json(s.promo_tags),
+                    source,
                     s.raw_ref,
                 )
             )
         gone = 0
         for size_raw, prev in sorted(last.items()):
-            if size_raw in seen or not prev.in_stock:
+            if not mark_missing or size_raw in seen or not prev.in_stock:
                 continue
             gone += 1
             rows.append(
@@ -363,6 +392,7 @@ class SqlStorage(ABC):
                     None,
                     prev.seller_id,
                     self._json(json.loads(prev.promo_tags)),
+                    source,
                     None,
                 )
             )
@@ -375,8 +405,8 @@ class SqlStorage(ABC):
                 self._executemany(
                     """INSERT INTO price_snapshots(ts, run_id, listing_id, size_raw, size_system,
                            size_us, list_price, sale_price, currency, in_stock, stock_qty,
-                           seller_id, promo_tags, raw_ref)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                           seller_id, promo_tags, source, raw_ref)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     rows,
                 )
         return SnapshotWrite(inserted=len(rows), unchanged=unchanged, gone=gone)
@@ -452,6 +482,170 @@ class SqlStorage(ABC):
                      updated_at=excluded.updated_at""",
                 (key, value, self._ts(ts)),
             )
+
+    # ---------- capturas manuales (manual_captures) ----------
+
+    def _capture_row(self, r: Row) -> CaptureRow:
+        return CaptureRow(
+            id=int(r["id"]),
+            received_at=as_utc(r["received_at"]) or datetime.now(UTC),
+            url=r["url"],
+            style_code=r["style_code"],
+            payload=_load_json(r["payload"]),
+            script_version=r["script_version"],
+            status=r["status"],
+            processed_at=as_utc(r["processed_at"]),
+            run_id=r["run_id"],
+            n_snapshots=r["n_snapshots"],
+            sale_price=r["sale_price"],
+            list_price=r["list_price"],
+            my_size=r["my_size"],
+            error=r["error"],
+            raw_ref=r["raw_ref"],
+            model_name=r["model_name"] if "model_name" in r.keys() else None,  # noqa: SIM118 (sqlite3.Row: `in` mira valores)
+        )
+
+    def insert_capture(
+        self,
+        url: str,
+        style_code: str,
+        payload: dict[str, Any],
+        script_version: str,
+        ts: datetime,
+    ) -> int:
+        """Lo que hace el userscript vía la Data API. Acá: tests y pruebas locales."""
+        with self._tx():
+            row = self._one(
+                """INSERT INTO manual_captures(received_at, url, style_code, payload,
+                       script_version) VALUES (?,?,?,?,?) RETURNING id""",
+                (self._ts(ts), url, style_code, self._json(payload), script_version),
+            )
+        assert row is not None
+        return int(row["id"])
+
+    def claim_captures(
+        self, now: datetime, *, limit: int = 50, stale: timedelta = timedelta(minutes=30)
+    ) -> list[CaptureRow]:
+        """Toma las pendientes (y las `processing` abandonadas por un tick que murió)."""
+        with self._tx():
+            rows = self._all(
+                f"""UPDATE manual_captures SET status = 'processing', claimed_at = ?
+                    WHERE id IN (
+                        SELECT id FROM manual_captures
+                        WHERE status = 'pending' OR (status = 'processing' AND claimed_at < ?)
+                        ORDER BY id LIMIT ?{self._LOCK_CLAUSE})
+                    RETURNING *""",
+                (self._ts(now), self._ts(now - stale), limit),
+            )
+        return sorted((self._capture_row(r) for r in rows), key=lambda c: c.id)
+
+    def finish_capture(
+        self,
+        capture_id: int,
+        ts: datetime,
+        status: CaptureStatus,
+        *,
+        run_id: int | None = None,
+        n_snapshots: int | None = None,
+        sale_price: int | None = None,
+        list_price: int | None = None,
+        my_size: str | None = None,
+        error: str | None = None,
+        raw_ref: str | None = None,
+        keep_payload: bool = False,
+    ) -> None:
+        """Cierra una captura. Salvo `keep_payload`, borra el payload: el crudo va a bronze."""
+        with self._tx():
+            self._execute(
+                """UPDATE manual_captures SET status=?, processed_at=?, run_id=?, n_snapshots=?,
+                       sale_price=?, list_price=?, my_size=?, error=?, raw_ref=?,
+                       payload = CASE WHEN ? THEN payload ELSE NULL END
+                   WHERE id=?""",
+                (
+                    status,
+                    self._ts(ts),
+                    run_id,
+                    n_snapshots,
+                    sale_price,
+                    list_price,
+                    my_size,
+                    error,
+                    raw_ref,
+                    keep_payload,
+                    capture_id,
+                ),
+            )
+
+    def duplicate_capture(
+        self, capture: CaptureRow, sale_price: int, list_price: int, window: timedelta
+    ) -> int | None:
+        """Id de una captura ya procesada de la misma URL y precio en los `window` anteriores."""
+        row = self._one(
+            """SELECT id FROM manual_captures
+               WHERE url = ? AND status = 'processed' AND id <> ?
+                 AND received_at >= ? AND received_at <= ?
+                 AND sale_price = ? AND list_price = ?
+               ORDER BY id DESC LIMIT 1""",
+            (
+                capture.url,
+                capture.id,
+                self._ts(capture.received_at - window),
+                self._ts(capture.received_at),
+                sale_price,
+                list_price,
+            ),
+        )
+        return None if row is None else int(row["id"])
+
+    def captures(self, *, limit: int = 20, status: str | None = None) -> list[CaptureRow]:
+        sql = """SELECT c.*, m.name AS model_name FROM manual_captures c
+                 LEFT JOIN listings l ON l.style_code = c.style_code
+                      AND l.store_id = (SELECT id FROM stores WHERE key = 'adidas_manual')
+                 LEFT JOIN models m ON m.id = l.model_id"""
+        params: list[Any] = []
+        if status:
+            sql += " WHERE c.status = ?"
+            params.append(status)
+        sql += " ORDER BY c.id DESC LIMIT ?"
+        params.append(limit)
+        return [self._capture_row(r) for r in self._all(sql, params)]
+
+    def capture_stats(self, since: datetime) -> CaptureStats:
+        by_status = {
+            r["status"]: int(r["n"])
+            for r in self._all(
+                """SELECT status, count(*) AS n FROM manual_captures
+                   WHERE received_at >= ? GROUP BY status""",
+                (self._ts(since),),
+            )
+        }
+        row = self._one(
+            """SELECT min(received_at) AS oldest FROM manual_captures
+               WHERE status IN ('pending', 'processing')"""
+        )
+        return CaptureStats(by_status, as_utc(row["oldest"]) if row else None)
+
+    def last_capture_by_model(self) -> dict[str, datetime]:
+        """Última vez que se capturó cada modelo (por observations: los snapshots son cambios)."""
+        rows = self._all(
+            """SELECT m.name, max(o.ts) AS ts FROM observations o
+               JOIN listings l ON l.id = o.listing_id
+               JOIN stores s ON s.id = l.store_id
+               JOIN models m ON m.id = l.model_id
+               WHERE s.key = 'adidas_manual' GROUP BY m.name"""
+        )
+        return {r["name"]: ts for r in rows if (ts := as_utc(r["ts"])) is not None}
+
+    def purge_capture_payloads(self, older_than: datetime) -> int:
+        """Borra el payload de capturas con error o rechazadas que ya no hacen falta para debug."""
+        with self._tx():
+            cur = self._execute(
+                """UPDATE manual_captures SET payload = NULL
+                   WHERE payload IS NOT NULL AND status IN ('rejected', 'error')
+                     AND received_at < ?""",
+                (self._ts(older_than),),
+            )
+        return int(cur.rowcount)
 
     # ---------- consultas ----------
 

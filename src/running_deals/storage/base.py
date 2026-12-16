@@ -7,8 +7,8 @@ Implementaciones: `SqliteStorage` (tests y uso local) y `PostgresStorage` (Supab
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
-from typing import Protocol
+from datetime import datetime, timedelta
+from typing import Any, Literal, Protocol
 
 from running_deals.config import StoreConfig, TrackedModel
 from running_deals.domain import CollectorReport, Listing, PriceSnapshot, RunStatus
@@ -57,6 +57,47 @@ class RunRow:
     error: str | None
 
 
+CaptureStatus = Literal["pending", "processing", "processed", "duplicate", "rejected", "error"]
+CAPTURE_STATUSES: tuple[CaptureStatus, ...] = (
+    "pending",
+    "processing",
+    "processed",
+    "duplicate",
+    "rejected",
+    "error",
+)
+
+
+@dataclass(frozen=True)
+class CaptureRow:
+    """Una fila de manual_captures (lo que mandó el userscript + el resultado del proceso)."""
+
+    id: int
+    received_at: datetime
+    url: str
+    style_code: str
+    payload: dict[str, Any] | None
+    script_version: str
+    status: str
+    processed_at: datetime | None = None
+    run_id: int | None = None
+    n_snapshots: int | None = None
+    sale_price: int | None = None
+    list_price: int | None = None
+    my_size: str | None = None
+    error: str | None = None
+    raw_ref: str | None = None
+    model_name: str | None = None
+
+
+@dataclass(frozen=True)
+class CaptureStats:
+    by_status: dict[str, int]  # capturas recibidas en la ventana, por estado
+    oldest_pending: (
+        datetime | None
+    )  # pendiente más vieja (cualquier fecha): cron parado si es vieja
+
+
 class Storage(Protocol):
     def init_schema(self) -> None: ...
     def sync_models(self, models: list[TrackedModel]) -> None: ...
@@ -78,7 +119,14 @@ class Storage(Protocol):
 
     def upsert_listing(self, listing: Listing, ts: datetime) -> int: ...
     def insert_snapshots(
-        self, listing_id: int, run_id: int, snaps: list[PriceSnapshot], ts: datetime
+        self,
+        listing_id: int,
+        run_id: int,
+        snaps: list[PriceSnapshot],
+        ts: datetime,
+        *,
+        source: str = "collector",
+        mark_missing: bool = True,
     ) -> SnapshotWrite: ...
     def listings(self, store: str | None = None) -> list[StoredListing]: ...
 
@@ -100,4 +148,38 @@ class Storage(Protocol):
     def kv_get(self, key: str) -> str | None: ...
     def kv_set(self, key: str, value: str, ts: datetime) -> None: ...
     def db_size_bytes(self) -> int: ...
+
+    def insert_capture(
+        self,
+        url: str,
+        style_code: str,
+        payload: dict[str, Any],
+        script_version: str,
+        ts: datetime,
+    ) -> int: ...
+    def claim_captures(
+        self, now: datetime, *, limit: int = 50, stale: timedelta = ...
+    ) -> list[CaptureRow]: ...
+    def finish_capture(
+        self,
+        capture_id: int,
+        ts: datetime,
+        status: CaptureStatus,
+        *,
+        run_id: int | None = None,
+        n_snapshots: int | None = None,
+        sale_price: int | None = None,
+        list_price: int | None = None,
+        my_size: str | None = None,
+        error: str | None = None,
+        raw_ref: str | None = None,
+        keep_payload: bool = False,
+    ) -> None: ...
+    def duplicate_capture(
+        self, capture: CaptureRow, sale_price: int, list_price: int, window: timedelta
+    ) -> int | None: ...
+    def captures(self, *, limit: int = 20, status: str | None = None) -> list[CaptureRow]: ...
+    def capture_stats(self, since: datetime) -> CaptureStats: ...
+    def last_capture_by_model(self) -> dict[str, datetime]: ...
+    def purge_capture_payloads(self, older_than: datetime) -> int: ...
     def close(self) -> None: ...
