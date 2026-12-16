@@ -1,6 +1,10 @@
 # Pipeline en la nube: cada 15 min corre `running-deals tick --where cloud`, que decide qué tiendas
 # están vencidas (config/schedule.yaml) y si toca el heartbeat. Nike nunca corre acá (runs_in).
 #
+# Disparo principal: pg_cron de Supabase → workflow_dispatch (ops/supabase/tick_trigger.sql), porque
+# el cron de GitHub es best effort y en este repo casi no disparó. El schedule de abajo queda de
+# respaldo (el tick es idempotente; concurrency encola lo que coincida).
+#
 # El cron queda inactivo hasta que la variable de repo RD_CRON_ENABLED valga 'true'
 # (Settings → Secrets and variables → Actions → Variables). Antes, solo el disparo manual.
 name: tick

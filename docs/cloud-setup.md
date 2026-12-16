@@ -97,7 +97,31 @@ Desde ahí, `tick` corre cada 15 min:
 - cada 3 h corre las tiendas cloud (45 min en ventanas de evento, ver `config/schedule.yaml`);
 - a las 21:00 manda el resumen.
 
-Para pausarlo, cambiá la variable a `false`.
+Para pausar el cron de GitHub, cambiá la variable a `false`. Para pausar también el disparador de pg_cron, ver §6b.
+
+### 6b. Disparador principal: pg_cron de Supabase
+
+El cron de GitHub es "best effort": en este repo dejó de dispararse (2026-12-16, un solo evento `schedule` en ~10 h). El disparador principal es un job de **pg_cron** en Supabase, que llama a `workflow_dispatch` de `tick.yml` a los :03/:18/:33/:48. El cron de GitHub queda de respaldo: el tick es idempotente, y `concurrency: pipeline` encola los disparos que coincidan.
+
+1. **Token** (nunca lo pegues en el chat, en el repo ni en `.env`): GitHub → *Settings* → *Developer settings* → *Fine-grained tokens* → *Generate new token*:
+   - *Repository access*: solo `running-deals`;
+   - *Permissions* → *Actions*: **Read and write** (nada más);
+   - vencimiento: 1 año.
+
+   Si se filtra, solo permite disparar, cancelar o borrar runs y artifacts de este repo. No da acceso a secrets ni permite pushear.
+2. **Vault:** Supabase → *SQL Editor* (rol `postgres`) → `select vault.create_secret('<token>', 'github_tick_token', 'workflow_dispatch de tick.yml');`.
+3. **Jobs:** pegá y corré [`ops/supabase/tick_trigger.sql`](../ops/supabase/tick_trigger.sql). Es idempotente y crea:
+   - `rd-tick-dispatch`, cada 15 min;
+   - `rd-cron-cleanup`, diario: borra el historial de pg_cron de más de 7 días.
+4. **Vencimiento:** poné la fecha en `config/schedule.yaml` → `ops.github_token_expires` (commit + push). El heartbeat avisa con ⚠️ desde 14 días antes.
+5. **Verificá** con las consultas de diagnóstico del final del SQL:
+   - `cron.job_run_details` muestra `succeeded`;
+   - `net._http_response` muestra `204`;
+   - `gh run list --workflow tick.yml --event workflow_dispatch` muestra un run cada 15 min.
+6. **Rotación:** token nuevo → `vault.update_secret(...)` (comentado en el SQL) → actualizar `ops.github_token_expires`.
+7. **Pausar:** `select cron.unschedule('rd-tick-dispatch');`. Para reactivarlo, volvé a correr el SQL.
+
+El heartbeat muestra "Ticks nube (24 h): N · mayor hueco X". Si algún hueco pasa de 45 min, sale con ⚠️ y la pista de revisar pg_cron o el token. `migrate` no toca los schemas `cron`, `net` ni `vault`, y `data-api-check` verifica que `anon` no llegue a ninguno de los tres.
 
 ## 7. Nike en tu Mac (LaunchAgent)
 
