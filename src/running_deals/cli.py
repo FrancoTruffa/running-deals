@@ -15,6 +15,8 @@ from rich.table import Table
 
 from running_deals import heartbeat as heartbeat_mod
 from running_deals import logging as rd_logging
+from running_deals.capture import data_api
+from running_deals.capture.process import CaptureBatch, process_pending
 from running_deals.config import (
     CONFIG_DIR,
     DATA_DIR,
@@ -31,11 +33,12 @@ from running_deals.notify import telegram
 from running_deals.runner import COLLECTORS, Runner, RunResult
 from running_deals.scheduler import Schedule
 from running_deals.sizing import SizeNormalizer
+from running_deals.storage.base import CAPTURE_STATUSES
 from running_deals.storage.factory import describe as describe_storage
 from running_deals.storage.factory import open_storage
 from running_deals.storage.raw import RawStore
 from running_deals.storage.sql import SqlStorage
-from running_deals.tick import HeartbeatHook, TickResult, run_tick
+from running_deals.tick import CapturesHook, HeartbeatHook, TickResult, run_tick
 from running_deals.tracked_edit import add_style_code
 
 app = typer.Typer(
@@ -251,6 +254,7 @@ def tick(
                 force_stores=force_store or [],
                 heartbeat=_heartbeat_hook(st, schedule),
                 force_heartbeat=heartbeat_now,
+                captures=_captures_hook(st, runner),
             )
         )
     except (KeyError, ValueError) as e:
@@ -260,6 +264,10 @@ def tick(
         st.close()
     if res.event:
         console.print(f"[bold magenta]Ventana de evento: {res.event}[/]")
+    if res.captures is not None and res.captures.total:
+        _print_batch(res.captures)
+    if res.captures_error:
+        console.print(f"[red]Capturas: {res.captures_error}[/]")
     if not res.due:
         console.print(f"[dim]{describe_storage()}: nada vencido ({where}).[/]")
     for d in res.due:
@@ -269,8 +277,7 @@ def tick(
     if res.heartbeat:
         console.print(f"Heartbeat: {res.heartbeat}")
     _write_status(status_file, res)
-    failed = any(r.status.value in ("blocked", "error") for r in res.results)
-    if failed or (res.heartbeat or "").startswith("error"):
+    if res.failed:
         raise typer.Exit(code=1)
 
 
@@ -289,6 +296,7 @@ def _heartbeat(
             schedule.cfg,
             now,
             automatic=_automatic_stores(),
+            tracked=load_tracked(),
             client=client,
             force=force,
             dry_run=dry_run,
@@ -363,6 +371,118 @@ def telegram_test() -> None:
     finally:
         client.close()
     console.print("Enviado ✓")
+
+
+# ---------------- captura asistida de adidas ----------------
+
+
+def _captures_hook(st: SqlStorage, runner: Runner) -> CapturesHook:
+    return lambda now: process_pending(
+        st, runner.raw, tracked=runner.tracked, stores=runner.stores, sizes=runner.sizes, now=now
+    )
+
+
+def _print_batch(b: CaptureBatch) -> None:
+    parts = " · ".join(f"{n} {k}" for k, n in sorted(b.counts.items()))
+    console.print(f"Capturas de adidas: {parts} — {b.n_snapshots} snapshots nuevos")
+    for issue in b.issues:
+        console.print(f"  [yellow]talle:[/] {issue}")
+
+
+@app.command()
+def captures(
+    limit: Annotated[int, typer.Option(help="Máximo de filas")] = 20,
+    status: Annotated[
+        str | None, typer.Option(help=f"Filtrar por estado: {', '.join(CAPTURE_STATUSES)}")
+    ] = None,
+    process: Annotated[
+        bool, typer.Option("--process", help="Procesar ya las pendientes (sin esperar al tick)")
+    ] = False,
+) -> None:
+    """Capturas manuales de adidas (userscript): estado, precio y mi talle."""
+    if status is not None and status not in CAPTURE_STATUSES:
+        console.print(f"[red]estado desconocido: {status}[/]")
+        raise typer.Exit(code=2)
+    st = _storage()
+    try:
+        if process:
+            runner = _runner(st)
+            batch = _captures_hook(st, runner)(datetime.now(UTC))
+            if batch.total:
+                _print_batch(batch)
+            else:
+                console.print("[dim]No había capturas pendientes.[/]")
+        rows = st.captures(limit=limit, status=status)
+    finally:
+        st.close()
+    if not rows:
+        console.print("Sin capturas todavía (abrí un producto en adidas.com.ar con el userscript).")
+        return
+    t = Table(title="Capturas de adidas.com.ar")
+    for col in (
+        "id",
+        "recibida (Córdoba)",
+        "código",
+        "modelo",
+        "venta",
+        "lista",
+        "mi talle",
+        "estado",
+        "detalle",
+    ):
+        t.add_column(col)
+    colors = {"processed": "green", "duplicate": "dim", "rejected": "yellow", "error": "red"}
+    for c in rows:
+        color = colors.get(c.status, "cyan")
+        t.add_row(
+            str(c.id),
+            c.received_at.astimezone(TZ).strftime("%Y-%m-%d %H:%M"),
+            c.style_code,
+            c.model_name or "[dim]sin mapear[/]",
+            fmt_ars(c.sale_price) if c.sale_price is not None else "",
+            fmt_ars(c.list_price) if c.list_price is not None else "",
+            c.my_size or "",
+            f"[{color}]{c.status}[/]",
+            (c.error or "")[:60],
+        )
+    console.print(t)
+    pending = sum(1 for c in rows if c.status in ("pending", "processing"))
+    if pending:
+        console.print(f"[dim]{pending} pendiente(s): se procesan en el próximo tick (≤ 15 min).[/]")
+
+
+@app.command("data-api-check")
+def data_api_check() -> None:
+    """Verifica contra Supabase que la publishable key solo pueda insertar en manual_captures."""
+    try:
+        url, key = data_api.validate(
+            os.environ.get("SUPABASE_URL"), os.environ.get("SUPABASE_PUBLISHABLE_KEY")
+        )
+    except data_api.DataApiConfigError as e:
+        console.print(f"[red]{e}[/]")
+        raise typer.Exit(code=2) from e
+    import httpx
+
+    with httpx.Client(timeout=20) as client:
+        try:
+            checks = data_api.run_checks(client, url, key)
+        except httpx.HTTPError as e:
+            console.print(f"[red]No se pudo hablar con Supabase: {type(e).__name__}[/]")
+            raise typer.Exit(code=1) from None
+    t = Table(title="Data API con la publishable key (rol anon)")
+    for col in ("prueba", "esperado", "HTTP", "código", ""):
+        t.add_column(col)
+    for c in checks:
+        t.add_row(c.name, c.expect, str(c.status), c.code or "", "✅" if c.ok else "❌")
+    console.print(t)
+    if all(c.ok for c in checks):
+        console.print("✅ Todo en orden: anon solo puede insertar en manual_captures.")
+        console.print("[dim]La fila de prueba la rechaza el próximo tick (motivo: prueba).[/]")
+    else:
+        console.print(
+            "[red]❌ Hay permisos de más o de menos: no instales el userscript todavía.[/]"
+        )
+        raise typer.Exit(code=1)
 
 
 @app.command()

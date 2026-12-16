@@ -10,7 +10,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from running_deals.config import ScheduleConfig, StoresConfig
+from running_deals.config import ScheduleConfig, StoresConfig, TrackedConfig
 from running_deals.domain import DISPLAY_TZ
 from running_deals.notify.telegram import TelegramClient
 from running_deals.storage.base import Storage
@@ -18,6 +18,8 @@ from running_deals.storage.base import Storage
 KV_KEY = "heartbeat_last_sent"
 WINDOW = timedelta(hours=24)
 LOCAL_STALE = timedelta(hours=24)  # una tienda solo local sin correr en 24 h: ¿Mac apagada?
+PENDING_STALE = timedelta(hours=1)  # capturas sin procesar hace más de 1 h: ¿cron parado?
+CAPTURE_STATUSES = ("processed", "duplicate", "rejected", "error")
 STATUSES = ("ok", "partial", "blocked", "error")
 
 
@@ -41,6 +43,7 @@ def build(
     now: datetime,
     *,
     automatic: list[str],
+    tracked: TrackedConfig | None = None,
 ) -> Heartbeat:
     since = now - WINDOW
     runs = storage.runs_since(since)
@@ -71,6 +74,9 @@ def build(
         summary = " · ".join(parts) if parts else "0 corridas"
         lines.append(f"{key} ({where}): {summary} — última ok {_ago(now, last_ok)}{flag}")
 
+    if tracked is not None:
+        warnings += _captures(storage, tracked, now, since, lines)
+
     unmapped = storage.unmapped_since(since)
     new_snaps = storage.snapshots_since(since)
     lines.append("")
@@ -93,6 +99,43 @@ def build(
     return Heartbeat("\n".join(lines), warnings)
 
 
+def _captures(
+    storage: Storage, tracked: TrackedConfig, now: datetime, since: datetime, lines: list[str]
+) -> int:
+    """Captura manual de adidas: lo recibido en 24 h, pendientes trabadas y antigüedad por modelo.
+
+    Un modelo nunca capturado se muestra sin advertencia (los empujones llegan en la Fase 5); uno
+    que ya tuvo captura y pasó el TTL, sí.
+    """
+    warnings = 0
+    stats = storage.capture_stats(since)
+    parts = [f"{stats.by_status[s]} {s}" for s in CAPTURE_STATUSES if stats.by_status.get(s)]
+    flag = ""
+    if stats.oldest_pending is not None and now - stats.oldest_pending > PENDING_STALE:
+        warnings += 1
+        flag = f" ⚠️ pendientes {_ago(now, stats.oldest_pending)} (¿cron parado?)"
+    lines.append(f"adidas (captura manual): {' · '.join(parts) or '0 capturas'}{flag}")
+    ttl = timedelta(days=tracked.user.manual_capture_ttl_days)
+    last = storage.last_capture_by_model()
+    ages = []
+    for m in tracked.models:
+        if m.brand != "adidas":
+            continue
+        ts = last.get(m.name)
+        short = m.name.removeprefix("adidas ").removeprefix("Adizero ")
+        if ts is None:
+            ages.append(f"{short} nunca")
+            continue
+        days = (now - ts).days
+        if now - ts > ttl:
+            warnings += 1
+            ages.append(f"{short} {days} d ⚠️ vencida")
+        else:
+            ages.append(f"{short} {_ago(now, ts) if days < 1 else f'hace {days} d'}")
+    lines.append("  " + " · ".join(ages))
+    return warnings
+
+
 def maybe_send(
     storage: Storage,
     stores: StoresConfig,
@@ -100,6 +143,7 @@ def maybe_send(
     now: datetime,
     *,
     automatic: list[str],
+    tracked: TrackedConfig | None = None,
     client: TelegramClient | None,
     force: bool = False,
     dry_run: bool = False,
@@ -109,7 +153,7 @@ def maybe_send(
     """Manda el heartbeat si toca (o si se fuerza). Devuelve qué pasó, o None si no tocaba."""
     if not (force or is_due):
         return None
-    hb = build(storage, stores, schedule, now, automatic=automatic)
+    hb = build(storage, stores, schedule, now, automatic=automatic, tracked=tracked)
     if dry_run:
         print(hb.text)
         return "dry-run"

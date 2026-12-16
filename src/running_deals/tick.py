@@ -1,4 +1,5 @@
-"""Un tick del scheduler: corre las tiendas vencidas y, si toca, manda el heartbeat.
+"""Un tick del scheduler: procesa las capturas manuales pendientes, corre las tiendas vencidas y,
+si toca, manda el heartbeat.
 
 Lo dispara GitHub Actions cada 15 min (`tick --where cloud`). También sirve a mano en la Mac.
 Devuelve un `TickResult` que el workflow guarda como status/last_run.json (sin datos sensibles).
@@ -13,6 +14,7 @@ from typing import Any
 
 import structlog
 
+from running_deals.capture.process import CaptureBatch
 from running_deals.config import Where
 from running_deals.runner import Runner, RunResult
 from running_deals.scheduler import Due, Schedule
@@ -22,6 +24,8 @@ log = structlog.get_logger()
 
 # (ahora, forzado) -> "sent" | "dry-run" | None si no tocaba
 HeartbeatHook = Callable[[datetime, bool], str | None]
+# ahora -> lote de capturas procesadas (manual_captures)
+CapturesHook = Callable[[datetime], CaptureBatch]
 
 
 @dataclass
@@ -33,10 +37,21 @@ class TickResult:
     heartbeat: str | None = None
     event: str | None = None
     debug_files: int = 0  # crudos guardados en data/debug/ por fallas de parseo
+    captures: CaptureBatch | None = None
+    captures_error: str | None = None  # el procesamiento entero falló (las tiendas igual corren)
 
     @property
     def did_something(self) -> bool:
-        return bool(self.results) or self.heartbeat == "sent"
+        processed = self.captures is not None and self.captures.total > 0
+        return bool(self.results) or self.heartbeat == "sent" or processed
+
+    @property
+    def failed(self) -> bool:
+        stores = any(r.status.value in ("blocked", "error") for r in self.results)
+        captures = self.captures_error is not None or (
+            self.captures is not None and self.captures.counts["error"] > 0
+        )
+        return stores or captures or (self.heartbeat or "").startswith("error")
 
     def to_status(self, github_run_id: str | None = None) -> dict[str, Any]:
         """Estado chico para la rama `status`: nada sensible (sin URLs de base ni tokens)."""
@@ -55,6 +70,7 @@ class TickResult:
                 }
                 for r in self.results
             },
+            "captures": self.captures.to_status() if self.captures else None,
             "heartbeat": self.heartbeat,
             "debug_files": self.debug_files,
         }
@@ -70,9 +86,17 @@ async def run_tick(
     force_stores: Sequence[str] = (),
     heartbeat: HeartbeatHook | None = None,
     force_heartbeat: bool = False,
+    captures: CapturesHook | None = None,
 ) -> TickResult:
     event = schedule.event_at(now)
     result = TickResult(started_at=now, where=where, event=event.name if event else None)
+    # Capturas manuales: solo la nube las procesa (cada tick; consulta barata si no hay nada).
+    if captures is not None and where == "cloud":
+        try:
+            result.captures = captures(now)
+        except Exception as e:  # no frena las tiendas
+            log.exception("procesamiento de capturas falló")
+            result.captures_error = f"{type(e).__name__}: {e}"[:300]
     for key in runner.runnable_stores(where=where):
         if key in force_stores:
             result.due.append(Due(key, "forzada a mano"))
