@@ -12,8 +12,8 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Fase 0 (discovery): hecha el 2026-12-15 → `docs/discovery.md`.
 - Fase 1 (esqueleto + VTEX Newsport/Nike + talles): hecha el 2026-12-15. Talles de Nike **confirmados**: US 10.5 y 11.
 - Fase 2 (SFCC: Dexter, moov, stockcenter): hecha el 2026-12-15.
-- Fase 2.5 (cloud gratis: Supabase + GitHub Actions + heartbeat): código hecho el 2026-12-15. Falta la puesta en marcha del usuario (`docs/cloud-setup.md`) y reescribir el autor de los commits a su noreply antes del primer push.
-- Próxima: Fase 3 (captura asistida de adidas), **a re-planificar**: el userscript inserta directo en una tabla `manual_captures` de Supabase (key anon, RLS solo INSERT, constraints de tamaño y campos), **sin capture-server**. La siguiente corrida cloud procesa las filas (parseo en Python, dedup URL+precio en 10 min, snapshots `manual_capture` en `adidas_manual`, estado procesada/error). Badge "✓ enviado (se procesa en la próxima corrida)" y comando `captures`.
+- Fase 2.5 (cloud gratis: Supabase + GitHub Actions + heartbeat): hecha el 2026-12-16. Historial reescrito con `git filter-repo` (autor noreply, IP de fixtures, imagen de talles de Nike y tokens de los `.gz` fuera) antes del primer push. En producción: repo público, Supabase migrado (`rd_pipeline`, Data API cerrada), Telegram, primera corrida manual ok (4 tiendas cloud, sin bloqueos desde IPs de GitHub), `RD_CRON_ENABLED=true` y LaunchAgent de Nike instalado (primera corrida ok).
+- En curso: Fase 3 (captura asistida de adidas con inserción directa en Supabase), en plan mode.
 
 ## Fases (v2)
 1. Esqueleto + parser VTEX compartido + Newsport + Nike + módulo de talles. **Frenar para que confirme los talles de Nike.**
@@ -50,7 +50,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   - **Headless queda bloqueado (403 de Cloudflare en la home); hace falta Chrome visible** (`headless: false` en `config/stores.yaml`). Por eso Nike corre solo en la Mac (LaunchAgent, sesión gráfica).
   - La búsqueda `ft=` de VTEX con varias palabras pierde resultados en nike.com.ar: usar términos de una palabra (`alphafly`, `vaporfly`).
 - **adidas.com.ar:** **sin collector automático.** Precio de referencia, en orden de prioridad:
-  1. `manual_capture`: un userscript lee la página que **yo** abrí a mano (nunca hace requests propios) y lo envía a un capture-server en 127.0.0.1 con token y deduplicación de 10 min. Vale durante `manual_capture_ttl_days` (default 7).
+  1. `manual_capture`: un userscript lee la página que **yo** abrí a mano (nunca hace requests propios) y lo inserta directo en la tabla `manual_captures` de Supabase vía la Data API (publishable key; RLS: `anon` solo INSERT, con constraints de tamaño y campos). **Sin capture-server.** El siguiente tick cloud procesa las filas (parseo en Python, dedup URL+precio en 10 min, snapshots `manual_capture` en `adidas_manual`, estado procesada/error). Vale durante `manual_capture_ttl_days` (default 7).
   2. Tienda oficial de adidas en Mercado Libre (API oficial).
   3. Máximo `ListPrice` entre revendedores para el mismo código.
 
