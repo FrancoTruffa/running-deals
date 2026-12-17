@@ -22,4 +22,4 @@ heartbeat:
 
 # Disparador del tick: pg_cron de Supabase → workflow_dispatch (ops/supabase/tick_trigger.sql).
 ops:
-  github_token_expires: null    # fecha de vencimiento del token fine-grained (ej. 2027-12-16)
+  github_token_expires: 2027-12-17   # token fine-grained del disparador (Vault)
