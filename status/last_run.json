@@ -1,13 +1,21 @@
 {
-  "ts": "2026-12-17T19:34:13+00:00",
-  "github_run_id": "50139391834",
+  "ts": "2026-12-17T20:34:05+00:00",
+  "github_run_id": "50151220266",
   "where": "cloud",
   "event": null,
   "stores": {},
   "captures": {
-    "total": 2,
-    "processed": 1,
-    "rejected": 1
+    "total": 0
+  },
+  "offers": {
+    "evaluated": 28,
+    "hits": 2,
+    "new": 2,
+    "closed": 0,
+    "sent": 0,
+    "enabled": false,
+    "nudge": "pending",
+    "errors": 0
   },
   "heartbeat": null,
   "debug_files": 0
