@@ -15,7 +15,7 @@ Es un proyecto de uso personal y de baja frecuencia:
 | nike.com.ar | Solo en una Mac (LaunchAgent; necesita Chrome visible) |
 | adidas.com.ar | Sin collector: un userscript lee la página que **vos** abrís a mano y la inserta en Supabase; el tick la procesa |
 | Base de datos | Supabase Postgres (plan Free) |
-| Aviso diario | Telegram |
+| Aviso diario y alertas de ofertas | Telegram |
 
 Puesta en marcha paso a paso: [`docs/cloud-setup.md`](docs/cloud-setup.md).
 
@@ -65,6 +65,24 @@ El match es siempre por código de artículo (`config/tracked.yaml`). El heartbe
 - **Desvinculados por género:** si la captura de la página propia de adidas de un código mapeado
   dice "mujer", el código deja de estar vinculado a su modelo en todas las tiendas y no entra en
   alertas. Sacalo de `tracked.yaml`.
+
+## Alertas de ofertas
+
+Cada tick de la nube evalúa las reglas de `config/rules.yaml` solo sobre **mis talles con stock**:
+- arranque en frío;
+- mínimo de 90 días;
+- mediana de 60 días ponderada por tiempo;
+- contra el oficial;
+- descuento por color.
+
+Manda un mensaje por modelo, con el link de cada tienda y desde cuándo está ese precio. Si el mismo precio aparece en Dexter y Stock Center, va en una sola alerta. Una alerta no se repite salvo que el precio baje más.
+
+- `uv run running-deals rules`: dry-run, qué saldría ahora (no escribe nada). `--all` muestra la tabla de cada talle que cumple.
+- `uv run running-deals rules --send-test [--code FD8311-800]`: manda las ofertas de ahora con `[PRUEBA]` para ver el formato.
+- **El envío real se activa** con la variable de repo `RD_ALERTS_ENABLED=true` (Settings → Secrets and variables → Actions → Variables). Hasta entonces, el tick guarda las alertas en la tabla `alerts` sin mandarlas.
+- **Promos bancarias:** `config/bank_promos.yaml`. Cargá tus tarjetas en `my_cards` y las promos con vigencia. El precio con banco se muestra aparte.
+- **Colores que no querés:** `exclude_colors` en el modelo de `tracked.yaml` (código o texto del color).
+- **Empujones de adidas:** un mensaje con links para que abras la página y la captures. Sale cuando venció la captura, cuando un revendedor bajó el modelo o cuando empieza un evento. El link sale de `adidas_url` en `tracked.yaml`; si falta, el mensaje lo avisa.
 
 ## Desarrollo
 
