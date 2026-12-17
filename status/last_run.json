@@ -1,35 +1,35 @@
 {
-  "ts": "2026-12-16T18:27:47+00:00",
-  "github_run_id": "49871826265",
+  "ts": "2026-12-17T00:42:58+00:00",
+  "github_run_id": "49943771251",
   "where": "cloud",
   "event": null,
   "stores": {
     "newsport": {
-      "status": "error",
-      "listings": 0,
-      "snapshots_new": 0,
-      "snapshots_unchanged": 0,
+      "status": "ok",
+      "listings": 22,
+      "snapshots_new": 97,
+      "snapshots_unchanged": 207,
       "requests": 11
     },
     "dexter": {
-      "status": "error",
-      "listings": 0,
-      "snapshots_new": 0,
-      "snapshots_unchanged": 0,
+      "status": "ok",
+      "listings": 8,
+      "snapshots_new": 17,
+      "snapshots_unchanged": 113,
       "requests": 20
     },
     "moov": {
-      "status": "error",
-      "listings": 0,
-      "snapshots_new": 0,
+      "status": "ok",
+      "listings": 1,
+      "snapshots_new": 17,
       "snapshots_unchanged": 0,
       "requests": 13
     },
     "stockcenter": {
-      "status": "error",
-      "listings": 0,
-      "snapshots_new": 0,
-      "snapshots_unchanged": 0,
+      "status": "ok",
+      "listings": 8,
+      "snapshots_new": 18,
+      "snapshots_unchanged": 112,
       "requests": 20
     }
   },
@@ -37,5 +37,5 @@
     "total": 0
   },
   "heartbeat": null,
-  "debug_files": 4
+  "debug_files": 0
 }
