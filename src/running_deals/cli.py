@@ -20,7 +20,10 @@ from running_deals.capture.process import CaptureBatch, process_pending
 from running_deals.config import (
     CONFIG_DIR,
     DATA_DIR,
+    EventWindow,
     Where,
+    load_bank_promos,
+    load_rules,
     load_schedule,
     load_size_charts,
     load_stores,
@@ -30,6 +33,15 @@ from running_deals.domain import DISPLAY_TZ, CollectorReport, ListingStatus
 from running_deals.env import in_github_actions, load_dotenv
 from running_deals.money import fmt_ars
 from running_deals.notify import telegram
+from running_deals.offers.engine import RULE_LABELS
+from running_deals.offers.run import (
+    ENV_FLAG,
+    OffersContext,
+    OffersResult,
+    alerts_enabled,
+    preview_messages,
+    run_offers,
+)
 from running_deals.runner import COLLECTORS, Runner, RunResult
 from running_deals.scheduler import Schedule
 from running_deals.sizing import SizeNormalizer
@@ -38,7 +50,7 @@ from running_deals.storage.factory import describe as describe_storage
 from running_deals.storage.factory import open_storage
 from running_deals.storage.raw import RawStore
 from running_deals.storage.sql import SqlStorage
-from running_deals.tick import CapturesHook, HeartbeatHook, TickResult, run_tick
+from running_deals.tick import CapturesHook, HeartbeatHook, OffersHook, TickResult, run_tick
 from running_deals.tracked_edit import add_model, add_style_code, infer_brand
 
 app = typer.Typer(
@@ -262,6 +274,7 @@ def tick(
                 heartbeat=_heartbeat_hook(st, schedule),
                 force_heartbeat=heartbeat_now,
                 captures=_captures_hook(st, runner),
+                offers=_offers_hook(st, runner),
             )
         )
     except (KeyError, ValueError) as e:
@@ -281,6 +294,10 @@ def tick(
         console.print(f"• {d.store}: {d.reason}")
     if res.results:
         _print_results(res.results, verbose=verbose)
+    if res.offers is not None:
+        _print_offers(res.offers, dry_run=False)
+    if res.offers_error:
+        console.print(f"[red]Reglas de ofertas: {res.offers_error}[/]")
     if res.heartbeat:
         console.print(f"Heartbeat: {res.heartbeat}")
     _write_status(status_file, res)
@@ -387,6 +404,51 @@ def _captures_hook(st: SqlStorage, runner: Runner) -> CapturesHook:
     return lambda now: process_pending(
         st, runner.raw, tracked=runner.tracked, stores=runner.stores, sizes=runner.sizes, now=now
     )
+
+
+def _offers_ctx(runner: Runner | None = None) -> OffersContext:
+    return OffersContext(
+        tracked=runner.tracked if runner else load_tracked(),
+        rules=load_rules(),
+        promos=load_bank_promos(),
+        stores=runner.stores if runner else load_stores(),
+    )
+
+
+def _offers_hook(st: SqlStorage, runner: Runner) -> OffersHook:
+    def hook(now: datetime, event: EventWindow | None) -> OffersResult:
+        client = telegram.from_env() if alerts_enabled() else None
+        try:
+            return run_offers(
+                st,
+                _offers_ctx(runner),
+                now=now,
+                event=event,
+                client=client,
+                enabled=alerts_enabled(),
+            )
+        finally:
+            if client is not None:
+                client.close()
+
+    return hook
+
+
+def _print_offers(r: OffersResult, *, dry_run: bool) -> None:
+    state = "envío activado" if r.enabled else f"envío apagado ({ENV_FLAG} != true)"
+    console.print(
+        f"Ofertas: {r.evaluated} talles míos con stock · {r.hits} cumplen reglas · "
+        f"{r.new} alertas nuevas · {r.kept} siguen abiertas · {r.closed} cerradas · "
+        f"{r.suppressed} en cooldown · {r.sent} mandadas · {state}"
+    )
+    if r.nudge:
+        console.print(f"Empujón de adidas: {r.nudge}")
+    for e in r.errors:
+        console.print(f"[red]Telegram: {e}[/]")
+    if dry_run:
+        for m in r.messages:
+            console.print("")
+            console.print(m, markup=False, highlight=False)
 
 
 def _print_batch(b: CaptureBatch) -> None:
@@ -688,3 +750,97 @@ def add_model_cmd(
 
 if __name__ == "__main__":
     app()
+
+
+@app.command()
+def rules(
+    send_test: Annotated[
+        bool,
+        typer.Option("--send-test", help="Mandar a Telegram las ofertas de ahora con [PRUEBA]"),
+    ] = False,
+    code: Annotated[
+        str | None, typer.Option(help="Con --send-test: solo este código (ej. FD8311-800)")
+    ] = None,
+    show_all: Annotated[
+        bool, typer.Option("--all", help="Tabla con cada talle que cumple, con historia y flags")
+    ] = False,
+) -> None:
+    """Reglas de ofertas en seco: qué alertas y empujones saldrían ahora (no escribe nada)."""
+    st = _storage()
+    now = datetime.now(UTC)
+    ctx = _offers_ctx()
+    try:
+        if send_test:
+            msgs = preview_messages(st, ctx, now=now, code=code)
+            if not msgs:
+                console.print("[yellow]No hay ofertas ahora (nada para mandar).[/]")
+                raise typer.Exit(code=1)
+            client = telegram.from_env()
+            if client is None:
+                console.print("[red]Faltan TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID en .env[/]")
+                raise typer.Exit(code=2)
+            try:
+                for m in msgs:
+                    client.send(m)
+            except telegram.TelegramError as e:
+                console.print(f"[red]Telegram: {e}[/]")
+                raise typer.Exit(code=1) from e
+            finally:
+                client.close()
+            console.print(f"Mandados {len(msgs)} mensajes [PRUEBA]:", markup=False)
+            for m in msgs:
+                console.print("")
+                console.print(m, markup=False, highlight=False)
+            return
+        res = run_offers(
+            st,
+            ctx,
+            now=now,
+            event=Schedule(load_schedule()).event_at(now),
+            client=None,
+            enabled=alerts_enabled(),
+            dry_run=True,
+        )
+        if show_all:
+            _print_evaluation(st, ctx, now)
+    finally:
+        st.close()
+    _print_offers(res, dry_run=True)
+
+
+def _print_evaluation(st: SqlStorage, ctx: OffersContext, now: datetime) -> None:
+    from running_deals.offers.engine import evaluate
+
+    ev = evaluate(
+        st.rule_points(), st.reference_rows(), tracked=ctx.tracked, rules=ctx.rules, now=now
+    )
+    t = Table(title="Talles míos con stock que cumplen alguna regla (antes del antispam)")
+    for col in (
+        "modelo",
+        "talle",
+        "código",
+        "tienda",
+        "venta",
+        "lista",
+        "desc.",
+        "hist.",
+        "reglas",
+    ):
+        t.add_column(col)
+    for h in sorted(ev.hits, key=lambda h: (h.model, h.size_us, h.sale)):
+        t.add_row(
+            h.model,
+            h.size_us,
+            h.code,
+            h.store,
+            fmt_ars(h.sale),
+            fmt_ars(h.list_price),
+            f"{h.discount * 100:.0f} %",
+            f"{h.history_days:.1f} d",
+            ", ".join(RULE_LABELS.get(r, r) for r in h.rules)
+            + (f" [{', '.join(h.flags)}]" if h.flags else ""),
+        )
+    console.print(t)
+    console.print(f"{ev.evaluated} talles míos con stock evaluados")
+    for x in ev.excluded:
+        console.print(f"[dim]excluido: {x}[/]")

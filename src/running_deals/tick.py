@@ -1,5 +1,5 @@
-"""Un tick del scheduler: procesa las capturas manuales pendientes, corre las tiendas vencidas y,
-si toca, manda el heartbeat.
+"""Un tick del scheduler: procesa las capturas manuales pendientes, corre las tiendas vencidas,
+evalúa las reglas de ofertas (alertas y empujones) y, si toca, manda el heartbeat.
 
 Lo dispara pg_cron de Supabase cada 15 min vía workflow_dispatch (ops/supabase/tick_trigger.sql),
 con el cron de GitHub de respaldo (`tick --where cloud`). También sirve a mano en la Mac.
@@ -16,7 +16,8 @@ from typing import Any
 import structlog
 
 from running_deals.capture.process import CaptureBatch
-from running_deals.config import Where
+from running_deals.config import EventWindow, Where
+from running_deals.offers.run import OffersResult
 from running_deals.runner import Runner, RunResult
 from running_deals.scheduler import Due, Schedule
 from running_deals.storage.base import Storage
@@ -28,6 +29,8 @@ log = structlog.get_logger()
 HeartbeatHook = Callable[[datetime, bool], str | None]
 # ahora -> lote de capturas procesadas (manual_captures)
 CapturesHook = Callable[[datetime], CaptureBatch]
+# (ahora, evento) -> reglas de ofertas, alertas y empujones
+OffersHook = Callable[[datetime, EventWindow | None], OffersResult]
 
 
 @dataclass
@@ -41,11 +44,14 @@ class TickResult:
     debug_files: int = 0  # crudos guardados en data/debug/ por fallas de parseo
     captures: CaptureBatch | None = None
     captures_error: str | None = None  # el procesamiento entero falló (las tiendas igual corren)
+    offers: OffersResult | None = None
+    offers_error: str | None = None
 
     @property
     def did_something(self) -> bool:
         processed = self.captures is not None and self.captures.total > 0
-        return bool(self.results) or self.heartbeat == "sent" or processed
+        offers = self.offers is not None and (self.offers.new or self.offers.closed)
+        return bool(self.results) or self.heartbeat == "sent" or processed or bool(offers)
 
     @property
     def failed(self) -> bool:
@@ -53,7 +59,8 @@ class TickResult:
         captures = self.captures_error is not None or (
             self.captures is not None and self.captures.counts["error"] > 0
         )
-        return stores or captures or (self.heartbeat or "").startswith("error")
+        offers = self.offers_error is not None or bool(self.offers and self.offers.errors)
+        return stores or captures or offers or (self.heartbeat or "").startswith("error")
 
     def to_status(self, github_run_id: str | None = None) -> dict[str, Any]:
         """Estado chico para la rama `status`: nada sensible (sin URLs de base ni tokens)."""
@@ -73,6 +80,7 @@ class TickResult:
                 for r in self.results
             },
             "captures": self.captures.to_status() if self.captures else None,
+            "offers": self.offers.to_status() if self.offers else None,
             "heartbeat": self.heartbeat,
             "debug_files": self.debug_files,
         }
@@ -89,6 +97,7 @@ async def run_tick(
     heartbeat: HeartbeatHook | None = None,
     force_heartbeat: bool = False,
     captures: CapturesHook | None = None,
+    offers: OffersHook | None = None,
 ) -> TickResult:
     event = schedule.event_at(now)
     result = TickResult(started_at=now, where=where, event=event.name if event else None)
@@ -117,6 +126,14 @@ async def run_tick(
         log.info("tienda vencida", store=due.store, reason=due.reason)
         result.results.append(await runner.run_store(due.store))
     result.debug_files = len(runner.raw.debug_saved)
+    # Reglas de ofertas: solo en la nube (el token de Telegram vive en GitHub Secrets). Evalúa
+    # todos los datos, Nike incluido (lo cargó el LaunchAgent).
+    if offers is not None and where == "cloud":
+        try:
+            result.offers = offers(now, event)
+        except Exception as e:  # no frena el heartbeat
+            log.exception("reglas de ofertas fallaron")
+            result.offers_error = f"{type(e).__name__}: {e}"[:300]
     if heartbeat is not None:
         result.heartbeat = heartbeat(now, force_heartbeat)
     return result

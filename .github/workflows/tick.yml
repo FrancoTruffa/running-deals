@@ -7,6 +7,8 @@
 #
 # El cron queda inactivo hasta que la variable de repo RD_CRON_ENABLED valga 'true'
 # (Settings → Secrets and variables → Actions → Variables). Antes, solo el disparo manual.
+# Igual con RD_ALERTS_ENABLED: el tick evalúa las reglas de ofertas siempre, pero solo manda las
+# alertas y los empujones de adidas por Telegram si vale 'true'.
 name: tick
 
 on:
@@ -59,6 +61,9 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           FORCE_STORE: ${{ inputs.force_store }}
           HEARTBEAT_NOW: ${{ inputs.heartbeat_now }}
+          # alertas de ofertas por Telegram: solo con la variable de repo en 'true'; si no, el
+          # tick las evalúa y las guarda en `alerts` sin mandarlas
+          RD_ALERTS_ENABLED: ${{ vars.RD_ALERTS_ENABLED }}
           COLUMNS: "160"
         run: |
           set -o pipefail
