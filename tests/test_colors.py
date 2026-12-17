@@ -11,7 +11,7 @@ import pytest
 from running_deals.collectors.vtex import product_color
 from running_deals.domain import Listing, ListingStatus
 from running_deals.sizing import SizeNormalizer
-from running_deals.storage.sqlite import SqliteStorage
+from running_deals.storage.sqlite import SCHEMA_VERSION, SqliteStorage
 from tests.conftest import fixture_json
 from tests.test_sfcc import _pdp
 
@@ -84,5 +84,5 @@ def test_old_sqlite_gets_color_column(tmp_path: Path) -> None:
     cols = {r[1] for r in st.conn.execute("PRAGMA table_info(listings)")}
     assert {"color_name", "suggested_new_model", "unmapped_reason"} <= cols
     assert st.conn.execute("SELECT count(*) FROM unlinked_codes").fetchone()[0] == 0
-    assert st.conn.execute("PRAGMA user_version").fetchone()[0] == 4
+    assert st.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     st.close()

@@ -665,3 +665,64 @@ def test_pg_claim_skips_locked_rows(pg: SqlStorage) -> None:
             assert other.claim_captures(T0) == []  # el proceso local la saltea
     finally:
         other.close()
+
+
+# ---------------- reglas de ofertas y alertas (Fase 5) ----------------
+
+
+def test_rule_points_only_mapped_with_store_kind(st: SqlStorage) -> None:
+    lid = st.upsert_listing(_listing(), T0)
+    st.insert_snapshots(lid, _run(st, T0), [_snap("43"), _snap("42")], T0)
+    st.upsert_listing(
+        replace(_listing("P2", "ZZ0000"), status=ListingStatus.UNMAPPED, model_name=None), T0
+    )
+    pts = st.rule_points()
+    assert {(p.size_raw, p.size_us) for p in pts} == {("43", "10.5"), ("42", None)}
+    p = next(p for p in pts if p.size_raw == "43")
+    assert (p.store, p.store_kind, p.model_name, p.brand) == (
+        "newsport",
+        "reseller",
+        MODEL,
+        "adidas",
+    )
+    assert (p.sale_price, p.list_price, p.in_stock, p.style_code) == (
+        100_00,
+        200_00,
+        True,
+        "KH7343",
+    )
+    assert p.ts == T0 and p.last_seen == T0
+
+
+def test_alerts_roundtrip_close_and_sent(st: SqlStorage) -> None:
+    from running_deals.storage.base import AlertRow
+
+    a = AlertRow(
+        created_at=T0,
+        akey=f"{MODEL}|10.5|KH7343",
+        model_name=MODEL,
+        size_us="10.5",
+        style_code="KH7343",
+        color_name="Lucid Red",
+        rules=["cold_start", "color"],
+        flags=["inflated"],
+        sale_price=300_00,
+        list_price=500_00,
+        reference_price=None,
+        reference_source=None,
+        price_since=T0 - timedelta(days=1),
+        stores=[{"store": "dexter", "url": "https://x.test/a"}],
+        details={"min_90": 300_00},
+    )
+    aid = st.insert_alert(a)
+    got = st.alerts(open_only=True)
+    assert len(got) == 1 and got[0].id == aid
+    assert got[0].rules == ["cold_start", "color"] and got[0].flags == ["inflated"]
+    assert got[0].stores == a.stores and got[0].details == {"min_90": 300_00}
+    assert got[0].sent_at is None and got[0].price_since == a.price_since
+    st.mark_alerts_sent([aid], T0)
+    st.close_alerts([aid], T0 + timedelta(hours=1))
+    assert st.alerts(open_only=True) == []
+    (row,) = st.alerts(since=T0)
+    assert row.sent_at == T0 and row.closed_at == T0 + timedelta(hours=1)
+    assert st.alerts(since=T0 + timedelta(seconds=1)) == []

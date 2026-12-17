@@ -1,0 +1,39 @@
+# Reglas de ofertas (Fase 5). Se evalúan en cada tick cloud, solo sobre MIS talles con stock
+# (target_sizes de tracked.yaml), con el último precio de cada listing + talle.
+# Porcentajes como fracción (0.30 = 30 %). Umbrales de docs/prompts/v2.md: revisarlos a los 21
+# días de historia (2027-01-06), cuando la mediana y el mínimo tengan datos de verdad.
+
+cold_start:            # menos de `max_history_days` de historia del listing + talle
+  max_history_days: 21
+  min_discount: 0.30   # sobre el list_price de la tienda
+  list_tolerance: 0.05 # ese list_price tiene que coincidir con la referencia oficial u otra tienda
+
+historical_min:        # nuevo mínimo (estricto) de los últimos `window_days`
+  window_days: 90
+  min_coverage_days: 21
+
+median:                # mediana ponderada por tiempo (cada precio pesa lo que duró)
+  window_days: 60
+  min_coverage_days: 14
+  min_discount: 0.20
+
+official:              # revendedor contra la referencia oficial (nike.com.ar / captura de adidas)
+  min_discount: 0.20
+
+color:                 # contra la mediana de list_price de los otros colores del modelo
+  min_discount: 0.15
+
+flags:
+  inflated_lookback_days: 14   # la lista subió en estos días antes del descuento
+
+# Un listing que no se vio en este tiempo no se evalúa (Nike sin correr, producto despublicado).
+stale_hours: 36
+
+antispam:
+  min_drop: 0.03       # la misma alerta (modelo + talle + código) se repite solo si baja esto
+  cooldown_hours: 72   # tiempo mínimo para volver a avisar algo que se cerró (volvió a lista)
+
+nudges:                # empujones de captura de adidas (solo links)
+  reseller_drop: 0.15  # baja de un revendedor que amerita capturar el oficial
+  event_every_hours: 6 # en ventanas de evento, cada cuánto como máximo (fuera: 1 por día)
+  not_before: "09:00" # hora local (Córdoba)

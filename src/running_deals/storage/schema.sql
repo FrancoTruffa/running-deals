@@ -117,18 +117,6 @@ CREATE TABLE IF NOT EXISTS bank_promos (
     valid_to TEXT
 );
 
-CREATE TABLE IF NOT EXISTS alerts (
-    id INTEGER PRIMARY KEY,
-    ts TEXT NOT NULL,
-    listing_id INTEGER NOT NULL REFERENCES listings(id),
-    size_us TEXT,
-    rule TEXT NOT NULL,
-    price INTEGER NOT NULL,
-    reference_price INTEGER,
-    reference_source TEXT,
-    sent INTEGER NOT NULL DEFAULT 0
-);
-
 -- Captura asistida de adidas (Fase 3). En Postgres la llena el userscript vía la Data API
 -- (anon solo INSERT); acá existe para la paridad de esquema y para procesar en tests/local.
 CREATE TABLE IF NOT EXISTS manual_captures (
@@ -181,3 +169,28 @@ JOIN lst t ON t.listing_id = l.id
 JOIN seen o ON o.listing_id = l.id
 WHERE l.style_code IS NOT NULL AND s.key IN ('nike', 'adidas_manual')
 GROUP BY l.style_code, s.key;
+
+-- Alertas de ofertas (Fase 5): ver migrations/postgres/0005_alerts.sql (reemplazó a la tabla
+-- alerts del esquema inicial, que nunca se usó).
+CREATE TABLE IF NOT EXISTS alerts (
+    id INTEGER PRIMARY KEY,
+    created_at TEXT NOT NULL,
+    akey TEXT NOT NULL,
+    model_name TEXT NOT NULL,
+    size_us TEXT NOT NULL,
+    style_code TEXT NOT NULL,
+    color_name TEXT,
+    rules TEXT NOT NULL,
+    flags TEXT,
+    sale_price INTEGER NOT NULL,
+    list_price INTEGER NOT NULL,
+    reference_price INTEGER,
+    reference_source TEXT,
+    price_since TEXT NOT NULL,
+    stores TEXT NOT NULL,
+    details TEXT NOT NULL DEFAULT '{}',
+    sent_at TEXT,
+    closed_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_alerts_open ON alerts(akey) WHERE closed_at IS NULL;
+CREATE INDEX IF NOT EXISTS ix_alerts_created ON alerts(created_at);

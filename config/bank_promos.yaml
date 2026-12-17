@@ -1,0 +1,23 @@
+# Promos bancarias (carga manual). El precio efectivo se muestra APARTE en la alerta, nunca se
+# mezcla con el precio de la tienda. Solo se aplican las promos de tarjetas que están en my_cards.
+#
+# Campos de cada promo:
+#   store:      clave de stores.yaml (newsport, nike, dexter, moov, stockcenter, adidas_manual)
+#   bank:       banco o billetera, tal como figura en my_cards
+#   card:       tarjeta (visa, mastercard, amex, ...) o "*" si vale cualquiera de ese banco
+#   days:       días de la semana: lun mar mie jue vie sab dom (vacío = todos)
+#   pct:        reintegro o descuento, como fracción (0.20 = 20 %)
+#   cap:        tope de reintegro en pesos (opcional)
+#   installments: cuotas sin interés (opcional; se muestra, no cambia el precio)
+#   valid_from / valid_to: vigencia (inclusive)
+#
+# Ejemplos (comentados, NO son promos reales):
+#   - {store: dexter, bank: "Banco Ejemplo", card: visa, days: [mie], pct: 0.25, cap: 20000,
+#      installments: 6, valid_from: 2027-01-01, valid_to: 2027-01-31}
+#   - {store: newsport, bank: "Billetera Ejemplo", card: "*", days: [], pct: 0.10,
+#      valid_from: 2027-01-01, valid_to: 2027-03-31}
+
+my_cards: []
+#  - {bank: "Banco Ejemplo", card: visa}
+
+promos: []

@@ -30,10 +30,13 @@ from running_deals.domain import (
     fmt_size,
 )
 from running_deals.storage.base import (
+    AlertRow,
     CaptureRow,
     CaptureStats,
     CaptureStatus,
     HistoryRow,
+    ReferenceRow,
+    RulePoint,
     RunRow,
     SnapshotWrite,
     StoredListing,
@@ -540,6 +543,133 @@ class SqlStorage(ABC):
             )
             for r in self._all(sql + " ORDER BY style_code", params)
         ]
+
+    # ---------- reglas de ofertas y alertas (Fase 5) ----------
+
+    def rule_points(self) -> list[RulePoint]:
+        """Todos los snapshots de listings mapeados, en orden. La base es chica (plan Free); si
+        crece, acotar a la ventana más larga de las reglas."""
+        rows = self._all(
+            """SELECT p.listing_id, p.id AS snapshot_id, p.ts, p.size_raw, p.size_us,
+                      p.list_price, p.sale_price, p.in_stock, l.style_code, l.color_name, l.url,
+                      l.last_seen, s.key AS store, s.kind AS store_kind, m.name AS model_name,
+                      m.brand
+               FROM price_snapshots p
+               JOIN listings l ON l.id = p.listing_id
+               JOIN stores s ON s.id = l.store_id
+               JOIN models m ON m.id = l.model_id
+               WHERE l.status = 'mapped'
+               ORDER BY p.ts, p.id"""
+        )
+        return [
+            RulePoint(
+                listing_id=int(r["listing_id"]),
+                snapshot_id=int(r["snapshot_id"]),
+                ts=as_utc(r["ts"]) or datetime.now(UTC),
+                store=r["store"],
+                store_kind=r["store_kind"],
+                url=r["url"],
+                style_code=r["style_code"],
+                color_name=r["color_name"],
+                model_name=r["model_name"],
+                brand=r["brand"],
+                last_seen=as_utc(r["last_seen"]) or datetime.now(UTC),
+                size_raw=r["size_raw"],
+                size_us=None if r["size_us"] is None else str(r["size_us"]),
+                list_price=int(r["list_price"]),
+                sale_price=int(r["sale_price"]),
+                in_stock=bool(r["in_stock"]),
+            )
+            for r in rows
+        ]
+
+    def reference_rows(self) -> list[ReferenceRow]:
+        return [
+            ReferenceRow(
+                style_code=r["style_code"],
+                ts=as_utc(r["ts"]) or datetime.now(UTC),
+                reference_price=int(r["reference_price"]),
+                source=r["source"],
+                age_days=int(r["age_days"] or 0),
+            )
+            for r in self._all("SELECT * FROM reference_prices WHERE reference_price IS NOT NULL")
+        ]
+
+    def alerts(self, *, since: datetime | None = None, open_only: bool = False) -> list[AlertRow]:
+        sql = "SELECT * FROM alerts WHERE 1 = 1"
+        params: list[Any] = []
+        if since is not None:
+            sql += " AND created_at >= ?"
+            params.append(self._ts(since))
+        if open_only:
+            sql += " AND closed_at IS NULL"
+        return [
+            AlertRow(
+                id=int(r["id"]),
+                created_at=as_utc(r["created_at"]) or datetime.now(UTC),
+                akey=r["akey"],
+                model_name=r["model_name"],
+                size_us=r["size_us"],
+                style_code=r["style_code"],
+                color_name=r["color_name"],
+                rules=[x for x in (r["rules"] or "").split(",") if x],
+                flags=[x for x in (r["flags"] or "").split(",") if x],
+                sale_price=int(r["sale_price"]),
+                list_price=int(r["list_price"]),
+                reference_price=None if r["reference_price"] is None else int(r["reference_price"]),
+                reference_source=r["reference_source"],
+                price_since=as_utc(r["price_since"]) or datetime.now(UTC),
+                stores=json.loads(r["stores"]),
+                details=json.loads(r["details"] or "{}"),
+                sent_at=as_utc(r["sent_at"]),
+                closed_at=as_utc(r["closed_at"]),
+            )
+            for r in self._all(sql + " ORDER BY id", params)
+        ]
+
+    def insert_alert(self, alert: AlertRow) -> int:
+        with self._tx():
+            row = self._one(
+                """INSERT INTO alerts(created_at, akey, model_name, size_us, style_code, color_name,
+                       rules, flags, sale_price, list_price, reference_price, reference_source,
+                       price_since, stores, details, sent_at, closed_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) RETURNING id""",
+                (
+                    self._ts(alert.created_at),
+                    alert.akey,
+                    alert.model_name,
+                    alert.size_us,
+                    alert.style_code,
+                    alert.color_name,
+                    ",".join(alert.rules),
+                    ",".join(alert.flags) or None,
+                    alert.sale_price,
+                    alert.list_price,
+                    alert.reference_price,
+                    alert.reference_source,
+                    self._ts(alert.price_since),
+                    json.dumps(alert.stores, ensure_ascii=False, sort_keys=True),
+                    json.dumps(alert.details, ensure_ascii=False, sort_keys=True),
+                    self._ts(alert.sent_at) if alert.sent_at else None,
+                    self._ts(alert.closed_at) if alert.closed_at else None,
+                ),
+            )
+        assert row is not None
+        alert.id = int(row["id"])
+        return alert.id
+
+    def close_alerts(self, ids: list[int], ts: datetime) -> None:
+        with self._tx():
+            for i in ids:
+                self._execute(
+                    "UPDATE alerts SET closed_at = ? WHERE id = ? AND closed_at IS NULL",
+                    (self._ts(ts), i),
+                )
+
+    def mark_alerts_sent(self, ids: list[int], ts: datetime) -> None:
+        with self._tx():
+            for i in ids:
+                self._execute("UPDATE alerts SET sent_at = ? WHERE id = ?", (self._ts(ts), i))
 
     # ---------- variantes nuevas (excluidas por exclude_terms) ----------
 

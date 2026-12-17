@@ -85,6 +85,10 @@ class TrackedModel(_Strict):
     include_variants: list[str] = Field(default_factory=list)
     exclude_terms: list[str] = Field(default_factory=list)
     successor_of: str | None = None
+    # colores que no quiero en alertas: código ("JP6623") o texto del nombre del color ("rosa")
+    exclude_colors: list[str] = Field(default_factory=list)
+    # página de adidas.com.ar del modelo, para los empujones de captura (solo adidas)
+    adidas_url: str | None = Field(default=None, pattern=r"^https://www\.adidas\.com\.ar/")
 
     @field_validator("style_codes")
     @classmethod
@@ -277,3 +281,98 @@ def load_stores(path: Path | None = None) -> StoresConfig:
 
 def load_size_charts(path: Path | None = None) -> SizeChartsConfig:
     return SizeChartsConfig.model_validate(_load_yaml(path or CONFIG_DIR / "size_charts.yaml"))
+
+
+# ---------------- rules.yaml (Fase 5) ----------------
+
+
+class ColdStartRule(_Strict):
+    max_history_days: int = Field(default=21, ge=1)
+    min_discount: float = Field(default=0.30, gt=0, lt=1)
+    list_tolerance: float = Field(default=0.05, ge=0, lt=1)
+
+
+class HistoricalMinRule(_Strict):
+    window_days: int = Field(default=90, ge=1)
+    min_coverage_days: int = Field(default=21, ge=0)
+
+
+class MedianRule(_Strict):
+    window_days: int = Field(default=60, ge=1)
+    min_coverage_days: int = Field(default=14, ge=0)
+    min_discount: float = Field(default=0.20, gt=0, lt=1)
+
+
+class DiscountRule(_Strict):
+    min_discount: float = Field(gt=0, lt=1)
+
+
+class FlagsConfig(_Strict):
+    inflated_lookback_days: int = Field(default=14, ge=1)
+
+
+class AntispamConfig(_Strict):
+    min_drop: float = Field(default=0.03, ge=0, lt=1)
+    cooldown_hours: float = Field(default=72, ge=0)
+
+
+class NudgesConfig(_Strict):
+    reseller_drop: float = Field(default=0.15, gt=0, lt=1)
+    event_every_hours: float = Field(default=6, gt=0)
+    not_before: time = time(9, 0)  # hora local: ningún empujón de madrugada
+
+
+class RulesConfig(_Strict):
+    cold_start: ColdStartRule = Field(default_factory=ColdStartRule)
+    historical_min: HistoricalMinRule = Field(default_factory=HistoricalMinRule)
+    median: MedianRule = Field(default_factory=MedianRule)
+    official: DiscountRule = Field(default_factory=lambda: DiscountRule(min_discount=0.20))
+    color: DiscountRule = Field(default_factory=lambda: DiscountRule(min_discount=0.15))
+    flags: FlagsConfig = Field(default_factory=FlagsConfig)
+    stale_hours: float = Field(default=36, gt=0)
+    antispam: AntispamConfig = Field(default_factory=AntispamConfig)
+    nudges: NudgesConfig = Field(default_factory=NudgesConfig)
+
+
+def load_rules(path: Path | None = None) -> RulesConfig:
+    return RulesConfig.model_validate(_load_yaml(path or CONFIG_DIR / "rules.yaml") or {})
+
+
+# ---------------- bank_promos.yaml (Fase 5) ----------------
+
+Weekday = Literal["lun", "mar", "mie", "jue", "vie", "sab", "dom"]
+WEEKDAYS: tuple[str, ...] = ("lun", "mar", "mie", "jue", "vie", "sab", "dom")
+
+
+class Card(_Strict):
+    bank: str
+    card: str = "*"
+
+
+class BankPromo(_Strict):
+    store: str
+    bank: str
+    card: str = "*"
+    days: list[Weekday] = Field(default_factory=list)
+    pct: float = Field(gt=0, lt=1)
+    cap: int | None = Field(default=None, gt=0)  # tope de reintegro en pesos
+    installments: int | None = Field(default=None, ge=1)
+    valid_from: date
+    valid_to: date
+
+    @model_validator(mode="after")
+    def _order(self) -> BankPromo:
+        if self.valid_to < self.valid_from:
+            raise ValueError(f"promo {self.bank} en {self.store}: valid_to antes de valid_from")
+        return self
+
+
+class BankPromosConfig(_Strict):
+    my_cards: list[Card] = Field(default_factory=list)
+    promos: list[BankPromo] = Field(default_factory=list)
+
+
+def load_bank_promos(path: Path | None = None) -> BankPromosConfig:
+    return BankPromosConfig.model_validate(
+        _load_yaml(path or CONFIG_DIR / "bank_promos.yaml") or {}
+    )

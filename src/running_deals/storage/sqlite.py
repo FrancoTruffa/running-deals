@@ -13,7 +13,7 @@ from typing import Any
 
 from running_deals.storage.sql import SqlStorage
 
-SCHEMA_VERSION = 4  # v2: observations, kv, solo cambios; v3: manual_captures; v4: variantes
+SCHEMA_VERSION = 5  # v2: observations, kv; v3: manual_captures; v4: variantes; v5: alerts
 
 
 def _iso(ts: datetime) -> str:
@@ -62,6 +62,12 @@ class SqliteStorage(SqlStorage):
                 for col in ("color_name", "suggested_new_model", "unmapped_reason"):
                     if col not in cols:
                         self.conn.execute(f"ALTER TABLE listings ADD COLUMN {col} TEXT")
+                # v5: la tabla alerts del esquema inicial (nunca usada) se reemplaza
+                alert_cols = {r[1] for r in self.conn.execute("PRAGMA table_info(alerts)")}
+                if "listing_id" in alert_cols:
+                    if self.conn.execute("SELECT count(*) FROM alerts").fetchone()[0]:
+                        raise RuntimeError("alerts vieja con filas: revisar a mano antes de migrar")
+                    self.conn.execute("DROP TABLE alerts")
             self.conn.executescript(sql)
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
 

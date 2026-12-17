@@ -6,7 +6,7 @@ Implementaciones: `SqliteStorage` (tests y uso local) y `PostgresStorage` (Supab
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Any, Literal, Protocol
 
@@ -113,6 +113,59 @@ class VariantRow:
 
 
 @dataclass(frozen=True)
+class RulePoint:
+    """Un snapshot de un listing mapeado, con lo que necesitan las reglas de ofertas."""
+
+    listing_id: int
+    snapshot_id: int
+    ts: datetime
+    store: str
+    store_kind: str
+    url: str
+    style_code: str | None
+    color_name: str | None
+    model_name: str
+    brand: str
+    last_seen: datetime
+    size_raw: str
+    size_us: str | None
+    list_price: int
+    sale_price: int
+    in_stock: bool
+
+
+@dataclass(frozen=True)
+class ReferenceRow:
+    style_code: str
+    ts: datetime
+    reference_price: int
+    source: str
+    age_days: int
+
+
+@dataclass
+class AlertRow:
+    created_at: datetime
+    akey: str  # modelo|talle US|código
+    model_name: str
+    size_us: str
+    style_code: str
+    color_name: str | None
+    rules: list[str]
+    flags: list[str]
+    sale_price: int
+    list_price: int
+    reference_price: int | None
+    reference_source: str | None
+    price_since: datetime
+    stores: list[dict[str, str]]  # [{store, url, size_raw, since}]
+    details: dict[str, Any] = field(default_factory=dict)  # min_90, median_60, colors_list...
+    sent_at: datetime | None = None
+    closed_at: datetime | None = None
+    id: int | None = None
+
+
+@dataclass(frozen=True)
 class CaptureStats:
     by_status: dict[str, int]  # capturas recibidas en la ventana, por estado
     oldest_pending: (
@@ -174,6 +227,20 @@ class Storage(Protocol):
     def unlinked_codes(self, since: datetime | None = None) -> list[UnlinkedCode]: ...
 
     def variant_listings(self) -> list[VariantRow]: ...
+
+    def rule_points(self) -> list[RulePoint]: ...
+
+    def reference_rows(self) -> list[ReferenceRow]: ...
+
+    def alerts(
+        self, *, since: datetime | None = None, open_only: bool = False
+    ) -> list[AlertRow]: ...
+
+    def insert_alert(self, alert: AlertRow) -> int: ...
+
+    def close_alerts(self, ids: list[int], ts: datetime) -> None: ...
+
+    def mark_alerts_sent(self, ids: list[int], ts: datetime) -> None: ...
     def snapshots_since(self, since: datetime) -> int: ...
     def kv_get(self, key: str) -> str | None: ...
     def kv_set(self, key: str, value: str, ts: datetime) -> None: ...

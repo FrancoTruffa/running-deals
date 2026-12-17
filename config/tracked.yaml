@@ -3,6 +3,8 @@
 # El match es SIEMPRE por código de artículo, nunca por nombre.
 # Formato canónico: Nike "FD8311-300", adidas "JP6623".
 # Para sumar un código nuevo: `running-deals map-code <CODE> --model "<nombre>"`.
+# adidas_url: página de adidas.com.ar del modelo para los empujones de captura (sin URL, el
+# empujón avisa). exclude_colors: códigos o textos del color que no quiero en alertas.
 # Para sumar un modelo (ej. una variante del heartbeat): `running-deals add-model "<nombre>" --codes X,Y --search-terms "..."`.
 
 user:
@@ -54,6 +56,7 @@ models:
   # ---------------- adidas ----------------
   - name: "adidas Adizero Adios Pro 4"
     brand: adidas
+    adidas_url: "https://www.adidas.com.ar/zapatillas-adizero-adios-pro-4/JP6623.html"   # captura 3 (2026-12-17)
     search_terms: ["adios pro 4"]
     style_codes:
       - JP6623   # newsport
@@ -73,6 +76,7 @@ models:
 
   - name: "adidas Adizero Evo SL"
     brand: adidas
+    adidas_url: "https://www.adidas.com.ar/zapatillas-adizero-evo-sl/JR1912.html"   # fixture product_evo_sl
     search_terms: ["evo sl"]     # trae también SL 2 y ATR: se asignan por código
     # woven/tejidas: otro upper y otro precio de lista (modelo aparte, "Evo SL Woven")
     exclude_terms: ["evo sl 2", "atr", "exo", "woven", "tejidas", "zip"]
@@ -100,6 +104,7 @@ models:
 
   - name: "adidas Adizero Evo SL Woven"
     brand: adidas
+    adidas_url: "https://www.adidas.com.ar/zapatillas-adizero-evo-sl-woven/JR2024.html"   # product_link_list de JR1912
     search_terms: ["evo sl woven", "evo sl tejidas"]
     style_codes:
       - JR4728   # adidas.com.ar "Adizero EVO SL Tejidas"; dexter/stockcenter lo titulan "EVO SL Hombre"
