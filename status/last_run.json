@@ -1,6 +1,6 @@
 {
-  "ts": "2026-12-18T09:49:15+00:00",
-  "github_run_id": "50269662031",
+  "ts": "2026-12-18T12:48:57+00:00",
+  "github_run_id": "50298459261",
   "where": "cloud",
   "event": null,
   "stores": {
@@ -43,7 +43,7 @@
     "closed": 0,
     "sent": 0,
     "enabled": false,
-    "nudge": null,
+    "nudge": "pending",
     "errors": 0
   },
   "heartbeat": null,
