@@ -1,13 +1,13 @@
 {
-  "ts": "2026-12-19T12:49:01+00:00",
-  "github_run_id": "50489259967",
+  "ts": "2026-12-19T15:49:28+00:00",
+  "github_run_id": "50506980128",
   "where": "cloud",
   "event": null,
   "stores": {
     "newsport": {
       "status": "ok",
-      "listings": 22,
-      "snapshots_new": 0,
+      "listings": 24,
+      "snapshots_new": 18,
       "snapshots_unchanged": 304,
       "requests": 11
     },
@@ -28,8 +28,8 @@
     "stockcenter": {
       "status": "ok",
       "listings": 7,
-      "snapshots_new": 1,
-      "snapshots_unchanged": 129,
+      "snapshots_new": 0,
+      "snapshots_unchanged": 130,
       "requests": 20
     }
   },
@@ -37,8 +37,8 @@
     "total": 0
   },
   "offers": {
-    "evaluated": 24,
-    "hits": 1,
+    "evaluated": 16,
+    "hits": 0,
     "new": 0,
     "closed": 0,
     "sent": 0,
