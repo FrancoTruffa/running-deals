@@ -11,6 +11,16 @@ RD_HOME="__RD_HOME__"
 PROD="$RD_HOME/prod"
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) run-nike: $*"; }
 
+# Solo enchufada, o en batería si la estoy usando (UserIsActive=1: pantalla encendida y no un
+# DarkWake). En batería y en reposo no corre: nada de Chrome con caffeinate en la mochila.
+PMSET="${RD_PMSET:-/usr/bin/pmset}"
+if ! "$PMSET" -g batt | grep -q "AC Power"; then
+  if ! "$PMSET" -g assertions | grep -qE '^[[:space:]]*UserIsActive[[:space:]]+1'; then
+    log "saltado: en batería"
+    exit 0
+  fi
+fi
+
 # La Mac no se duerme mientras dure este proceso (el `exec` de abajo conserva el PID). Sin esto,
 # launchd arranca la corrida en un DarkWake de ~10 s, la Mac vuelve a dormir en el medio, Supabase
 # corta la conexión y la corrida queda sin terminar (18–20/12). -i: sueño por inactividad;

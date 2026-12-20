@@ -74,6 +74,19 @@ def rig(tmp_path: Path) -> dict[str, Path]:
         tmp_path / "gh",
         f'echo "gh $*" >> {calls}\ncat {status}\n',
     )
+    power = tmp_path / "power"
+    power.write_text("ac\n")
+    pmset = _exe(
+        tmp_path / "pmset",
+        f"""mode=$(cat {power})
+if [ "$2" = batt ]; then
+  [ "$mode" = ac ] && echo "Now drawing from 'AC Power'" || echo "Now drawing from 'Battery Power'"
+else
+  [ "$mode" = battery-active ] && echo "   UserIsActive                   1" \
+    || echo "   UserIsActive                   0"
+fi
+""",
+    )
     uv = _exe(tmp_path / "uv", f'echo "uv $* RD_ENV_FILE=$RD_ENV_FILE PWD=$PWD" >> {calls}\n')
     runner = tmp_path / "run-nike.sh"
     runner.write_text(
@@ -90,6 +103,8 @@ def rig(tmp_path: Path) -> dict[str, Path]:
         "calls": calls,
         "status": status,
         "runner": runner,
+        "power": power,
+        "pmset": pmset,
     }
 
 
@@ -97,7 +112,11 @@ def _run(rig: dict[str, Path], ci: str) -> subprocess.CompletedProcess[str]:
     rig["status"].write_text(ci)
     rig["calls"].write_text("")
     return subprocess.run(
-        ["/bin/bash", str(rig["runner"])], capture_output=True, text=True, check=False
+        ["/bin/bash", str(rig["runner"])],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "RD_PMSET": str(rig["pmset"])},
     )
 
 
@@ -132,3 +151,19 @@ def test_runner_keeps_mac_awake_while_running() -> None:
     text = (ROOT / "ops/launchd/run-nike.sh.template").read_text(encoding="utf-8")
     assert "/usr/bin/caffeinate -i -s -w $$ &" in text
     assert text.index("caffeinate") < text.index('exec "__UV__"')
+
+
+@pytest.mark.parametrize(
+    ("power", "runs"),
+    [("ac", True), ("battery-active", True), ("battery-idle", False)],
+)
+def test_runner_only_on_ac_or_in_use(rig: dict[str, Path], power: str, runs: bool) -> None:
+    rig["power"].write_text(power + "\n")
+    res = _run(rig, "completed success")
+    assert res.returncode == 0, res.stderr
+    calls = rig["calls"].read_text()
+    if runs:
+        assert "run-once --store nike" in calls
+    else:
+        assert "saltado: en batería" in res.stdout
+        assert calls == ""  # ni gh ni uv (tampoco git fetch: sale antes)
