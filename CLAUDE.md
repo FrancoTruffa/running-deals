@@ -2,6 +2,12 @@
 
 Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en mi talle**. La especificación vigente es `docs/prompts/v2.md`; `docs/prompts/v1.md` es la original, solo como histórico.
 
+## Principio: nada depende de mi Mac (2026-12-20)
+- El sistema tiene que funcionar **completo con la Mac apagada**: todo proceso de fondo corre en la nube (GitHub Actions + Supabase).
+- La única excepción vigente es Nike por el LaunchAgent, y es **temporal**: la Fase 4 (Mercado Libre) busca reemplazarlo con la tienda oficial de Nike en ML. Si ML cubre los modelos Nike, se desinstala el LaunchAgent.
+- La captura de adidas no cuenta: no es un proceso de fondo, solo corre cuando yo navego.
+- Nada nuevo puede depender de la Mac.
+
 ## Forma de trabajo
 - Se trabaja **por fases**. Cada fase empieza en plan mode, con el plan aprobado antes de escribir código. Al terminar: tests + ruff + mypy, resumen y **frenar para revisión**.
 - Commits chicos, uno por bloque lógico, con mensajes descriptivos.
@@ -14,7 +20,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Fase 2 (SFCC: Dexter, moov, stockcenter): hecha el 2026-12-15.
 - Fase 2.5 (cloud gratis: Supabase + GitHub Actions + heartbeat): hecha el 2026-12-16. Historial reescrito con `git filter-repo` (autor noreply, IP de fixtures, imagen de talles de Nike y tokens de los `.gz` fuera) antes del primer push. En producción: repo público, Supabase migrado (`rd_pipeline`, Data API cerrada), Telegram, primera corrida manual ok (4 tiendas cloud, sin bloqueos desde IPs de GitHub), `RD_CRON_ENABLED=true` y LaunchAgent de Nike instalado (primera corrida ok).
 - Fase 3 (captura asistida de adidas con inserción directa en Supabase): hecha el 2026-12-17. Prueba de punta a punta ok: captura 3 (JP6623) `processed`, $499.999 y mi talle con stock. Incluye selectores sobre la PDP real, `color_name` en todas las tiendas y otros colores de la página, fixtures reales, variantes (`unmapped` con `suggested_new_model`, `add-model`), Evo SL Woven aparte, red de seguridad por género y `data-api-check`.
-- **Orden cambiado: la Fase 5 va antes que la 4** (decidido el 2026-12-17).
+- **Orden cambiado: la Fase 5 va antes que la 4** (decidido el 2026-12-17). Siguiente: Fase 4, con prioridad en la tienda oficial de Nike en ML (para sacar la dependencia de la Mac).
 - En curso: Fase 5 (reglas + alertas por Telegram). Código hecho el 2026-12-17: `offers/` (motor, alertas, bancos, empujones), migración `0005` (reemplaza la tabla `alerts` vacía de la `0001`), `config/rules.yaml`, `config/bank_promos.yaml` (vacío; las promos las carga el usuario) y `adidas_url`/`exclude_colors` en `tracked.yaml`. **Envío real apagado** hasta que el usuario apruebe el formato (`rules --send-test`) y se cree la variable `RD_ALERTS_ENABLED=true`. Revisar umbrales a los 21 días de historia (2027-01-06). El 2026-12-20 se cerraron estos puntos:
   - formato final de la alerta;
   - las alertas guardadas con el envío apagado salen una vez al activarlo;
@@ -109,6 +115,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   - **Heartbeat por Telegram:** apagado salvo `RD_HEARTBEAT_TELEGRAM=true`. Los errores de Telegram y de GitHub nunca muestran tokens.
 - **Dead man's switch:** cada tick de la nube que termina bien hace un GET a `HEALTHCHECKS_PING_URL` (secret; sin él, se saltea). El check de healthchecks.io (15 min, gracia 45 min, aviso por mail) lo configura el usuario: `docs/cloud-setup.md` §9.
 - **Nike local:** LaunchAgent (`scripts/install_launchagent.sh`) cada 30 min, que respeta `min_interval_hours`; solo con sesión gráfica.
+  - **Solo enchufada:** `run-nike.sh` corre solo con "AC Power" (`pmset -g batt`), o en batería si la Mac está en uso (`UserIsActive 1`: pantalla encendida, no DarkWake). En batería y en reposo sale con "saltado: en batería".
   - **Mac dormida (causa de las corridas "sin terminar" del 18 al 20/12):** launchd disparaba en un DarkWake, la Mac volvía a dormir en el medio, Supabase cortaba la conexión y `finish_run` no podía escribir.
   - **Arreglo:**
     - `run-nike.sh` corre bajo `caffeinate -i -s`;
@@ -123,6 +130,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Los collectors solo extraen y normalizan. La clasificación por código produce `mapped`, `unmapped` (con snapshots y `suggested_model`) o descartado (mujer, otra marca o el título no contiene el término).
 - **Variantes (`exclude_terms`):** un producto que sale de la búsqueda de un modelo pero cae en sus `exclude_terms` (Woven, Exo, ATR, SE…) **no se descarta en silencio**: queda `unmapped` con `suggested_model` si otro modelo trackeado lo cubre, o con `suggested_new_model` (ej. "adidas Adizero Evo SL Woven") si no. El heartbeat las lista en "Variantes nuevas detectadas" (agrupadas, con cantidad de colores y precio de lista). **Los modelos no se crean solos:** se suman con `add-model` (ruamel, conserva comentarios; vincula los listings existentes). La captura de adidas usa la misma lógica (`covering_model`/`excluded_variant`).
 - **Red de seguridad por género:** si la captura de la página propia de adidas de un código de `tracked.yaml` dice mujer (`W`), el código va a `unlinked_codes` y sus listings de **todas** las tiendas quedan `unmapped` con `unmapped_reason = 'género mujer'` (no participan en alertas; `upsert_listing` y `sync_models` respetan la tabla aunque el código siga en `tracked.yaml`). El heartbeat lo avisa como advertencia. Una captura posterior que diga hombre/unisex lo vuelve a vincular.
+- **Códigos a revisar (`review_codes` en `tracked.yaml`, solo adidas):** quedan mapeados hasta que una captura de su página propia diga otro modelo (o una variante excluida). En ese caso se desvinculan en todas las tiendas (`unlinked_codes`, motivo "captura dice <modelo>"). El issue [revisar] los lista como pendiente, confirmado (sacalo de `review_codes`) o desvinculado. Ejemplo: HQ3301 ("Evo SL All Terrain" en Newsport) → Evo SL ATR.
 - `sync_models` también desvincula los listings cuyo código ya no está en ningún modelo, y mueve los que pasaron a otro.
 - VTEX: seller con `sellerDefault`; si no hay, el primero con `IsAvailable`. Los conflictos entre sellers se reportan y no se resuelven con ninguna regla. `promo_tags` guarda Teasers/PromotionTeasers/DiscountHighLight/GiftSkuIds/BuyTogether/RewardValue/clusterHighlights sin calcular precios.
 - `price_snapshots` es append-only (triggers). Una búsqueda por término y por corrida; los listings conocidos que no aparecen se consultan por `linkText`.
