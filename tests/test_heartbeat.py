@@ -71,7 +71,10 @@ def test_build_summary(storage: SqliteStorage, stores: StoresConfig) -> None:
     assert "newsport (cloud/local): 3 ok — última ok hace 60 min" in text
     assert "dexter (cloud/local): 1 blocked — última ok nunca ⚠️" in text
     assert "moov (cloud/local): 0 corridas — última ok hace 30 h ⚠️ sin corridas" in text
-    assert "nike (local): 0 corridas — última ok hace 30 h ⚠️ sin correr (¿Mac apagada?)" in text
+    assert (
+        "nike (local): 0 corridas — última ok hace 30 h ⚠️ sin corrida ok en 24 h "
+        "(¿Mac apagada o dormida?)" in text
+    )
     assert "Códigos nuevos sin mapear: JR9999" in text
     assert "MB de 500 MB" in text
     assert hb.warnings == 4 and "⚠️ 4 advertencias" in text.splitlines()[1]

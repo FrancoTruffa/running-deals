@@ -13,7 +13,6 @@ import typer
 from rich.console import Console
 from rich.table import Table
 
-from running_deals import heartbeat as heartbeat_mod
 from running_deals import logging as rd_logging
 from running_deals.capture import data_api
 from running_deals.capture.process import CaptureBatch, process_pending
@@ -32,7 +31,7 @@ from running_deals.config import (
 from running_deals.domain import DISPLAY_TZ, CollectorReport, ListingStatus
 from running_deals.env import in_github_actions, load_dotenv
 from running_deals.money import fmt_ars
-from running_deals.notify import telegram
+from running_deals.notify import github, healthchecks, telegram
 from running_deals.offers.engine import RULE_LABELS
 from running_deals.offers.run import (
     ENV_FLAG,
@@ -42,6 +41,7 @@ from running_deals.offers.run import (
     preview_messages,
     run_offers,
 )
+from running_deals.ops import heartbeat_telegram_enabled, run_ops, status_text
 from running_deals.runner import COLLECTORS, Runner, RunResult
 from running_deals.scheduler import Schedule
 from running_deals.sizing import SizeNormalizer
@@ -303,59 +303,75 @@ def tick(
     _write_status(status_file, res)
     if res.failed:
         raise typer.Exit(code=1)
+    if where == "cloud":
+        console.print(f"healthchecks.io: {healthchecks.ping()}")
 
 
 def _automatic_stores() -> list[str]:
     return [k for k, c in load_stores().stores.items() if c.enabled and c.platform in COLLECTORS]
 
 
-def _heartbeat(
-    st: SqlStorage, schedule: Schedule, now: datetime, *, force: bool, dry_run: bool
-) -> str | None:
-    client = telegram.from_env()
+def _heartbeat(st: SqlStorage, schedule: Schedule, now: datetime, *, force: bool) -> str | None:
+    """Avisos operativos del tick: alertas en issues, estado diario (issue) y, solo con
+    RD_HEARTBEAT_TELEGRAM=true, el heartbeat por Telegram."""
+    gh = github.from_env()
+    client = telegram.from_env() if heartbeat_telegram_enabled() else None
     try:
-        return heartbeat_mod.maybe_send(
+        return run_ops(
             st,
             load_stores(),
             schedule.cfg,
+            load_tracked(),
             now,
             automatic=_automatic_stores(),
-            tracked=load_tracked(),
-            client=client,
-            force=force,
-            dry_run=dry_run,
-            is_due=schedule.heartbeat_due(now, st.kv_get(heartbeat_mod.KV_KEY)),
-            local_date=schedule.local_date(now),
+            gh=gh,
+            telegram=client,
+            daily_due=schedule.heartbeat_due,
+            force_daily=force,
         )
-    except telegram.TelegramError as e:
-        return f"error: {e}"
     finally:
         if client is not None:
             client.close()
+        if gh is not None:
+            gh.close()
 
 
 def _heartbeat_hook(st: SqlStorage, schedule: Schedule) -> HeartbeatHook:
-    return lambda now, force: _heartbeat(st, schedule, now, force=force, dry_run=False)
+    return lambda now, force: _heartbeat(st, schedule, now, force=force)
 
 
 @app.command("heartbeat")
 def heartbeat_cmd(
-    dry_run: Annotated[bool, typer.Option("--dry-run", help="Mostrar sin enviar")] = False,
-    force: Annotated[bool, typer.Option("--force", help="Enviar aunque no sea la hora")] = False,
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Mostrar sin publicar")] = False,
+    force: Annotated[
+        bool, typer.Option("--force", help="Publicar el estado aunque no sea la hora")
+    ] = False,
 ) -> None:
-    """Resumen diario por Telegram (corridas de las últimas 24 h, tamaño de la base)."""
+    """Estado diario: el texto que va al issue "Estado de running-deals" (y a Telegram solo con
+    RD_HEARTBEAT_TELEGRAM=true). Con --force lo publica ya (en local, sin GITHUB_TOKEN, no hay
+    issue: solo Telegram si está activado)."""
     st = _storage()
+    now = datetime.now(UTC)
+    schedule = Schedule(load_schedule())
     try:
-        res = _heartbeat(
-            st,
-            Schedule(load_schedule()),
-            datetime.now(UTC),
-            force=force or dry_run,
-            dry_run=dry_run,
-        )
+        if dry_run:
+            console.print(
+                status_text(
+                    st,
+                    load_stores(),
+                    schedule.cfg,
+                    load_tracked(),
+                    now,
+                    automatic=_automatic_stores(),
+                ),  # fmt: skip
+                markup=False,
+                highlight=False,
+            )
+            return
+        res = _heartbeat(st, schedule, now, force=force)
     finally:
         st.close()
-    console.print(res or "[dim]todavía no es la hora (o ya se mandó hoy); usá --force[/]")
+    console.print(res or "[dim]todavía no es la hora (o ya se publicó hoy); usá --force[/]")
     if res and res.startswith("error"):
         raise typer.Exit(code=1)
 

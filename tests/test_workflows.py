@@ -55,7 +55,7 @@ def test_tick_workflow() -> None:
     assert wf["concurrency"] == {"group": "pipeline", "cancel-in-progress": False}
     assert set(wf["on"]) == {"schedule", "workflow_dispatch"}
     (job,) = wf["jobs"].values()
-    assert job["permissions"] == {"contents": "write"}
+    assert job["permissions"] == {"contents": "write", "issues": "write"}
     assert "vars.RD_CRON_ENABLED == 'true'" in job["if"]
     assert "--where cloud" in str(job["steps"])
     retention = {
@@ -70,6 +70,8 @@ def test_tick_workflow() -> None:
         "SUPABASE_DB_URL",
         "TELEGRAM_BOT_TOKEN",
         "TELEGRAM_CHAT_ID",
+        "GITHUB_TOKEN",  # issues: write (estado, alertas, revisar)
+        "HEALTHCHECKS_PING_URL",
     }
     assert "postgresql://" not in text
 

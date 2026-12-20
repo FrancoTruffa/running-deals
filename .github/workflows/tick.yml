@@ -39,6 +39,7 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: write # solo para commitear status/last_run.json en la rama `status`
+      issues: write # estado diario, alertas operativas y "[revisar]" (notify/github.py)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -64,6 +65,11 @@ jobs:
           # alertas de ofertas por Telegram: solo con la variable de repo en 'true'; si no, el
           # tick las evalúa y las guarda en `alerts` sin mandarlas
           RD_ALERTS_ENABLED: ${{ vars.RD_ALERTS_ENABLED }}
+          # el heartbeat va al issue de estado; por Telegram solo con la variable en 'true'
+          RD_HEARTBEAT_TELEGRAM: ${{ vars.RD_HEARTBEAT_TELEGRAM }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # dead man's switch (healthchecks.io); sin el secret, no hace nada
+          HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
           COLUMNS: "160"
         run: |
           set -o pipefail

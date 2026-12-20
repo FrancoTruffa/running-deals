@@ -25,7 +25,7 @@ TICK_GAP = timedelta(minutes=45)  # sin ticks de la nube: el disparador (pg_cron
 TOKEN_WARN_DAYS = 14  # aviso antes de que venza el token de GitHub del disparador
 PENDING_STALE = timedelta(hours=1)  # capturas sin procesar hace más de 1 h: ¿cron parado?
 CAPTURE_STATUSES = ("processed", "duplicate", "rejected", "error")
-STATUSES = ("ok", "partial", "blocked", "error")
+STATUSES = ("ok", "partial", "blocked", "error", "abandoned")
 
 
 @dataclass(frozen=True)
@@ -64,13 +64,15 @@ def build(
         parts = [f"{counts[s]} {s}" for s in STATUSES if counts[s]]
         if counts["sin terminar"]:
             parts.append(f"{counts['sin terminar']} sin terminar")
-        bad = counts["blocked"] + counts["error"]
+        bad = counts["blocked"] + counts["error"] + counts["abandoned"] + counts["sin terminar"]
         flag = ""
-        if not mine:
+        if "cloud" not in cfg.runs_in and (last_ok is None or now - last_ok > LOCAL_STALE):
+            # solo local (Nike): sin corrida ok en 24 h, haya o no corridas (19/12: "1 sin
+            # terminar — última ok hace 47 h" no se marcaba)
+            flag = " ⚠️ sin corrida ok en 24 h (¿Mac apagada o dormida?)"
+        elif not mine:
             if "cloud" in cfg.runs_in:
                 flag = " ⚠️ sin corridas"
-            elif last_ok is None or now - last_ok > LOCAL_STALE:
-                flag = " ⚠️ sin correr (¿Mac apagada?)"
         elif bad and not counts["ok"]:
             flag = " ⚠️"
         if flag:
