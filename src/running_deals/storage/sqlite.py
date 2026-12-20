@@ -13,7 +13,8 @@ from typing import Any
 
 from running_deals.storage.sql import SqlStorage
 
-SCHEMA_VERSION = 5  # v2: observations, kv; v3: manual_captures; v4: variantes; v5: alerts
+SCHEMA_VERSION = 6  # v2: observations, kv; v3: manual_captures; v4: variantes; v5: alerts;
+# v6: runs.status 'abandoned'
 
 
 def _iso(ts: datetime) -> str:
@@ -69,7 +70,29 @@ class SqliteStorage(SqlStorage):
                         raise RuntimeError("alerts vieja con filas: revisar a mano antes de migrar")
                     self.conn.execute("DROP TABLE alerts")
             self.conn.executescript(sql)
+            if 0 < version < 6:
+                self._allow_abandoned()
             self.conn.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
+
+    def _allow_abandoned(self) -> None:
+        """v6: suma 'abandoned' al CHECK de runs.status. SQLite no altera constraints; cambiar el
+        texto del CHECK en sqlite_master es el procedimiento documentado (no cambia el formato
+        en disco)."""
+        old = "CHECK (status IN ('ok', 'partial', 'blocked', 'error'))"
+        new = "CHECK (status IN ('ok', 'partial', 'blocked', 'error', 'abandoned'))"
+        row = self.conn.execute(
+            "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'runs'"
+        ).fetchone()
+        if row is None or old not in row[0]:
+            return
+        schema_version = self.conn.execute("PRAGMA schema_version").fetchone()[0]
+        self.conn.execute("PRAGMA writable_schema = ON")
+        self.conn.execute(
+            "UPDATE sqlite_master SET sql = ? WHERE type = 'table' AND name = 'runs'",
+            (row[0].replace(old, new),),
+        )
+        self.conn.execute(f"PRAGMA schema_version = {schema_version + 1}")
+        self.conn.execute("PRAGMA writable_schema = OFF")
 
     def db_size_bytes(self) -> int:
         pages = self.conn.execute("PRAGMA page_count").fetchone()[0]

@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Sequence
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, suppress
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -82,15 +82,40 @@ class PostgresStorage(SqlStorage):
     _LOCK_CLAUSE = " FOR UPDATE SKIP LOCKED"
 
     def __init__(self, url: str, *, connect_timeout: int = 15) -> None:
-        self.conn = psycopg.connect(
-            url,
+        self._url = url
+        self._connect_timeout = connect_timeout
+        self.conn = self._connect()
+
+    def _connect(self) -> psycopg.Connection[Any]:
+        # keepalives + tcp_user_timeout: una conexión muerta (Mac dormida, pooler que la cerró)
+        # falla en segundos en vez de colgar la corrida.
+        conn = psycopg.connect(
+            self._url,
             autocommit=True,
             row_factory=dict_row,
             prepare_threshold=None,
-            connect_timeout=connect_timeout,
+            connect_timeout=self._connect_timeout,
             application_name="running-deals",
+            keepalives=1,
+            keepalives_idle=30,
+            keepalives_interval=10,
+            keepalives_count=3,
+            tcp_user_timeout=60_000,
         )
-        self.conn.execute("SET TIME ZONE 'UTC'")
+        conn.execute("SET TIME ZONE 'UTC'")
+        return conn
+
+    def ensure_connection(self) -> bool:
+        if not (self.conn.closed or self.conn.broken):
+            try:
+                self.conn.execute("SELECT 1")
+                return False
+            except psycopg.OperationalError:
+                pass
+        with suppress(psycopg.Error):
+            self.conn.close()
+        self.conn = self._connect()
+        return True
 
     def close(self) -> None:
         self.conn.close()

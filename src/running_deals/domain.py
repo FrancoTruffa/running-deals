@@ -25,6 +25,7 @@ class RunStatus(StrEnum):
     PARTIAL = "partial"
     BLOCKED = "blocked"
     ERROR = "error"
+    ABANDONED = "abandoned"  # quedó sin terminar (proceso muerto, Mac dormida): se marca después
     SKIPPED = "skipped"  # no se corrió por min_interval_hours (no se guarda en runs)
 
 

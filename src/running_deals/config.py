@@ -162,6 +162,8 @@ class StoreConfig(_Strict):
     # Intervalo mínimo entre corridas de esta tienda (fuera de ventanas de evento).
     # Durante una ventana de evento manda el intervalo de evento del scheduler (Fase 6).
     min_interval_hours: float | None = Field(default=None, gt=0)
+    # Tope duro de una corrida: al vencer se cancela (cierra el navegador) y queda `error`.
+    max_run_minutes: float | None = Field(default=None, gt=0)
     # Dónde puede correr: "cloud" (GitHub Actions) y/o "local" (la Mac). Por defecto solo local.
     runs_in: list[Where] = Field(default_factory=_local_only, min_length=1)
     vtex: VtexOptions | None = None

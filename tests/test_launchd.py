@@ -125,3 +125,10 @@ def test_runner_skips_unless_ci_green(rig: dict[str, Path], ci: str) -> None:
     assert res.returncode == 0, res.stderr
     assert "no corre: CI de" in res.stdout
     assert "uv " not in rig["calls"].read_text()
+
+
+def test_runner_keeps_mac_awake_while_running() -> None:
+    """18–20/12: la Mac se dormía en el medio de la corrida (DarkWake) y quedaba sin terminar."""
+    text = (ROOT / "ops/launchd/run-nike.sh.template").read_text(encoding="utf-8")
+    assert "/usr/bin/caffeinate -i -s -w $$ &" in text
+    assert text.index("caffeinate") < text.index('exec "__UV__"')

@@ -32,6 +32,8 @@ stores:
     # una corrida cada 6 h (también cuenta una corrida blocked). En ventanas de evento manda el
     # intervalo de evento. Si Cloudflare desafía también en visible: blocked y no se busca otra vía.
     min_interval_hours: 6
+    # Una corrida normal tarda < 1 min. Tope duro: cierra Chrome y marca `error` con el motivo.
+    max_run_minutes: 10
     brands: [nike]
     vtex:
       size_field: talle          # "9.5" o "H 9 / M 10.5"

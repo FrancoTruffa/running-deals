@@ -11,6 +11,12 @@ RD_HOME="__RD_HOME__"
 PROD="$RD_HOME/prod"
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) run-nike: $*"; }
 
+# La Mac no se duerme mientras dure este proceso (el `exec` de abajo conserva el PID). Sin esto,
+# launchd arranca la corrida en un DarkWake de ~10 s, la Mac vuelve a dormir en el medio, Supabase
+# corta la conexión y la corrida queda sin terminar (18–20/12). -i: sueño por inactividad;
+# -s: sueño del sistema (solo con cargador).
+/usr/bin/caffeinate -i -s -w $$ &
+
 cd "$PROD"
 git fetch --quiet origin main
 git reset --hard --quiet origin/main

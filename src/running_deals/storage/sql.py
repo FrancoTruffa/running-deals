@@ -266,6 +266,30 @@ class SqlStorage(ABC):
         )
         return [self._run_row(r) for r in rows]
 
+    def abandon_stale_runs(self, older_than: datetime, now: datetime) -> list[int]:
+        """Corridas sin terminar que arrancaron antes de `older_than`: quedan `abandoned`."""
+        with self._tx():
+            rows = self._all(
+                """UPDATE runs SET finished_at = ?, status = 'abandoned',
+                       error = 'sin terminar: el proceso murió o la Mac se durmió en el medio'
+                   WHERE finished_at IS NULL AND started_at < ? RETURNING id""",
+                (self._ts(now), self._ts(older_than)),
+            )
+        return sorted(int(r["id"]) for r in rows)
+
+    def recent_runs(self, store: str, n: int) -> list[RunRow]:
+        """Las últimas `n` corridas terminadas de una tienda, de la más nueva a la más vieja."""
+        rows = self._all(
+            """SELECT r.*, s.key AS store FROM runs r JOIN stores s ON s.id = r.store_id
+               WHERE s.key = ? AND r.finished_at IS NOT NULL ORDER BY r.started_at DESC LIMIT ?""",
+            (store, n),
+        )
+        return [self._run_row(r) for r in rows]
+
+    def ensure_connection(self) -> bool:
+        """Reabre la conexión si se cortó. Devuelve True si tuvo que reabrir."""
+        return False
+
     def runs_since(self, since: datetime) -> list[RunRow]:
         rows = self._all(
             """SELECT r.*, s.key AS store FROM runs r JOIN stores s ON s.id = r.store_id
@@ -858,6 +882,18 @@ class SqlStorage(ABC):
                WHERE status IN ('pending', 'processing')"""
         )
         return CaptureStats(by_status, as_utc(row["oldest"]) if row else None)
+
+    def capture_urls(self) -> dict[str, str]:
+        """URL de adidas.com.ar por modelo, de las capturas (el listing visto más recientemente).
+        La usan los empujones cuando el modelo no tiene `adidas_url` en tracked.yaml."""
+        rows = self._all(
+            """SELECT m.name, l.url FROM listings l
+               JOIN stores s ON s.id = l.store_id
+               JOIN models m ON m.id = l.model_id
+               WHERE s.key = 'adidas_manual' AND l.status = 'mapped'
+               ORDER BY l.last_seen, l.id"""
+        )
+        return {r["name"]: r["url"] for r in rows}
 
     def last_capture_by_model(self) -> dict[str, datetime]:
         """Última vez que se capturó cada modelo (por observations: los snapshots son cambios)."""

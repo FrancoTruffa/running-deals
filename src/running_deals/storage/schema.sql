@@ -52,7 +52,7 @@ CREATE TABLE IF NOT EXISTS runs (
     store_id INTEGER NOT NULL REFERENCES stores(id),
     started_at TEXT NOT NULL,
     finished_at TEXT,
-    status TEXT CHECK (status IN ('ok', 'partial', 'blocked', 'error')),
+    status TEXT CHECK (status IN ('ok', 'partial', 'blocked', 'error', 'abandoned')),
     n_listings INTEGER NOT NULL DEFAULT 0,
     n_snapshots INTEGER NOT NULL DEFAULT 0,
     n_requests INTEGER NOT NULL DEFAULT 0,

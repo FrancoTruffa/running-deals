@@ -5,6 +5,7 @@ Cada tienda está aislada: si una falla, las demás siguen.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -36,6 +37,8 @@ from running_deals.storage.base import Storage
 from running_deals.storage.raw import RawStore
 
 log = structlog.get_logger()
+
+ABANDON_AFTER = timedelta(hours=1)  # una corrida sin terminar más vieja que esto quedó colgada
 
 TransportFactory = Callable[[str, StoreConfig, DomainLimiter], BaseTransport]
 Clock = Callable[[], datetime]
@@ -179,7 +182,11 @@ class Runner:
 
     async def run_store(self, store: str, *, snapshots: bool = True) -> RunResult:
         cfg = self.stores.stores[store]
-        run_id = self.storage.start_run(store, self.clock())
+        now = self.clock()
+        abandoned = self.storage.abandon_stale_runs(now - ABANDON_AFTER, now)
+        if abandoned:
+            log.warning("corridas sin terminar marcadas abandoned", runs=abandoned)
+        run_id = self.storage.start_run(store, now)
         result = RunResult(store=store, run_id=run_id, status=RunStatus.OK)
         seq = 0
 
@@ -189,8 +196,10 @@ class Runner:
             return self.raw.save(store, run_id, seq, label, body, self.clock())
 
         transport = self.transport_factory(store, cfg, self.limiter)
+        limit = cfg.max_run_minutes
         try:
-            async with transport:
+            # tope duro: al vencer se cancela todo y el `async with` cierra el navegador
+            async with asyncio.timeout(limit * 60 if limit else None), transport:
                 collector = COLLECTORS[cfg.platform](
                     store,
                     cfg,
@@ -203,6 +212,10 @@ class Runner:
                 )
                 await self._collect(collector, cfg, result, snapshots=snapshots)
                 result.report = collector.report
+        except TimeoutError:
+            result.status = RunStatus.ERROR
+            result.error = f"timeout: la corrida pasó {limit:g} min (se cerró el navegador)"
+            log.error("timeout de la corrida", store=store, minutes=limit)
         except BlockedError as e:
             result.status, result.error = RunStatus.BLOCKED, str(e)
             log.warning("tienda bloqueada", store=store, reason=str(e))
@@ -215,16 +228,7 @@ class Runner:
             self.raw.keep_for_debug(store, result.error)
         finally:
             result.n_requests = transport.requests_made
-            self.storage.finish_run(
-                run_id,
-                self.clock(),
-                result.status,
-                n_listings=result.n_listings,
-                n_snapshots=result.n_snapshots,
-                n_requests=result.n_requests,
-                error=result.error,
-                report=result.report,
-            )
+            self._finish(run_id, result)
         log.info(
             "corrida terminada",
             store=store,
@@ -235,6 +239,27 @@ class Runner:
             requests=result.n_requests,
         )
         return result
+
+    def _finish(self, run_id: int, result: RunResult) -> None:
+        """Cierra la corrida. Si la conexión a la base se cortó en el medio (Mac dormida, pooler),
+        reconecta y reintenta una vez: si no, la corrida queda sin terminar."""
+        args = dict(
+            n_listings=result.n_listings,
+            n_snapshots=result.n_snapshots,
+            n_requests=result.n_requests,
+            error=result.error,
+            report=result.report,
+        )
+        try:
+            self.storage.finish_run(run_id, self.clock(), result.status, **args)  # type: ignore[arg-type]
+        except Exception as e:  # noqa: BLE001 - se reintenta con una conexión nueva
+            log.warning("finish_run falló; reconecto", error=f"{type(e).__name__}: {e}")
+            self.storage.ensure_connection()
+            if result.status == RunStatus.OK:
+                result.status = RunStatus.ERROR
+                result.error = f"se cortó la conexión a la base: {type(e).__name__}"
+                args["error"] = result.error
+            self.storage.finish_run(run_id, self.clock(), result.status, **args)  # type: ignore[arg-type]
 
     async def _collect(
         self, collector: Collector, cfg: StoreConfig, result: RunResult, *, snapshots: bool
