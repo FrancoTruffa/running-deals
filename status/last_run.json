@@ -1,13 +1,13 @@
 {
-  "ts": "2026-12-20T18:49:10+00:00",
-  "github_run_id": "50665351996",
+  "ts": "2026-12-20T21:49:12+00:00",
+  "github_run_id": "50684375846",
   "where": "cloud",
   "event": null,
   "stores": {
     "newsport": {
       "status": "ok",
-      "listings": 24,
-      "snapshots_new": 0,
+      "listings": 25,
+      "snapshots_new": 9,
       "snapshots_unchanged": 322,
       "requests": 11
     },
