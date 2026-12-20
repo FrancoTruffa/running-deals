@@ -146,6 +146,8 @@ class Runner:
         where: Where = "local",
     ) -> list[RunResult]:
         results = []
+        # antes de mirar min_interval_hours: una corrida colgada no tiene que frenar la próxima
+        self._abandon_stale()
         for store in self.runnable_stores(only, where=where):
             wait = None if force else self.too_soon(store)
             if wait is not None:
@@ -156,6 +158,12 @@ class Runner:
                 continue
             results.append(await self.run_store(store, snapshots=snapshots))
         return results
+
+    def _abandon_stale(self) -> None:
+        now = self.clock()
+        abandoned = self.storage.abandon_stale_runs(now - ABANDON_AFTER, now)
+        if abandoned:
+            log.warning("corridas sin terminar marcadas abandoned", runs=abandoned)
 
     def too_soon(self, store: str) -> str | None:
         """Motivo para no correr la tienda todavía, o None si se puede."""
@@ -183,9 +191,7 @@ class Runner:
     async def run_store(self, store: str, *, snapshots: bool = True) -> RunResult:
         cfg = self.stores.stores[store]
         now = self.clock()
-        abandoned = self.storage.abandon_stale_runs(now - ABANDON_AFTER, now)
-        if abandoned:
-            log.warning("corridas sin terminar marcadas abandoned", runs=abandoned)
+        self._abandon_stale()
         run_id = self.storage.start_run(store, now)
         result = RunResult(store=store, run_id=run_id, status=RunStatus.OK)
         seq = 0

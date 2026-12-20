@@ -136,3 +136,18 @@ def test_sqlite_v5_allows_abandoned(tmp_path: Path) -> None:
     assert st.abandon_stale_runs(later, later) == [1]
     assert st.conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
     st.close()
+
+
+def test_stuck_run_does_not_block_next_one(
+    tmp_path: Path,
+    storage: SqliteStorage,
+    tracked: TrackedConfig,
+    stores: StoresConfig,
+    sizes: SizeNormalizer,
+) -> None:
+    """20/12: la corrida colgada de las 17:37 contaba para min_interval_hours (6 h)."""
+    storage.start_run("nike", TS - timedelta(hours=2))  # colgada, sin terminar
+    transports: dict[str, BaseTransport] = {"nike": FakeTransport(vtex_routes("nike", NIKE_TERMS))}
+    r = _runner(tmp_path, storage, tracked, stores, sizes, transports)
+    (res,) = asyncio.run(r.run_all("nike"))
+    assert res.status == RunStatus.OK
