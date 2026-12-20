@@ -104,7 +104,10 @@ def run_offers(
     res.new, res.closed = len(plan.new), len(plan.close)
     res.kept, res.suppressed = len(plan.kept), len(plan.suppressed)
     today = now.astimezone(DISPLAY_TZ).date()
-    groups = {g[0].model_name: g for g in alerts_mod.by_model(plan.new)}
+    # Con el envío activado salen también las abiertas que nunca se mandaron (guardadas con el
+    # envío apagado, o un error de Telegram): una vez, después quedan con sent_at.
+    unsent = [a for a in plan.kept if a.sent_at is None] if enabled else []
+    groups = {g[0].model_name: g for g in alerts_mod.by_model([*plan.new, *unsent])}
     texts = {
         k: alerts_mod.format_group(g, stores=ctx.stores, promos=ctx.promos, today=today)
         for k, g in groups.items()
@@ -114,6 +117,7 @@ def run_offers(
     nudge = nudges_mod.collect(
         points,
         storage.last_capture_by_model(),
+        storage.capture_urls(),
         tracked=ctx.tracked,
         rules=ctx.rules,
         event=event,

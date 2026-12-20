@@ -58,6 +58,8 @@ class Hit:
     since: datetime  # desde cuándo está a este precio
     since_first: bool  # ese "desde" es el primer dato que tenemos (puede venir de antes)
     history_days: float
+    first_ts: datetime | None = None  # primer snapshot de este listing + talle
+    prev_min: int | None = None  # mínimo de 90 días antes del precio actual
     rules: list[str] = field(default_factory=list)
     flags: list[str] = field(default_factory=list)
     reference: ReferenceRow | None = None
@@ -183,6 +185,7 @@ def evaluate(
             since=price_since(pts),
             since_first=price_since(pts) == pts[0].ts,
             history_days=(now - pts[0].ts).total_seconds() / 86400,
+            first_ts=pts[0].ts,
         )
         out.fresh_keys.add(hit.akey)
         if not cur.in_stock:
@@ -240,6 +243,7 @@ def _apply_rules(
     window = [p for p in pts if now - timedelta(days=hm.window_days) <= p.ts]
     hit.min_90 = min(p.sale_price for p in window) if window else cur.sale_price
     prior = [p.sale_price for p in window if p.ts < hit.since]
+    hit.prev_min = min(prior) if prior else None
     if coverage >= hm.min_coverage_days and prior and hit.sale < min(prior):
         hit.rules.append("historical_min")
 

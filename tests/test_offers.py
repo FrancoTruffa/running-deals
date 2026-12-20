@@ -385,29 +385,46 @@ def test_message_format(tracked: TrackedConfig, stores: StoresConfig) -> None:
                _dabra("dexter", 340_000, size="11")], tracked, ref)  # fmt: skip
     rows = [A.to_alert(g, NOW) for g in A.entries(hits)]
     (msg,) = A.messages(rows, stores=stores, promos=BankPromosConfig(), today=NOW.date(), test=True)
-    assert msg.startswith("[PRUEBA] 🏷️ Adios Pro 4 · US 10.5 · desde $340.000 en Naranja")
-    assert "(Dexter / Stock Center)" in msg
-    assert "lista $500.000, -32 %" in msg
-    assert "Reglas: arranque en frío" in msg
-    assert "Referencia $499.999 (adidas.com.ar (captura), hace 2 d)" in msg
-    assert "Dexter, a este precio desde el 16/12 (primer dato):" in msg
-    assert "https://dexter.test/JP6623" in msg and "https://stockcenter.test/JP6623" in msg
-    assert "US 10.5 / 11 (etiqueta 43 / 44)" not in msg  # el 44 no es mi talle de adidas
-    assert "(etiqueta 43)" in msg
+    assert msg == "\n".join(
+        [
+            "[PRUEBA] 🏷️ Adios Pro 4 · US 10.5 · $340.000 (-32%) en Naranja · Dexter / Stock Center",
+            "",
+            "• JP6623 · Naranja · US 10.5 (etiqueta 43)",  # el 44 no es mi talle de adidas
+            "  $340.000 (lista $500.000, -32%)",
+            "  Por qué: 32% abajo de lista; 32% abajo del precio oficial ($499.999)",
+            "  Oficial: $499.999 (adidas.com.ar (captura), hace 2 d)",
+            "  Mín. desde 16/12: $340.000 · a este precio desde el 16/12 (primer dato)",
+            "  Dexter: https://dexter.test/JP6623",
+            "  Stock Center: https://stockcenter.test/JP6623",
+        ]
+    )
+    (row,) = rows
+    assert row.rules == ["cold_start", "official"]  # los nombres técnicos quedan en la tabla
 
 
 def test_message_merges_sizes_with_same_offer(tracked: TrackedConfig, stores: StoresConfig) -> None:
     pts = [
-        pt(days_ago=1, sale=344_499, lst=529_999, listing=1, size_us="10.5"),
-        pt(days_ago=1, sale=344_499, lst=529_999, listing=1, size_us="11"),
-    ]
+        pt(days_ago=1, sale=344_499, lst=529_999, listing=1, size_us="10.5",
+           color="Naranja láser/Limón pulso"),
+        pt(days_ago=1, sale=344_499, lst=529_999, listing=1, size_us="11",
+           color="Naranja láser/Limón pulso"),
+    ]  # fmt: skip
     hits = ev(pts, tracked)
     rows = [A.to_alert(g, NOW) for g in A.entries(hits)]
     assert len(rows) == 2  # el antispam sigue siendo por talle
     (msg,) = A.messages(rows, stores=stores, promos=BankPromosConfig(), today=NOW.date())
-    assert "Nike Alphafly 3 · US 10.5 / 11 · desde $344.499" in msg
-    assert msg.count("https://nike.test/FD8311-800") == 1
-    assert "Referencia" not in msg  # la tienda es la oficial: la referencia es su propia lista
+    # el formato pedido el 20/12 (con datos sintéticos: un solo color, sin "otros colores")
+    assert msg == "\n".join(
+        [
+            "🏷️ Nike Alphafly 3 · US 10.5 / 11 · $344.499 (-35%) en Naranja láser · Nike Argentina",
+            "",
+            "• FD8311-800 · Naranja láser/Limón pulso",
+            "  $344.499 (lista $529.999, -35%)",
+            "  Por qué: 35% abajo de lista",
+            "  Mín. desde 16/12: $344.499 · a este precio desde el 16/12 (primer dato)",
+            "  https://nike.test/FD8311-800",
+        ]
+    )
 
 
 # ---------------- promos bancarias ----------------
@@ -440,7 +457,7 @@ def test_bank_promo_shown_in_message(tracked: TrackedConfig, stores: StoresConfi
     rows = [A.to_alert(g, NOW) for g in A.entries(ev([_dabra("dexter", 340_000)],
                                                        tracked, ref))]  # fmt: skip
     (msg,) = A.messages(rows, stores=stores, promos=_promos(), today=date(2026, 12, 17))
-    assert "💳 $320.000 con Banco X visa" in msg
+    assert "  💳 Dexter: $320.000 con Banco X visa" in msg
 
 
 def test_real_config_files_load() -> None:
@@ -459,44 +476,58 @@ def test_adidas_urls_in_tracked(tracked: TrackedConfig) -> None:
 
 
 def _nudge(points: list[RulePoint], captures: dict[str, datetime], tracked: TrackedConfig,
-           event: EventWindow | None = None, notified: str | None = None) -> N.Nudge:  # fmt: skip
-    return N.collect(points, captures, tracked=tracked, rules=RULES, event=event,
+           event: EventWindow | None = None, notified: str | None = None,
+           urls: dict[str, str] | None = None) -> N.Nudge:  # fmt: skip
+    return N.collect(points, captures, urls or {}, tracked=tracked, rules=RULES, event=event,
                      event_notified=notified, now=NOW)  # fmt: skip
 
 
-def test_nudge_reasons(tracked: TrackedConfig) -> None:
-    pts = [
-        _dabra("dexter", 500_000),  # Pro 4 a precio de lista
-        pt(
-            days_ago=1,
-            sale=400_000,
-            lst=550_000,
-            store="dexter",
-            kind="reseller",
-            model=PRO5,
-            brand="adidas",
-            code="KR0000",
-            size_raw="43",
-            listing=50,
-        ),  # fmt: skip
+PRO4_URL = "https://www.adidas.com.ar/zapatillas-adizero-adios-pro-4/JP6623.html"
+
+
+def _pro5_drop() -> RulePoint:
+    return pt(days_ago=1, sale=400_000, lst=550_000, store="dexter", kind="reseller", model=PRO5,
+              brand="adidas", code="KR0000", size_raw="43", listing=50)  # fmt: skip
+
+
+def test_nudge_only_models_with_url_and_stale_capture(tracked: TrackedConfig) -> None:
+    pts = [_dabra("dexter", 500_000), _pro5_drop()]
+    # Pro 5 sin adidas_url ni captura: no hay empujón (va al issue de estado)
+    assert not _nudge(pts, {PRO4: NOW - timedelta(days=2)}, tracked)
+    # Pro 4 con captura vigente: tampoco
+    assert not _nudge(pts, {PRO4: NOW - timedelta(days=6)}, tracked)
+    n = _nudge(pts, {PRO4: NOW - timedelta(days=9)}, tracked)
+    assert n.reasons == {PRO4: ["captura vencida (hace 9 d)"]} and n.urls[PRO4] == PRO4_URL
+    assert PRO4_URL in N.format_nudge(n, tracked)
+
+
+def test_nudge_url_from_capture_and_reseller_drop(tracked: TrackedConfig) -> None:
+    """Pro 5 sin adidas_url, pero ya capturado una vez: la URL de la captura sirve."""
+    url = "https://www.adidas.com.ar/zapatillas-adizero-adios-pro-5/KR0000.html"
+    n = _nudge([_pro5_drop()], {PRO5: NOW - timedelta(days=8)}, tracked, urls={PRO5: url})
+    assert n.reasons[PRO5] == [
+        "captura vencida (hace 8 d)",
+        "baja en revendedor: dexter $400.000 (-27%)",
     ]
-    n = _nudge(pts, {PRO4: NOW - timedelta(days=2)}, tracked)
-    assert list(n.reasons) == [PRO5]
-    assert n.reasons[PRO5][0].startswith("baja en revendedor: dexter $400.000 (-27 %)")
-    assert "nunca se capturó" in n.reasons[PRO5]
-    n = _nudge(pts, {PRO4: NOW - timedelta(days=9), PRO5: NOW - timedelta(hours=2)}, tracked)
-    assert n.reasons == {PRO4: ["captura vencida (hace 9 d)"]}
-    text = N.format_nudge(n, tracked)
-    assert "https://www.adidas.com.ar/zapatillas-adizero-adios-pro-4/JP6623.html" in text
-    n = _nudge(pts, {PRO4: NOW}, tracked)
-    assert N.NO_URL in N.format_nudge(n, tracked)  # Pro 5 sin adidas_url
+    assert n.urls[PRO5] == url
+
+
+def test_nudge_never_captured_with_url_only_if_on_sale(tracked: TrackedConfig) -> None:
+    assert not _nudge([], {}, tracked)  # Evo SL tiene URL pero no aparece en ninguna tienda
+    evo = pt(days_ago=1, sale=279_999, lst=279_999, store="dexter", kind="reseller",
+             model="adidas Adizero Evo SL", brand="adidas", code="JR1912", size_raw="43",
+             listing=60)  # fmt: skip
+    n = _nudge([evo], {}, tracked)
+    assert n.reasons == {"adidas Adizero Evo SL": ["nunca se capturó"]}
 
 
 def test_nudge_event_start(tracked: TrackedConfig) -> None:
     hot = EventWindow(name="Hot Sale", start=date(2026, 12, 16), end=date(2026, 12, 18))
     pts = [_dabra("dexter", 500_000)]
-    n = _nudge(pts, {PRO4: NOW}, tracked, hot)
-    assert n.event == "Hot Sale" and n.reasons == {PRO4: ["empezó Hot Sale"]}
+    n = _nudge(pts, {PRO4: NOW - timedelta(days=2)}, tracked, hot)  # capturado antes del evento
+    assert n.event == "Hot Sale" and n.reasons == {
+        PRO4: ["no se capturó desde que empezó Hot Sale"]
+    }
     assert not _nudge(pts, {PRO4: NOW}, tracked, hot, notified="Hot Sale")
 
 
@@ -553,10 +584,14 @@ def test_run_offers_disabled_stores_without_sending(offers_st: SqliteStorage,
     res = run_offers(offers_st, ctx, now=NOW, event=None, client=tg, enabled=False)  # type: ignore[arg-type]
     assert (res.new, res.sent, tg.sent) == (2, 0, [])
     assert all(a.sent_at is None for a in offers_st.alerts())
-    # el siguiente tick no las repite, aunque después se active el envío
+    # al activar el envío, las abiertas que nunca salieron se mandan una vez (decidido el 20/12)
     res = run_offers(offers_st, ctx, now=NOW + timedelta(minutes=15), event=None, client=tg,  # type: ignore[arg-type]
                      enabled=True)  # fmt: skip
-    assert (res.new, res.kept, tg.sent) == (0, 2, [])
+    assert (res.new, res.kept, res.sent, len(tg.sent)) == (0, 2, 2, 1)
+    assert all(a.sent_at is not None for a in offers_st.alerts())
+    res = run_offers(offers_st, ctx, now=NOW + timedelta(minutes=30), event=None, client=tg,  # type: ignore[arg-type]
+                     enabled=True)  # fmt: skip
+    assert (res.sent, len(tg.sent)) == (0, 1)
 
 
 def test_run_offers_enabled_sends_one_message_per_model(offers_st: SqliteStorage,
@@ -584,7 +619,7 @@ def test_run_offers_dry_run_writes_nothing(offers_st: SqliteStorage, ctx: Offers
 
 def test_send_test_messages_have_prefix(offers_st: SqliteStorage, ctx: OffersContext) -> None:
     (msg,) = preview_messages(offers_st, ctx, now=NOW, code="fd8311-800")
-    assert msg.startswith("[PRUEBA] 🏷️ Nike Alphafly 3 · US 10.5 / 11 · desde $344.499")
+    assert msg.startswith("[PRUEBA] 🏷️ Nike Alphafly 3 · US 10.5 / 11 · $344.499 (-35%) en Naranja")
     assert preview_messages(offers_st, ctx, now=NOW, code="XX0000-000") == []
     assert offers_st.alerts() == []
 
@@ -666,3 +701,23 @@ def test_sqlite_v4_replaces_unused_old_alerts_table(tmp_path: Any) -> None:
     assert {"akey", "stores", "details", "closed_at"} <= cols and "listing_id" not in cols
     assert st.conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA_VERSION
     st.close()
+
+
+def test_message_with_long_history_and_plain_reasons(
+    tracked: TrackedConfig, stores: StoresConfig
+) -> None:
+    pts = [
+        pt(days_ago=120, sale=500_000, lst=500_000, listing=1),
+        pt(days_ago=30, sale=450_000, lst=500_000, listing=1),
+        pt(days_ago=2, sale=340_000, lst=500_000, listing=1),
+        pt(days_ago=120, sale=500_000, lst=500_000, listing=2, code="FD8311-300"),
+    ]
+    hits = ev(pts, tracked)
+    (row,) = [A.to_alert(g, NOW) for g in A.entries(hits)]
+    assert row.rules == ["historical_min", "median", "color"]
+    (msg,) = A.messages([row], stores=stores, promos=BankPromosConfig(), today=NOW.date())
+    # mediana ponderada de 60 días: 30 d a $500.000 y 28 d a $450.000 -> $450.000
+    assert "  Por qué: 32% abajo de lista; los otros colores siguen a $500.000; 24% abajo de su " \
+        "precio habitual de los últimos 60 días ($450.000); el precio más bajo en 90 días " \
+        "(el mínimo anterior era $450.000)" in msg  # fmt: skip
+    assert "  Mín. 90 d: $340.000 · a este precio desde el 15/12\n" in msg

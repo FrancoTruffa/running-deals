@@ -54,6 +54,11 @@ def to_alert(group: list[Hit], now: datetime) -> AlertRow:
         "median_60": h.median_60,
         "colors_list": h.colors_list,
         "reference_age_days": ref.age_days if ref else None,
+        "history_days": round(max(x.history_days for x in group), 2),
+        "first_ts": min(x.first_ts for x in group if x.first_ts).isoformat()
+        if any(x.first_ts for x in group)
+        else None,
+        "prev_min": min((x.prev_min for x in group if x.prev_min), default=None),
     }
     return AlertRow(
         created_at=now,
@@ -154,6 +159,45 @@ def _same_offer(a: AlertRow) -> tuple[str, int, tuple[str, ...]]:
     return (a.style_code, a.sale_price, tuple(sorted(s["url"] for s in a.stores)))
 
 
+def _pct(part: int, whole: int) -> int:
+    return round(100 * (1 - part / whole)) if whole else 0
+
+
+def _color_head(color: str | None, code: str) -> str:
+    """Solo la primera parte del color ("Naranja láser/Limón pulso/…" -> "Naranja láser")."""
+    if not color:
+        return code
+    return color.split("/")[0].strip() or code
+
+
+def why(a: AlertRow) -> str:
+    """El motivo en lenguaje simple. Los nombres técnicos de las reglas quedan en `alerts.rules`."""
+    parts = []
+    pct = _pct(a.sale_price, a.list_price)
+    if pct >= 1:
+        parts.append(f"{pct}% abajo de lista")
+    d = a.details
+    if "color" in a.rules and d.get("colors_list"):
+        parts.append(f"los otros colores siguen a {fmt_ars(int(d['colors_list']))}")
+    if "official" in a.rules and a.reference_price:
+        parts.append(
+            f"{_pct(a.sale_price, a.reference_price)}% abajo del precio oficial "
+            f"({fmt_ars(a.reference_price)})"
+        )
+    if "median" in a.rules and d.get("median_60"):
+        parts.append(
+            f"{_pct(a.sale_price, int(d['median_60']))}% abajo de su precio habitual de los "
+            f"últimos 60 días ({fmt_ars(int(d['median_60']))})"
+        )
+    if "historical_min" in a.rules:
+        prev = d.get("prev_min")
+        parts.append(
+            "el precio más bajo en 90 días"
+            + (f" (el mínimo anterior era {fmt_ars(int(prev))})" if prev else "")
+        )
+    return "; ".join(parts) or "precio en oferta"
+
+
 def format_group(
     alerts: list[AlertRow],
     *,
@@ -171,61 +215,64 @@ def format_group(
         offers.setdefault(_same_offer(a), []).append(a)
     where = " / ".join(_store_name(stores, s["store"]) for s in best.stores)
     head = (
-        f"🏷️ {_short(best.model_name)} · {_sizes(alerts)} · desde {fmt_ars(best.sale_price)}"
-        f" en {best.color_name or best.style_code} ({where})"
+        f"🏷️ {_short(best.model_name)} · {_sizes(alerts)} · {fmt_ars(best.sale_price)} "
+        f"(-{_pct(best.sale_price, best.list_price)}%) en "
+        f"{_color_head(best.color_name, best.style_code)} · {where}"
     )
     lines = [("[PRUEBA] " if test else "") + head]
+    all_sizes = _sizes(alerts)
     for group in offers.values():
         a = group[0]
-        pct = 100 * (1 - a.sale_price / a.list_price) if a.list_price else 0
-        labels = sorted({s.get("size_raw", "") for x in group for s in x.stores})
         size = _sizes(group)
+        labels = sorted({s.get("size_raw", "") for x in group for s in x.stores})
         if labels and labels != sorted({x.size_us for x in group}):
             size += f" (etiqueta {' / '.join(labels)})"
         lines.append("")
-        lines.append(f"• {a.style_code} · {a.color_name or 'sin color'} · {size}")
-        lines.append(f"  {fmt_ars(a.sale_price)} (lista {fmt_ars(a.list_price)}, -{pct:.0f} %)")
-        rules = ", ".join(
-            RULE_LABELS.get(r, r)
-            for r in sorted({r for x in group for r in x.rules}, key=list(RULE_LABELS).index)
+        lines.append(
+            f"• {a.style_code} · {a.color_name or 'sin color'}"
+            + ("" if size == all_sizes else f" · {size}")
         )
-        if any("color" in x.rules for x in group) and a.details.get("colors_list"):
-            rules += f" (otros colores: lista {fmt_ars(int(a.details['colors_list']))})"
-        lines.append(f"  Reglas: {rules}")
-        extra = []
+        lines.append(
+            f"  {fmt_ars(a.sale_price)} (lista {fmt_ars(a.list_price)}, "
+            f"-{_pct(a.sale_price, a.list_price)}%)"
+        )
+        lines.append(f"  Por qué: {why(a)}")
         official_only = all(s.get("kind") == "official_brand" for s in a.stores)
         if a.reference_price is not None and not official_only:
             src = REF_SOURCES.get(a.reference_source or "", a.reference_source or "?")
             age = a.details.get("reference_age_days")
             when = "" if age is None else (", hoy" if age == 0 else f", hace {age} d")
-            extra.append(f"referencia {fmt_ars(a.reference_price)} ({src}{when})")
+            lines.append(f"  Oficial: {fmt_ars(a.reference_price)} ({src}{when})")
         mins = [int(x.details["min_90"]) for x in group if x.details.get("min_90") is not None]
-        if mins:
-            extra.append(f"mín. 90 d {fmt_ars(min(mins))}")
-        if extra:
-            text = " · ".join(extra)
-            lines.append("  " + text[0].upper() + text[1:])
+        firsts = [x.details["first_ts"] for x in group if x.details.get("first_ts")]
+        hist = max((float(x.details.get("history_days", 0)) for x in group), default=0)
+        since = min(
+            datetime.fromisoformat(st["since"]) for x in group for st in x.stores if st.get("since")
+        )
+        first_data = all(st.get("since_first") for x in group for st in x.stores)
+        since_txt = f"a este precio desde el {_day(since)}" + (
+            " (primer dato)" if first_data else ""
+        )
+        if mins and hist >= 90:
+            lines.append(f"  Mín. 90 d: {fmt_ars(min(mins))} · {since_txt}")
+        elif mins and firsts:
+            first = _day(min(datetime.fromisoformat(f) for f in firsts))
+            lines.append(f"  Mín. desde {first}: {fmt_ars(min(mins))} · {since_txt}")
+        else:
+            lines.append(f"  {since_txt[0].upper()}{since_txt[1:]}")
         for f in sorted({f for x in group for f in x.flags}):
             if f == "inflated":
                 lines.append("  ⚠️ Descuento inflado: la lista subió en los 14 días previos")
             elif f.startswith("generation:"):
                 lines.append(f"  ↘ Bajando desde que salió el {_short(f.split(':', 1)[1])}")
         for s in a.stores:
-            since = min(
-                datetime.fromisoformat(st["since"])
-                for x in group
-                for st in x.stores
-                if st["url"] == s["url"]
-            )
-            first = all(
-                st.get("since_first") for x in group for st in x.stores if st["url"] == s["url"]
-            )
-            when = f"desde el {_day(since)}" + (" (primer dato)" if first else "")
-            lines.append(f"  {_store_name(stores, s['store'])}, a este precio {when}:")
-            lines.append(f"  {s['url']}")
             eff = best_effective(promos, s["store"], a.sale_price, today)
             if eff is not None:
-                lines.append(f"    💳 {eff.describe()}")
+                lines.append(f"  💳 {_store_name(stores, s['store'])}: {eff.describe()}")
+        many = len(a.stores) > 1
+        for s in a.stores:
+            prefix = f"{_store_name(stores, s['store'])}: " if many else ""
+            lines.append(f"  {prefix}{s['url']}")
     return "\n".join(lines)
 
 
