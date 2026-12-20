@@ -79,18 +79,43 @@ def status_text(
     return text
 
 
-def review_body(storage: Storage, now: datetime) -> str | None:
-    """Códigos sin mapear y variantes nuevas de los últimos 30 días, o None si no hay nada."""
+def _review_codes(storage: Storage, tracked: TrackedConfig) -> list[str]:
+    """Códigos mapeados "a revisar" (`review_codes`): pendientes, confirmados o desvinculados."""
+    unlinked = {u.style_code: u for u in storage.unlinked_codes()}
+    captured = storage.captured_codes()
+    out = []
+    for m in tracked.models:
+        for code in m.review_codes:
+            u = unlinked.get(code)
+            if u is not None:
+                state = (
+                    f"⚠️ desvinculado el {u.created_at.astimezone(DISPLAY_TZ):%d/%m}: {u.reason}. "
+                    f"Sacalo de {m.name} en tracked.yaml (o mapealo al modelo correcto)."
+                )
+            elif code in captured:
+                day = captured[code].astimezone(DISPLAY_TZ)
+                state = f"✅ confirmado por la captura del {day:%d/%m}: sacalo de review_codes."
+            else:
+                state = "pendiente: capturá su página en adidas.com.ar para confirmarlo."
+            out.append(f"- `{code}` → {m.name}: {state}")
+    return out
+
+
+def review_body(storage: Storage, now: datetime, tracked: TrackedConfig) -> str | None:
+    """Códigos a revisar, sin mapear y variantes nuevas de los últimos 30 días (None: nada)."""
     since = now - REVIEW_WINDOW
+    to_review = _review_codes(storage, tracked)
     unmapped = [
         x.listing
         for x in storage.unmapped_since(since)
         if not (x.listing.suggested_new_model or x.listing.unmapped_reason)
     ]
     variants = [v for v in storage.variant_listings() if v.first_seen >= since]
-    if not unmapped and not variants:
+    if not unmapped and not variants and not to_review:
         return None
     out = ["Se actualiza solo una vez por día. Se cierra cuando no queda nada para revisar.", ""]
+    if to_review:
+        out += ["## Códigos mapeados a revisar (`review_codes`)", "", *to_review, ""]
     if unmapped:
         out += ["## Códigos sin mapear", ""]
         for x in sorted(unmapped, key=lambda x: (x.style_code or "", x.store)):
@@ -161,7 +186,7 @@ def run_ops(
             try:
                 body = status_body(f"```text\n{text}\n```", previous)
                 notes.append(f"estado: {sync_status(gh, body)}")
-                notes.append(f"revisar: {sync_review(gh, review_body(storage, now))}")
+                notes.append(f"revisar: {sync_review(gh, review_body(storage, now, tracked))}")
             except GitHubError as e:
                 errors.append(f"issue de estado: {e}")
         if telegram is not None:

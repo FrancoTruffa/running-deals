@@ -123,3 +123,8 @@ models:
     search_terms: ["evo sl atr"]
     style_codes:
       - KI7833   # newsport
+      - KK0311   # newsport "Evo Sl Atr Hombre", negro (2026-12-20)
+      - HQ3301   # newsport "Evo Sl All Terrain Hombre", bordo (2026-12-20): a revisar
+    # a revisar: si la captura de su página en adidas dice otro modelo, se desvincula y avisa en
+    # el issue [revisar]
+    review_codes: [HQ3301]

@@ -323,3 +323,59 @@ def test_all_terrain_title_is_atr(tracked: TrackedConfig) -> None:
     m = covering_model(tracked, "Zapatillas Adidas Running Adizero Evo Sl All Terrain Hombre",
                        brand="adidas")  # fmt: skip
     assert m is not None and m.name == "adidas Adizero Evo SL ATR"
+
+
+# ---------------- códigos mapeados a revisar (review_codes) ----------------
+
+ATR = "adidas Adizero Evo SL ATR"
+
+
+def _hq_payload(name: str) -> dict[str, Any]:
+    p = _evo_payload("HQ3301", "M")
+    p["jsonld"][0]["name"] = name
+    return p
+
+
+def test_review_code_mapped_until_capture_says_otherwise(env: Env) -> None:  # noqa: F811
+    from running_deals.ops import review_body
+
+    env.st.upsert_listing(_listing("newsport", "78269", "HQ3301", ATR), T0)
+    assert _status(env.st, "HQ3301") == {(ATR, "mapped", None)}
+    body = review_body(env.st, T0, env.tracked)
+    assert body is not None and "`HQ3301` → adidas Adizero Evo SL ATR: pendiente" in body
+    # la página propia dice Evo SL común: se desvincula en todas las tiendas
+    env.add(_hq_payload("Zapatillas Adizero EVO SL"))
+    env.process()
+    assert _status(env.st, "HQ3301") == {(None, "unmapped", "captura dice adidas Adizero Evo SL")}
+    (u,) = env.st.unlinked_codes()
+    assert (u.style_code, u.model_name) == ("HQ3301", ATR)
+    body = review_body(env.st, T0, env.tracked)
+    assert body is not None and "⚠️ desvinculado el 16/12: captura dice adidas Adizero Evo SL" in (
+        body
+    )
+
+
+def test_review_code_confirmed_by_capture(env: Env) -> None:  # noqa: F811
+    from running_deals.ops import review_body
+
+    env.st.upsert_listing(_listing("newsport", "78269", "HQ3301", ATR), T0)
+    env.add(_hq_payload("Zapatillas Adizero Evo SL ATR"))
+    env.process()
+    assert _status(env.st, "HQ3301") == {(ATR, "mapped", None)}
+    assert env.st.unlinked_codes() == []
+    body = review_body(env.st, T0, env.tracked)
+    assert body is not None and "✅ confirmado por la captura del 16/12" in body
+
+
+def test_review_codes_must_be_tracked() -> None:
+    from running_deals.config import TrackedModel
+
+    with pytest.raises(ValueError, match="review_codes fuera de style_codes"):
+        TrackedModel(name="x", brand="adidas", search_terms=["x"], style_codes=["KI7833"],
+                     review_codes=["HQ3301"])  # fmt: skip
+
+
+def test_new_atr_codes_are_mapped(tracked: TrackedConfig) -> None:
+    by_code = tracked.model_by_code()
+    assert by_code["KK0311"].name == ATR and by_code["HQ3301"].name == ATR
+    assert by_code["HQ3301"].review_codes == ["HQ3301"]

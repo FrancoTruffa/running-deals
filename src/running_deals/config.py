@@ -89,8 +89,18 @@ class TrackedModel(_Strict):
     exclude_colors: list[str] = Field(default_factory=list)
     # página de adidas.com.ar del modelo, para los empujones de captura (solo adidas)
     adidas_url: str | None = Field(default=None, pattern=r"^https://www\.adidas\.com\.ar/")
+    # códigos mapeados "a revisar" (solo adidas): si una captura de su página propia dice otro
+    # modelo, se desvinculan y se avisa en el issue [revisar]. Tienen que estar en style_codes.
+    review_codes: list[str] = Field(default_factory=list)
 
-    @field_validator("style_codes")
+    @model_validator(mode="after")
+    def _review_codes_tracked(self) -> TrackedModel:
+        missing = set(self.review_codes) - set(self.style_codes)
+        if missing:
+            raise ValueError(f"{self.name}: review_codes fuera de style_codes: {sorted(missing)}")
+        return self
+
+    @field_validator("style_codes", "review_codes")
     @classmethod
     def _canonical_codes(cls, v: list[str]) -> list[str]:
         out = []

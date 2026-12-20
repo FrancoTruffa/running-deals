@@ -883,6 +883,14 @@ class SqlStorage(ABC):
         )
         return CaptureStats(by_status, as_utc(row["oldest"]) if row else None)
 
+    def captured_codes(self) -> dict[str, datetime]:
+        """Última captura procesada de la página propia de cada código."""
+        rows = self._all(
+            """SELECT style_code, max(received_at) AS ts FROM manual_captures
+               WHERE status = 'processed' AND style_code IS NOT NULL GROUP BY style_code"""
+        )
+        return {r["style_code"]: ts for r in rows if (ts := as_utc(r["ts"])) is not None}
+
     def capture_urls(self) -> dict[str, str]:
         """URL de adidas.com.ar por modelo, de las capturas (el listing visto más recientemente).
         La usan los empujones cuando el modelo no tiene `adidas_url` en tracked.yaml."""

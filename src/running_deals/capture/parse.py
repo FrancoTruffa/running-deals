@@ -135,7 +135,7 @@ def _size_info(label: str, default: SizeSystem, target: BrandTarget | None, mens
     return info
 
 
-def _suggest(tracked: TrackedConfig, title: str) -> tuple[str | None, str | None]:
+def suggest_model(tracked: TrackedConfig, title: str) -> tuple[str | None, str | None]:
     """(modelo trackeado que cubre el título, o variante nueva excluida por `exclude_terms`)."""
     model = covering_model(tracked, title, brand="adidas")
     if model is not None:
@@ -341,7 +341,7 @@ def parse_capture(
     title = (product.name if product else None) or (emb.name if emb else None) or payload.title
     title = title or code
     color = (emb.color if emb else None) or (product.color if product else None)
-    listing = _listing(tracked, code, payload.url, title, color, _suggest(tracked, title))
+    listing = _listing(tracked, code, payload.url, title, color, suggest_model(tracked, title))
     colors = _other_colors(
         emb.colors if emb else [],
         code=code,

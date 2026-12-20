@@ -29,6 +29,7 @@ from running_deals.capture.parse import (
     CaptureRejected,
     CaptureResult,
     parse_capture,
+    suggest_model,
 )
 from running_deals.capture.payload import CapturePayload, personal_data_reason
 from running_deals.config import StoresConfig, TrackedConfig
@@ -43,6 +44,7 @@ DEDUP_WINDOW = timedelta(minutes=10)
 KEEP_FAILED_PAYLOADS = timedelta(days=30)
 SMOKE_TEST_VERSION = "smoke-test"
 UNLINK_WOMEN = "género mujer"
+UNLINK_REVIEW = "captura dice "  # + el modelo que dice la página (códigos de review_codes)
 
 
 @dataclass
@@ -185,6 +187,7 @@ def _one(
     raw_ref = raw.save(STORE, run_id, seq, f"capture_{row.id}_{row.style_code}", body, now)
     snaps = [replace(s, raw_ref=raw_ref) for s in result.snapshots]
     listing = _gender_safety_net(storage, tracked, result, report, now)
+    listing = _review_check(storage, tracked, result, listing, report, now)
     listing_id = storage.upsert_listing(listing, row.received_at)
     if listing.model_name is None:
         report.unmapped.append(listing)
@@ -224,6 +227,39 @@ def _one(
         raw_ref=raw_ref,
     )
     return "processed"
+
+
+def _review_check(
+    storage: Storage,
+    tracked: TrackedConfig,
+    result: CaptureResult,
+    listing: Listing,
+    report: CollectorReport,
+    now: datetime,
+) -> Listing:
+    """Códigos mapeados "a revisar" (`review_codes`): la página propia de adidas decide. Si su
+    título es de otro modelo (o de una variante excluida), el código se desvincula en todas las
+    tiendas y queda en el issue [revisar]; si es del mismo modelo, queda confirmado."""
+    code = listing.style_code
+    model = tracked.model_by_code().get(code) if code else None
+    if code is None or model is None or code not in model.review_codes:
+        return listing
+    if listing.status != ListingStatus.MAPPED:  # ya desvinculado (p. ej. por género)
+        return listing
+    covering, variant = suggest_model(tracked, result.listing.title)
+    other = variant or (covering if covering != model.name else None)
+    if other is not None:
+        reason = f"{UNLINK_REVIEW}{other}"
+        if storage.unlink_code(code, model.name, reason, now):
+            report.notes.append(f"{code} desvinculado de {model.name}: {reason}")
+        return replace(listing, model_name=None, status=ListingStatus.UNMAPPED,
+                       unmapped_reason=reason, suggested_model=covering)  # fmt: skip
+    if covering == model.name:
+        prev = next((u for u in storage.unlinked_codes() if u.style_code == code), None)
+        if prev is not None and prev.reason.startswith(UNLINK_REVIEW):
+            storage.relink_code(code, model.name)
+        report.notes.append(f"{code} confirmado como {model.name} por la captura")
+    return listing
 
 
 def _gender_safety_net(
