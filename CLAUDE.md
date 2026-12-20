@@ -2,9 +2,11 @@
 
 Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en mi talle**. La especificación vigente es `docs/prompts/v2.md`; `docs/prompts/v1.md` es la original, solo como histórico.
 
-## Principio: nada depende de mi Mac (2026-12-20)
-- El sistema tiene que funcionar **completo con la Mac apagada**: todo proceso de fondo corre en la nube (GitHub Actions + Supabase).
-- La única excepción vigente es Nike por el LaunchAgent, y es **temporal**: la Fase 4 (Mercado Libre) busca reemplazarlo con la tienda oficial de Nike en ML. Si ML cubre los modelos Nike, se desinstala el LaunchAgent.
+## Principio: el sistema funciona con la Mac apagada (2026-12-20)
+- **El sistema funciona con la Mac apagada:** todo proceso de fondo corre en la nube (GitHub Actions + Supabase).
+- **Nike tiene precisión reducida sin la Mac:** la señal sale de ML y de los revendedores. nike.com.ar se usa cuando está disponible.
+- nike.com.ar (LaunchAgent, con el chequeo de batería) **sigue siendo la referencia principal de Nike y no se reemplaza**.
+- La tienda oficial de Nike en ML (Fase 4) es **complementaria**, en la nube: sirve como señal de cambio y **nunca como precio de referencia**, porque puede tener sobreprecio.
 - La captura de adidas no cuenta: no es un proceso de fondo, solo corre cuando yo navego.
 - Nada nuevo puede depender de la Mac.
 
@@ -20,7 +22,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Fase 2 (SFCC: Dexter, moov, stockcenter): hecha el 2026-12-15.
 - Fase 2.5 (cloud gratis: Supabase + GitHub Actions + heartbeat): hecha el 2026-12-16. Historial reescrito con `git filter-repo` (autor noreply, IP de fixtures, imagen de talles de Nike y tokens de los `.gz` fuera) antes del primer push. En producción: repo público, Supabase migrado (`rd_pipeline`, Data API cerrada), Telegram, primera corrida manual ok (4 tiendas cloud, sin bloqueos desde IPs de GitHub), `RD_CRON_ENABLED=true` y LaunchAgent de Nike instalado (primera corrida ok).
 - Fase 3 (captura asistida de adidas con inserción directa en Supabase): hecha el 2026-12-17. Prueba de punta a punta ok: captura 3 (JP6623) `processed`, $499.999 y mi talle con stock. Incluye selectores sobre la PDP real, `color_name` en todas las tiendas y otros colores de la página, fixtures reales, variantes (`unmapped` con `suggested_new_model`, `add-model`), Evo SL Woven aparte, red de seguridad por género y `data-api-check`.
-- **Orden cambiado: la Fase 5 va antes que la 4** (decidido el 2026-12-17). Siguiente: Fase 4, con prioridad en la tienda oficial de Nike en ML (para sacar la dependencia de la Mac).
+- **Orden cambiado: la Fase 5 va antes que la 4** (decidido el 2026-12-17). Siguiente: Fase 4, con prioridad en la tienda oficial de Nike en ML como señal complementaria en la nube, sin reemplazar nike.com.ar (decidido el 2026-12-20).
 - En curso: Fase 5 (reglas + alertas por Telegram). Código hecho el 2026-12-17: `offers/` (motor, alertas, bancos, empujones), migración `0005` (reemplaza la tabla `alerts` vacía de la `0001`), `config/rules.yaml`, `config/bank_promos.yaml` (vacío; las promos las carga el usuario) y `adidas_url`/`exclude_colors` en `tracked.yaml`. **Envío real apagado** hasta que el usuario apruebe el formato (`rules --send-test`) y se cree la variable `RD_ALERTS_ENABLED=true`. Revisar umbrales a los 21 días de historia (2027-01-06). El 2026-12-20 se cerraron estos puntos:
   - formato final de la alerta;
   - las alertas guardadas con el envío apagado salen una vez al activarlo;
@@ -34,7 +36,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 2.5. Cloud gratis: storage en Supabase (Postgres), scheduler en GitHub Actions, Nike local con LaunchAgent, bronze como artifacts y heartbeat diario por Telegram.
 3. Captura asistida de adidas (userscript Tampermonkey → tabla `manual_captures` de Supabase; sin server local).
 5. Reglas + Telegram (alertas) + antispam + promos bancarias + empujones. **Se hace antes que la 4.**
-4. Mercado Libre: API oficial, solo tiendas oficiales (adidas, Nike, Dexter). En la nube, la referencia de Nike sale de su tienda oficial en ML.
+4. Mercado Libre: API oficial, solo tiendas oficiales (adidas, Nike, Dexter). La tienda oficial de Nike en ML es una señal complementaria y no una referencia: nike.com.ar sigue siendo la referencia de Nike.
 6. *(Opcional)* stats, health avanzado, Docker. El scheduler y el heartbeat ya están en la 2.5.
 
 ## Comandos
@@ -84,6 +86,10 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
   - Stock: `li` sin `disabled`, sin cantidad.
   - `get_text` rechaza cualquier path con `demandware.store` antes de consultar robots.
 - **Mercado Libre:** API oficial, solo publicaciones de tiendas oficiales. Primero verificar qué endpoints requieren OAuth.
+  - **Nike en ML (decidido el 2026-12-20):** es una fuente complementaria en la nube y una señal de cambio. **Nunca es el precio de referencia**, porque puede tener sobreprecio frente a nike.com.ar. El discovery compara, por código y talle, la diferencia en % (sobreprecio o descuento) y si los precios cambian juntos.
+  - **Alertas de Nike en ML:**
+    - Si la baja la detecta solo ML (sin snapshot reciente de nike.com.ar), la alerta dice "posible oferta en Nike, verificar en nike.com.ar", con el link a nike.com.ar y el precio de ML aparte.
+    - Si hay snapshot reciente de nike.com.ar, manda su precio.
 
 ## Cloud (Fase 2.5)
 - **Supabase Free (500 MB):** el pipeline se conecta con el rol propio **`rd_pipeline`** (sin superuser ni bypassrls), creado una vez con `migrations/bootstrap_supabase.sql`. Se conecta por el **Session pooler** (IPv4, 5432; usuario `rd_pipeline.<project-ref>`): GitHub Actions es solo IPv4. Sin prepared statements.
