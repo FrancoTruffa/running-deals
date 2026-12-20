@@ -74,6 +74,14 @@ En el repo: *Settings → Secrets and variables → Actions → New repository s
 | `SUPABASE_DB_URL` | el URI del paso 2.4 (con `rd_pipeline.<ref>`) |
 | `TELEGRAM_BOT_TOKEN` | el token de BotFather |
 | `TELEGRAM_CHAT_ID` | tu chat_id |
+| `HEALTHCHECKS_PING_URL` | *(opcional)* la URL de ping de healthchecks.io (§9) |
+
+El bot de Telegram queda **solo para ofertas y empujones de adidas**. El estado diario y los problemas van a issues del repo (§10), con el `GITHUB_TOKEN` del workflow: no hace falta otro token.
+
+Variables de repo (*Variables*, no *Secrets*):
+- `RD_CRON_ENABLED=true`: activa el cron de respaldo (§6).
+- `RD_ALERTS_ENABLED=true`: manda las alertas de ofertas. Sin ella, el tick las guarda en `alerts` sin mandarlas; al activarla, las abiertas que nunca salieron se mandan una vez.
+- `RD_HEARTBEAT_TELEGRAM=true`: *(opcional, apagado por defecto)* manda además el resumen diario por Telegram.
 
 ## 5. Primera corrida manual (antes de activar el cron)
 
@@ -136,7 +144,7 @@ scripts/install_launchagent.sh uninstall   # lo saca (deja ~/.running-deals)
 - Nunca migra: si `main` trae una migración que el tick todavía no aplicó, la corrida frena con un error claro hasta el siguiente tick.
 - Al cambiar `ops/launchd/` o este script, volvé a correr `install` (el wrapper vive en `~/.running-deals/bin/` y no se actualiza solo).
 - Cada 30 min intenta correr Nike, pero `run-once` respeta `min_interval_hours: 6` (45 min en eventos): **como mucho se abre una ventana de Chrome cada 6 h**.
-- Con la Mac dormida o apagada no corre. El heartbeat avisa si Nike lleva más de 24 h sin correr.
+- **Mac dormida:** launchd puede disparar la corrida en un *DarkWake* de pocos segundos (Power Nap). Del 18 al 20/12 la Mac se volvía a dormir en el medio, Supabase cortaba la conexión y las corridas quedaban sin terminar. Ahora el wrapper corre bajo `caffeinate -i -s` (no deja dormir mientras dura; `-s` solo con cargador), y cada corrida tiene un tope duro de 10 min (`max_run_minutes`) que cierra Chrome y la marca `error`. Las que igual quedan colgadas se marcan `abandoned` al arrancar la siguiente (más de 1 h sin terminar). Con la Mac apagada o con la tapa cerrada sin cargador no corre: si pasan 24 h sin corrida ok de Nike, se abre el issue "[alerta] Nike Argentina sin correr".
 - Si Cloudflare desafía también en modo visible, la corrida queda `blocked`, y eso se acepta.
 - Logs en `~/Library/Logs/running-deals/`. El bronze local de Nike queda en `~/.running-deals/prod/data/raw/`.
 
@@ -166,9 +174,39 @@ Todo lo demás sigue cerrado. Antes de instalar el script, verificalo contra tu 
 
 La publishable key está pensada para usarse en el navegador. Aun así, guardala solo en Tampermonkey (`GM_setValue`): nunca en el repo ni en el archivo del script. Si se filtra, lo peor que se puede hacer con ella es insertar hasta 60 filas por hora en `manual_captures`, y el procesamiento rechaza todo lo que no sea una captura válida de adidas.com.ar. En ese caso, rotala en *API Keys* y volvé a configurar el script.
 
+## 9. healthchecks.io (dead man's switch)
+
+Si el tick deja de correr del todo (pg_cron caído, Actions sin correr, Supabase pausado), nadie escribe el issue que avisaría. Para eso está healthchecks.io: cada tick de la nube que termina bien hace un GET a una URL, y si los pings dejan de llegar, healthchecks.io te avisa por mail.
+
+1. Creá una cuenta en https://healthchecks.io (el plan gratis alcanza) y entrá al proyecto.
+2. *Add Check* → nombre `running-deals tick`.
+3. *Schedule*: **Simple**, *Period* **15 minutes**, *Grace time* **45 minutes**.
+4. *Integrations*: dejá **Email** activado (viene por defecto con tu mail de la cuenta).
+5. Copiá la **ping URL** del check (`https://hc-ping.com/<uuid>`). El UUID funciona como secreto: no la pegues en el chat ni en el repo.
+6. En GitHub: *Settings → Secrets and variables → Actions → New repository secret* → `HEALTHCHECKS_PING_URL` = esa URL.
+7. Verificá: en el próximo tick, el log de *Actions → tick* termina con `healthchecks.io: ok`, y el check pasa a **Up** en el dashboard.
+
+Sin el secret, el tick muestra `healthchecks.io: sin HEALTHCHECKS_PING_URL` y sigue sin error. Un tick que falla no hace ping: si fallan todos durante más de una hora (15 + 45 min), llega el mail.
+
+## 10. Estado y problemas en issues del repo
+
+El tick usa el `GITHUB_TOKEN` del workflow (`issues: write` en `tick.yml`). Crea solo los labels `status`, `alerta` y `revisar`.
+- **"Estado de running-deals"** (label `status`, fijado): una vez por día, desde las 21:00, el tick reescribe el cuerpo con el resumen. Al final va el historial de 30 días, colapsado. Solo edita y nunca comenta, así que no notifica. Si querés verlo, *Watch* del repo o el issue fijado.
+- **"[alerta] …"** (label `alerta`): uno por tipo de problema. Los tipos son:
+  - Nike sin corrida ok > 24 h;
+  - una tienda con 3 corridas seguidas blocked/error/abandoned o con 0 listings;
+  - hueco de ticks > 45 min (en las últimas 3 h);
+  - token del disparador a 14 días de vencer;
+  - base > 80 %;
+  - capturas pendientes > 1 h.
+
+  Si ya hay uno abierto de ese tipo, el tick actualiza el cuerpo. Cuando se resuelve, comenta "Resuelto" y lo cierra. GitHub te notifica la apertura (*Watch → Custom → Issues* o *All activity*).
+- **"[revisar] códigos y variantes nuevas"** (label `revisar`): códigos sin mapear y variantes de los últimos 30 días, con link y comando sugerido. Se actualiza una vez por día y se cierra cuando no queda nada.
+- Los modelos adidas **nunca capturados y sin URL** aparecen en el estado diario, no como empujón. Al capturar una vez la página, la URL queda guardada sola (la del listing de `adidas_manual`).
+
 ## Mantenimiento y problemas comunes
 
-- **No llegó el resumen de las 21:00.** Mirá *Actions → tick*. Puede ser:
+- **El issue de estado no se actualizó hoy / llegó el mail de healthchecks.io.** Mirá *Actions → tick*. Puede ser:
   - el cron deshabilitado: GitHub lo apaga tras 60 días sin actividad en repos públicos. La rama `status` recibe commits para evitarlo, pero si pasa, el botón *Enable workflow* lo reactiva;
   - un secret vencido;
   - Supabase pausado.

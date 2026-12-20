@@ -15,7 +15,12 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Fase 2.5 (cloud gratis: Supabase + GitHub Actions + heartbeat): hecha el 2026-12-16. Historial reescrito con `git filter-repo` (autor noreply, IP de fixtures, imagen de talles de Nike y tokens de los `.gz` fuera) antes del primer push. En producción: repo público, Supabase migrado (`rd_pipeline`, Data API cerrada), Telegram, primera corrida manual ok (4 tiendas cloud, sin bloqueos desde IPs de GitHub), `RD_CRON_ENABLED=true` y LaunchAgent de Nike instalado (primera corrida ok).
 - Fase 3 (captura asistida de adidas con inserción directa en Supabase): hecha el 2026-12-17. Prueba de punta a punta ok: captura 3 (JP6623) `processed`, $499.999 y mi talle con stock. Incluye selectores sobre la PDP real, `color_name` en todas las tiendas y otros colores de la página, fixtures reales, variantes (`unmapped` con `suggested_new_model`, `add-model`), Evo SL Woven aparte, red de seguridad por género y `data-api-check`.
 - **Orden cambiado: la Fase 5 va antes que la 4** (decidido el 2026-12-17).
-- En curso: Fase 5 (reglas + alertas por Telegram). Código hecho el 2026-12-17: `offers/` (motor, alertas, bancos, empujones), migración `0005` (reemplaza la tabla `alerts` vacía de la `0001`), `config/rules.yaml`, `config/bank_promos.yaml` (vacío; las promos las carga el usuario) y `adidas_url`/`exclude_colors` en `tracked.yaml`. **Envío real apagado** hasta que el usuario apruebe el formato (`rules --send-test`) y se cree la variable `RD_ALERTS_ENABLED=true`. Revisar umbrales a los 21 días de historia (2027-01-06).
+- En curso: Fase 5 (reglas + alertas por Telegram). Código hecho el 2026-12-17: `offers/` (motor, alertas, bancos, empujones), migración `0005` (reemplaza la tabla `alerts` vacía de la `0001`), `config/rules.yaml`, `config/bank_promos.yaml` (vacío; las promos las carga el usuario) y `adidas_url`/`exclude_colors` en `tracked.yaml`. **Envío real apagado** hasta que el usuario apruebe el formato (`rules --send-test`) y se cree la variable `RD_ALERTS_ENABLED=true`. Revisar umbrales a los 21 días de historia (2027-01-06). El 2026-12-20 se cerraron estos puntos:
+  - formato final de la alerta;
+  - las alertas guardadas con el envío apagado salen una vez al activarlo;
+  - empujones solo para modelos con URL;
+  - el bot queda solo para ofertas: el estado y los problemas pasan a issues, más healthchecks.io;
+  - arreglo de Nike con la Mac dormida.
 
 ## Fases (v2)
 1. Esqueleto + parser VTEX compartido + Newsport + Nike + módulo de talles. **Frenar para que confirme los talles de Nike.**
@@ -31,6 +36,7 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - `uv run ruff check .`, `uv run ruff format .` y `uv run mypy` (estricto sobre `src/`).
 - Tests contra Postgres también: `scripts/test_pg.sh up` (docker `postgres:17` con el bootstrap real) y exportar `RD_TEST_PG_URL`/`RD_TEST_PG_ADMIN_URL`. Sin esas variables, los tests de Postgres se saltean. CI los corre siempre.
 - CLI: `uv run running-deals init-db | migrate | discover | run-once [--store X] [--force] [--where cloud|local] | tick [--where cloud] [--force-store X] [--heartbeat-now] [--status-file F] | heartbeat [--dry-run] [--force] | telegram-chat-id | telegram-test | captures [--status X] [--process] | data-api-check | history --model "..." [--size-us 10.5] | sizes | map-code CODE --model "..." | add-model "<nombre>" --codes X,Y --search-terms "a, b" [--exclude-terms ...] [--brand ...] | rules [--all] [--send-test [--code X]]`.
+- `heartbeat [--dry-run] [--force]`: muestra o publica el estado diario (issue con `GITHUB_TOKEN`; Telegram solo con `RD_HEARTBEAT_TELEGRAM=true`).
 - `rules`: dry-run de las reglas sobre la base (qué alertas y empujones saldrían ahora, sin escribir). `--send-test` manda a Telegram las ofertas de ahora con `[PRUEBA]`, sin antispam ni tabla.
 - Base: Postgres (Supabase) si hay `SUPABASE_DB_URL` en `.env`; si no, `data/running_deals.sqlite` (`RD_DB`). `RD_STORAGE=postgres|sqlite` lo fuerza. Bronze: `data/raw/{store}/{fecha}/` (en Actions, artifact de 7 días). Debug: `data/debug/` (artifact de 30 días).
 - `python3 scripts/scrub_fixtures.py`: limpia tokens de sesión e IPs de fixtures nuevos (un test falla si falta). El repo es **público**.
@@ -80,8 +86,36 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - **Disparo del tick:** el principal es **pg_cron de Supabase** → `workflow_dispatch` (`ops/supabase/tick_trigger.sql`, corrido a mano como `postgres`; token fine-grained solo con *Actions: RW* en Vault; job diario de limpieza de `cron.job_run_details`). El cron de GitHub de `tick.yml` es el respaldo: no disparó casi nunca. Cada tick cloud se anota en kv `cloud_ticks`. El heartbeat muestra la cantidad y el mayor hueco (⚠️ > 45 min, con pista) y avisa 14 días antes de `ops.github_token_expires` (`schedule.yaml`).
 - **GitHub Actions** (`tick.yml`): cron cada 15 min (respaldo), que solo corre si la variable `RD_CRON_ENABLED == 'true'`, más `workflow_dispatch`; concurrency `pipeline`. El tick decide con `config/schedule.yaml` + la tabla `runs`. Acciones fijadas por SHA (dependabot semanal). Inputs por env, nunca interpolados en `run:`. Cuando el tick hizo algo, `status/last_run.json` va a la rama `status` (mantiene vivo el cron, que se apaga tras 60 días sin actividad).
 - **Bronze:** el crudo nunca entra a la base. `raw_ref = file:…#sha256:…` local o `gha:<run_id>/…#sha256:…` en Actions.
-- **Heartbeat** diario (21:00 Córdoba): corridas de 24 h por tienda, Nike sin correr > 24 h, sin mapear nuevos, snapshots nuevos y tamaño de la base (⚠️ desde el 80 %). Los errores de Telegram nunca muestran el token.
-- **Nike local:** LaunchAgent (`scripts/install_launchagent.sh`) cada 30 min, que respeta `min_interval_hours`; solo con sesión gráfica. **Nunca corre el checkout de trabajo:** `~/.running-deals/bin/run-nike.sh` pone el clon `~/.running-deals/prod` en `origin/main` (fetch + reset --hard) y corre solo si el CI de ese commit está en verde (`gh`). Lee `~/.running-deals/.env` (`RD_ENV_FILE`; solo `SUPABASE_DB_URL`, modo 600). Ver `docs/cloud-setup.md` §7.
+- **El bot de Telegram queda solo para ofertas y empujones** (cosas accionables). Lo operativo va a issues del repo (`ops.py`, `notify/github.py`, con el `GITHUB_TOKEN` del workflow y `issues: write`):
+  - **Estado diario:** un issue fijo, "Estado de running-deals" (label `status`, pinned). Desde las 21:00 Córdoba, una vez por día, el tick reescribe el cuerpo con el texto del heartbeat:
+    - corridas de 24 h por tienda;
+    - Nike sin corrida ok > 24 h;
+    - capturas;
+    - ticks y token;
+    - tamaño de la base;
+    - adidas sin URL.
+
+    Abajo va el historial de 30 días colapsado (kv `status_history`). Solo se edita, nunca se comenta.
+  - **Problemas por excepción:** `health.detect` corre en cada tick y mira:
+    - Nike sin corrida ok > 24 h;
+    - 3 corridas seguidas blocked/error/abandoned/0 listings;
+    - hueco de ticks > 45 min en las últimas 3 h;
+    - token a 14 días de vencer;
+    - base > 80 %;
+    - capturas pendientes > 1 h.
+
+    Abre un issue por tipo, con label `alerta` y título estable. Si ya hay uno abierto, actualiza el cuerpo; cuando la condición se resuelve, comenta "Resuelto" y lo cierra.
+  - **Revisar:** "[revisar] códigos y variantes nuevas" (label `revisar`), con lo de 30 días; se cierra cuando no queda nada.
+  - **Heartbeat por Telegram:** apagado salvo `RD_HEARTBEAT_TELEGRAM=true`. Los errores de Telegram y de GitHub nunca muestran tokens.
+- **Dead man's switch:** cada tick de la nube que termina bien hace un GET a `HEALTHCHECKS_PING_URL` (secret; sin él, se saltea). El check de healthchecks.io (15 min, gracia 45 min, aviso por mail) lo configura el usuario: `docs/cloud-setup.md` §9.
+- **Nike local:** LaunchAgent (`scripts/install_launchagent.sh`) cada 30 min, que respeta `min_interval_hours`; solo con sesión gráfica.
+  - **Mac dormida (causa de las corridas "sin terminar" del 18 al 20/12):** launchd disparaba en un DarkWake, la Mac volvía a dormir en el medio, Supabase cortaba la conexión y `finish_run` no podía escribir.
+  - **Arreglo:**
+    - `run-nike.sh` corre bajo `caffeinate -i -s`;
+    - tope duro `max_run_minutes: 10` (cancela, cierra Chrome y marca `error`);
+    - keepalives en la conexión de Postgres;
+    - `finish_run` reconecta y reintenta una vez;
+    - al arrancar una corrida, las que llevan más de 1 h sin terminar quedan `abandoned` (migración `0006`). **Nunca corre el checkout de trabajo:** `~/.running-deals/bin/run-nike.sh` pone el clon `~/.running-deals/prod` en `origin/main` (fetch + reset --hard) y corre solo si el CI de ese commit está en verde (`gh`). Lee `~/.running-deals/.env` (`RD_ENV_FILE`; solo `SUPABASE_DB_URL`, modo 600). Ver `docs/cloud-setup.md` §7.
 - **Capturas de adidas:** cada tick cloud procesa `manual_captures` antes de las tiendas (`claim` con `FOR UPDATE SKIP LOCKED`; un `captures --process` local no choca con el tick). El payload procesado se borra de la base (queda en bronze); el de `error`/`rejected` válido se conserva 30 días para debug. `reference_prices` toma la antigüedad de `observations`.
 
 ## Arquitectura
@@ -123,14 +157,22 @@ Detector de ofertas reales de zapatillas de running en tiendas argentinas, **en 
 - Flags informativos, que no disparan solos: descuento inflado (la lista subió en los 14 días previos) y cambio de generación (Pro 4 → Pro 5, Evo SL → Evo SL 2: baja desde que apareció el sucesor).
 - `exclude_colors` por modelo en `tracked.yaml`: por código o por texto del color.
 - **Alertas** (tabla `alerts`, `offers/alerts.py`):
+  - **Sinónimos en títulos** (`TITLE_ALIASES`): "all terrain" → "atr" (Newsport publica el Evo SL ATR como "All Terrain", HQ3301).
   - **Clave de antispam:** modelo + talle + código, al precio más bajo entre tiendas. Las tiendas con ese precio van juntas, así que Dexter / Stock Center salen en una sola alerta.
   - **Antispam:** la misma clave no se repite salvo que baje ≥ 3 %. Se cierra cuando su talle se ve fresco y ya no cumple; si no hay datos frescos (Nike no corrió), queda abierta. Después de cerrar hay 72 h de cooldown.
   - **Mensaje:** uno por modelo, con "Modelo · US 10.5 / 11 · desde $X en <color> (<tienda>)". Los talles se juntan si coinciden código, precio y tiendas. Cada tienda lleva su link y "a este precio desde el dd/mm" ("(primer dato)" si es el primer snapshot). Suma reglas, referencia con fuente y antigüedad (salvo en la tienda oficial), mínimo de 90 días y flags.
-- **Envío:** solo con `RD_ALERTS_ENABLED=true` (variable de repo, pasa por `tick.yml`). Apagado, el tick guarda las alertas con `sent_at` NULL y no las repite al activarlo.
+- **Formato** (aprobado el 20/12):
+  - primera línea: "🏷️ Modelo · US 10.5 / 11 · $X (-35%) en <primera parte del color> · <tiendas>";
+  - por código: color completo, precio con lista y %, y "Por qué:" en lenguaje simple (los nombres técnicos de las reglas quedan en `alerts.rules`);
+  - "Oficial:" con fuente y antigüedad, solo en revendedores;
+  - "Mín. 90 d: $X" si hay 90 días de historia (si no, "Mín. desde dd/mm: $X"), seguido de "a este precio desde el dd/mm";
+  - el link al final, una línea por tienda.
+- **Envío:** solo con `RD_ALERTS_ENABLED=true` (variable de repo, pasa por `tick.yml`). Apagado, el tick guarda las alertas con `sent_at` NULL. Al activarlo, las abiertas que nunca salieron se mandan **una vez**. Un error de Telegram también deja `sent_at` NULL y se reintenta en el próximo tick.
 - **Promos bancarias** (`config/bank_promos.yaml`, carga manual): solo las de tarjetas en `my_cards`, vigentes ese día (fecha y día de semana en Córdoba), con tope. El precio efectivo va **aparte** (💳) y nunca entra en las reglas. La tabla `bank_promos` de la `0001` no se usa.
-- **Empujones de adidas** (`offers/nudges.py`): solo links, que salen del `adidas_url` del modelo; sin URL, el mensaje lo avisa.
-  - Motivos: empezó un evento; un revendedor tiene el modelo ≥ 15 % abajo en mi talle y la captura no es de hoy; la captura venció o nunca se hizo y el modelo se vende en alguna tienda.
-  - Frecuencia: uno por día desde las 09:00, y en eventos cada 6 h. Detrás de la misma variable.
+- **Empujones de adidas** (`offers/nudges.py`): solo links. El link sale de `adidas_url` o, si no hay, de la URL de la última captura del modelo, que queda guardada sola en la base (`capture_urls`).
+  - **Solo para modelos con URL y sin captura vigente:** nunca capturado (si se vende en alguna tienda), captura vencida, o en un evento sin captura desde que empezó. Si un revendedor lo tiene ≥ 15 % abajo, se aclara.
+  - **Modelos sin URL:** nunca capturados y sin URL van al issue de estado, no a Telegram.
+  - **Frecuencia:** uno por día desde las 09:00, y en eventos cada 6 h. Detrás de la misma variable.
 
 ## Convenciones de datos
 - Precios en **centavos enteros** (VTEX manda floats en pesos: convertir con `Decimal`). UTC en la base; se muestran en `America/Argentina/Cordoba`.

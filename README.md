@@ -15,7 +15,8 @@ Es un proyecto de uso personal y de baja frecuencia:
 | nike.com.ar | Solo en una Mac (LaunchAgent; necesita Chrome visible) |
 | adidas.com.ar | Sin collector: un userscript lee la página que **vos** abrís a mano y la inserta en Supabase; el tick la procesa |
 | Base de datos | Supabase Postgres (plan Free) |
-| Aviso diario y alertas de ofertas | Telegram |
+| Alertas de ofertas y empujones de adidas | Telegram |
+| Estado diario y problemas | Issues del repo (label `status`, `alerta`, `revisar`) + healthchecks.io |
 
 Puesta en marcha paso a paso: [`docs/cloud-setup.md`](docs/cloud-setup.md).
 
@@ -82,7 +83,7 @@ Manda un mensaje por modelo, con el link de cada tienda y desde cuándo está es
 - **El envío real se activa** con la variable de repo `RD_ALERTS_ENABLED=true` (Settings → Secrets and variables → Actions → Variables). Hasta entonces, el tick guarda las alertas en la tabla `alerts` sin mandarlas.
 - **Promos bancarias:** `config/bank_promos.yaml`. Cargá tus tarjetas en `my_cards` y las promos con vigencia. El precio con banco se muestra aparte.
 - **Colores que no querés:** `exclude_colors` en el modelo de `tracked.yaml` (código o texto del color).
-- **Empujones de adidas:** un mensaje con links para que abras la página y la captures. Sale cuando venció la captura, cuando un revendedor bajó el modelo o cuando empieza un evento. El link sale de `adidas_url` en `tracked.yaml`; si falta, el mensaje lo avisa.
+- **Empujones de adidas:** un mensaje con links para que abras la página y la captures. Sale solo para modelos con URL (de `adidas_url` en `tracked.yaml` o de una captura anterior) cuya captura venció o nunca se hizo. Como máximo uno por día, salvo en eventos. Los modelos sin URL aparecen en el issue de estado.
 
 ## Desarrollo
 
