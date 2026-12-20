@@ -311,3 +311,15 @@ def test_add_model_cli_links_existing_listings(
         cli.app, ["add-model", "adidas Adizero Evo SL EXO", "--codes", "", "--search-terms", "x"]
     )
     assert res.exit_code == 1 and "ya existe" in res.output
+
+
+def test_all_terrain_title_is_atr(tracked: TrackedConfig) -> None:
+    """HQ3301 en Newsport: "Evo Sl All Terrain" es el ATR, no el Evo SL común."""
+    from running_deals.collectors.common import covering_model, norm_title
+
+    assert norm_title("Zapatillas Adizero Evo Sl All Terrain  Hombre") == (
+        "zapatillas adizero evo sl atr hombre"
+    )
+    m = covering_model(tracked, "Zapatillas Adidas Running Adizero Evo Sl All Terrain Hombre",
+                       brand="adidas")  # fmt: skip
+    assert m is not None and m.name == "adidas Adizero Evo SL ATR"

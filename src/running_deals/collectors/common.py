@@ -27,6 +27,19 @@ def norm_text(s: str) -> str:
     return " ".join(s.lower().split())
 
 
+# Sinónimos en títulos de tiendas: Newsport publica el Evo SL ATR como "Evo Sl All Terrain"
+# (HQ3301, 2026-12-19), y sin esto se sugería el Evo SL común.
+TITLE_ALIASES = {"all terrain": "atr"}
+
+
+def norm_title(s: str) -> str:
+    """`norm_text` de un título, con los sinónimos de TITLE_ALIASES aplicados."""
+    t = f" {norm_text(s)} "
+    for k, v in TITLE_ALIASES.items():
+        t = t.replace(f" {k} ", f" {v} ")
+    return t.strip()
+
+
 @dataclass
 class ParsedProduct:
     product_id: str
@@ -57,7 +70,7 @@ def classify(
     if model is not None:
         return _listing(parsed, store, model.name, ListingStatus.MAPPED, None), None
 
-    title = norm_text(parsed.title)
+    title = norm_title(parsed.title)
     who = f"{parsed.style_code or parsed.raw_code} «{parsed.title}»"
     if parsed.genders and not (set(parsed.genders) & MEN_GENDERS):
         return None, f"{who}: no es de hombre ({', '.join(parsed.genders)})"
@@ -96,7 +109,7 @@ def covering_model(
 ) -> TrackedModel | None:
     """El modelo trackeado cuya búsqueda cubre este título (todas las palabras de algún término y
     ninguno de sus `exclude_terms`). Si hay varios, el del término más largo (el más específico)."""
-    t = norm_text(title)
+    t = norm_title(title)
     best: tuple[int, TrackedModel] | None = None
     for m in tracked.models:
         if m is skip or m.brand != brand:
@@ -113,7 +126,7 @@ def covering_model(
 def excluded_variant(tracked: TrackedConfig, title: str, *, brand: str) -> str | None:
     """Sin término de búsqueda (captura de adidas): si el título es de un modelo trackeado pero
     cae en un `exclude_terms` y ningún otro modelo lo cubre, el nombre de la variante."""
-    t = norm_text(title)
+    t = norm_title(title)
     for m in tracked.models:
         if m.brand != brand:
             continue
