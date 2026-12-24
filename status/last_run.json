@@ -1,14 +1,14 @@
 {
-  "ts": "2026-12-24T12:49:08+00:00",
-  "github_run_id": "51588233695",
+  "ts": "2026-12-24T15:48:56+00:00",
+  "github_run_id": "51618174717",
   "where": "cloud",
   "event": null,
   "stores": {
     "newsport": {
       "status": "ok",
       "listings": 25,
-      "snapshots_new": 0,
-      "snapshots_unchanged": 331,
+      "snapshots_new": 1,
+      "snapshots_unchanged": 330,
       "requests": 11
     },
     "dexter": {
