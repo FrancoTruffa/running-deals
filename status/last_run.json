@@ -1,9 +1,17 @@
 {
-  "ts": "2026-12-31T00:04:19+00:00",
-  "github_run_id": "52867055677",
+  "ts": "2026-12-31T00:49:33+00:00",
+  "github_run_id": "52873411852",
   "where": "cloud",
   "event": null,
-  "stores": {},
+  "stores": {
+    "newsport": {
+      "status": "ok",
+      "listings": 24,
+      "snapshots_new": 0,
+      "snapshots_unchanged": 322,
+      "requests": 12
+    }
+  },
   "captures": {
     "total": 0
   },
@@ -17,6 +25,6 @@
     "nudge": "pending",
     "errors": 0
   },
-  "heartbeat": "sent",
+  "heartbeat": null,
   "debug_files": 0
 }
