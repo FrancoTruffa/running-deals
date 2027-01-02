@@ -1,9 +1,24 @@
 {
-  "ts": "2027-01-02T00:04:02+00:00",
-  "github_run_id": "53220199297",
+  "ts": "2027-01-02T00:48:51+00:00",
+  "github_run_id": "53225175048",
   "where": "cloud",
   "event": null,
-  "stores": {},
+  "stores": {
+    "newsport": {
+      "status": "ok",
+      "listings": 24,
+      "snapshots_new": 1,
+      "snapshots_unchanged": 321,
+      "requests": 12
+    },
+    "dexter": {
+      "status": "ok",
+      "listings": 8,
+      "snapshots_new": 0,
+      "snapshots_unchanged": 130,
+      "requests": 20
+    }
+  },
   "captures": {
     "total": 0
   },
@@ -17,6 +32,6 @@
     "nudge": "pending",
     "errors": 0
   },
-  "heartbeat": "sent",
+  "heartbeat": null,
   "debug_files": 0
 }
