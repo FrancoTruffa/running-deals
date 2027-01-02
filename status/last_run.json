@@ -1,17 +1,17 @@
 {
-  "ts": "2027-01-02T00:48:51+00:00",
-  "github_run_id": "53225175048",
+  "ts": "2027-01-02T01:03:58+00:00",
+  "github_run_id": "53226796891",
   "where": "cloud",
   "event": null,
   "stores": {
-    "newsport": {
+    "moov": {
       "status": "ok",
-      "listings": 24,
-      "snapshots_new": 1,
-      "snapshots_unchanged": 321,
-      "requests": 12
+      "listings": 1,
+      "snapshots_new": 0,
+      "snapshots_unchanged": 17,
+      "requests": 13
     },
-    "dexter": {
+    "stockcenter": {
       "status": "ok",
       "listings": 8,
       "snapshots_new": 0,
